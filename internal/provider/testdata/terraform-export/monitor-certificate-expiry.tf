@@ -13,6 +13,7 @@ resource "tsuga_monitor" "monitor_certificate_expiry" {
   owner       = "team-123"
   permissions = "all"
   priority    = 1
+  tags        = []
 }
 
 import {

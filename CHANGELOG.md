@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `tsuga_monitor`: the schema is now generated from the OpenAPI spec, which is the source of truth, so it follows the API where the hand-written schema differed. Update your configuration as follows:
+  - The deprecated `condition` attribute of `metric`, `log` and `trace` configurations is removed; use `conditions`.
+  - `group_by_fields[].limit` is a floating-point number (it was an integer); integer values in configuration still work.
+  - `aggregation_alert_logic` is optional (the API picks a default when it is omitted), and `log_error_pattern.filter.team_ids` is optional.
+  - Limits follow the spec, and are checked at plan time: `conditions` has 1 to 5 items, `queries` at least 1, `group_by_fields[].fields` at most 4 items of at most 250 characters (it no longer requires at least one), `message` at most 50000 characters, `owner` at least 1 character, `replace_null_with` at most 250, and the `env` and `services` of `log_error_pattern` 1 to 250 characters.
+  - `tags` is an empty list, not null, when the API returns none.
+  - Exactly one configuration type, one aggregate type per query and one function type per function must be set; this is now a plan-time schema check.
+
 ### Added
 
+- `tsuga_monitor`: configuration types `log_error_pattern_increase`, `faulty_deployment` and `k8s_faulty_deployment`; `log_error_pattern.alert_on_first_occurrence`; `pause_until`; `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only-by-default `condition.condition_type` of anomaly configurations (set by the API).
 - `tsuga_notification_integration`: read-only `*_last_chars` attributes (such as `token_last_chars`, `webhook_url_last_chars`) with the last characters of each secret, as the API returns them.
 - `tsuga_notification_rule`: `cluster_ids_filter`, the cluster IDs that must match for the rule to fire. Omitting it, or leaving it empty, matches every cluster; removing it from a rule clears the filter.
 

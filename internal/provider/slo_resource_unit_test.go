@@ -4,7 +4,6 @@ import (
 	"context"
 	"terraform-provider-tsuga/internal/aggregate"
 	"terraform-provider-tsuga/internal/groupby"
-	"terraform-provider-tsuga/internal/resource_monitor"
 	"terraform-provider-tsuga/internal/resource_slo"
 	"testing"
 
@@ -18,10 +17,10 @@ func sloCountQueries(t *testing.T, filter string) types.List {
 	list, diags := types.ListValueFrom(context.Background(), elemType, []resource_slo.SloQueryModel{
 		{
 			Filter: types.StringValue(filter),
-			Aggregate: resource_monitor.MonitorAggregateModel{
+			Aggregate: resource_slo.MonitorAggregateModel{
 				Count: &aggregate.CountModel{Field: types.StringNull()},
 			},
-			Functions: types.ListNull(types.ObjectType{AttrTypes: resource_monitor.AggregationFunctionAttrTypes()}),
+			Functions: types.ListNull(types.ObjectType{AttrTypes: resource_slo.AggregationFunctionAttrTypes()}),
 		},
 	})
 	if diags.HasError() {
@@ -87,13 +86,13 @@ func TestExpandSloAlertConfiguration_NoneSetErrors(t *testing.T) {
 
 func TestValidateSloAggregate_ExactlyOne(t *testing.T) {
 	// No aggregate set -> error.
-	diags := validateSloAggregate(resource_monitor.MonitorAggregateModel{}, "q[0].aggregate")
+	diags := validateSloAggregate(resource_slo.MonitorAggregateModel{}, "q[0].aggregate")
 	if !diags.HasError() {
 		t.Fatal("expected an error when no aggregate type is set")
 	}
 
 	// Exactly one (count) set -> ok.
-	diags = validateSloAggregate(resource_monitor.MonitorAggregateModel{
+	diags = validateSloAggregate(resource_slo.MonitorAggregateModel{
 		Count: &aggregate.CountModel{Field: types.StringNull()},
 	}, "q[0].aggregate")
 	if diags.HasError() {
@@ -101,7 +100,7 @@ func TestValidateSloAggregate_ExactlyOne(t *testing.T) {
 	}
 
 	// Two aggregates set -> error.
-	diags = validateSloAggregate(resource_monitor.MonitorAggregateModel{
+	diags = validateSloAggregate(resource_slo.MonitorAggregateModel{
 		Count:   &aggregate.CountModel{Field: types.StringNull()},
 		Average: &aggregate.FieldModel{Field: types.StringValue("latency")},
 	}, "q[0].aggregate")
@@ -587,11 +586,11 @@ func TestFlattenSlo_EmptyDescriptionPreservedAsEmptyString(t *testing.T) {
 func TestValidateSloQueryFormula_RejectsEmptyQueries(t *testing.T) {
 	ctx := context.Background()
 	r := &sloResource{}
-	elemType := types.ObjectType{AttrTypes: resource_monitor.QueryAttrTypes()}
+	elemType := types.ObjectType{AttrTypes: resource_slo.QueryAttrTypes()}
 
 	// Explicit empty queries list must be rejected at validation time (it would otherwise
 	// round-trip to null and fail the apply with an inconsistent-result error).
-	emptyQueries, d := types.ListValueFrom(ctx, elemType, []resource_monitor.MonitorQueryModel{})
+	emptyQueries, d := types.ListValueFrom(ctx, elemType, []resource_slo.SloQueryModel{})
 	if d.HasError() {
 		t.Fatalf("failed to build empty queries list: %v", d)
 	}

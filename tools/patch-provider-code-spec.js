@@ -69,6 +69,10 @@
  *    are sets, as their order is irrelevant; description and telemetry_query are plain optional
  *    so dropping them clears them (team_ids too, as the response omits it for the all and public
  *    scopes); id uses use_state_for_unknown.
+ *  - monitor resource (its configuration, and the aggregate and function unions inside it, are expanded
+ *    from discriminated oneOfs by expand-oneof.js): blocks and echoed fields are plain optional except
+ *    the values the API fills in, ExactlyOneOf across the blocks of each union, numbers are float64,
+ *    id uses use_state_for_unknown, tags use the shared resource_team tag type.
  *  - cloud_account resource (its request body is expanded from a discriminated
  *    oneOf by expand-oneof.js): the spec cannot express that exactly one of
  *    aws, gcp and azure is set, so adds ExactlyOneOf across them. Also makes
@@ -218,7 +222,7 @@ for (const name of ["id", "key_last_characters"]) {
   );
 }
 
-for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence"]) {
+for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor"]) {
   requireAttr(requireResource(tagsResourceName), "tags").list_nested.nested_object.custom_type = {
     import: {path: "terraform-provider-tsuga/internal/resource_team"},
     type: "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
@@ -267,8 +271,9 @@ const kindOf = (attr) => Object.keys(attr).find((key) => key !== "name");
 function walkAttrs(attributes, fn) {
   for (const attr of attributes) {
     const kind = kindOf(attr);
-    fn(attr[kind], kind, attr.name);
-    const nested = attr[kind].attributes || attr[kind].nested_object?.attributes;
+    const body = attr[kind];
+    fn(body, kind, attr.name, attr);
+    const nested = body.attributes || body.nested_object?.attributes;
     if (nested) walkAttrs(nested, fn);
   }
 }
@@ -389,6 +394,79 @@ const tagPolicy = requireResource("tag_policy");
 makeOptional(tagPolicy, ["description", "drop_sample"]);
 requireAttr(tagPolicy, "configuration").single_nested.validators = exactlyOneOf("Invalid configuration", "configuration type");
 requireAttr(tagPolicy, "id").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
+
+const replaceOrThrow = (text, from, to) => {
+  if (!(typeof from === "string" ? text.includes(from) : from.test(text))) throw new Error(`patch target not found: ${from}`);
+  return text.replace(from, to);
+};
+
+const monitor = requireResource("monitor");
+// `pause_until` stays computed so applies don't undo snoozes set from the UI (a snooze cannot be removed from Terraform).
+const MONITOR_API_FILLED = ["tags", "cluster_ids", "pause_until", "aggregation_alert_logic", "condition_type"];
+walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
+  if (attr.computed_optional_required === "computed_optional" && !MONITOR_API_FILLED.includes(name)) {
+    attr.computed_optional_required = "optional";
+  }
+});
+walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
+  if (kind === "single_nested" && ["configuration", "aggregate"].includes(name)) {
+    attr.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
+  } else if (kind === "list_nested" && name === "functions") {
+    attr.nested_object.validators = exactlyOneOf("Invalid function", "function type");
+  }
+});
+requireAttr(monitor, "id").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
+// The spec types numbers as float64-compatible; use Float64 so integral and fractional values round-trip.
+walkAttrs(monitor.schema.attributes, (attr, kind, name, holder) => {
+  if (kind === "number") {
+    holder.float64 = holder.number;
+    delete holder.number;
+  }
+});
+monitor.schema.description = "Monitor allowing to send alerts based on telemetry data";
+requireAttr(monitor, "configuration").single_nested.description =
+  "Monitor evaluation configuration. Set exactly one block (e.g. `log`, `metric`, `anomaly_log`); it determines the telemetry source, condition shape and evaluation rules.";
+// The backend zero-fills threshold queries without `fill`.
+walkAttrs(requireAttr(monitor, "configuration").single_nested.attributes.filter((a) => !a.name.startsWith("anomaly_")), (attr, kind, name) => {
+  if (name === "fill") attr.description = replaceOrThrow(attr.description, "omit to keep missing points null", "omit to fill missing points with zero");
+});
+
+// Optional attributes set to `[]` or `""` are read back as null (flattenMonitorValue), so reject them.
+const EMPTY_ALLOWED = ["field", "functions"];
+const NON_EMPTY = {
+  list: ["listvalidator", "SizeAtLeast"],
+  list_nested: ["listvalidator", "SizeAtLeast"],
+  set: ["setvalidator", "SizeAtLeast"],
+  string: ["stringvalidator", "LengthAtLeast"],
+};
+walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
+  if (kind === "string" && name === "condition_type") {
+    attr.validators = (attr.validators || []).map((v) => ({
+      custom: {...v.custom, schema_definition: replaceOrThrow(v.custom.schema_definition, /\n?"to_be_set",/, "")},
+    }));
+    attr.description = replaceOrThrow(
+      attr.description,
+      /Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update\./,
+      "Omit it to let Tsuga infer the model type from the query on create or update.",
+    );
+  }
+  if (kind === "list" && name === "fields") {
+    attr.description = replaceOrThrow(attr.description, "Empty or omitted means", "An empty list (`[]`) means");
+  }
+  const rule = NON_EMPTY[kind];
+  if (rule && !EMPTY_ALLOWED.includes(name) && attr.computed_optional_required === "optional") {
+    const [pkg, fn] = rule;
+    attr.validators = [
+      ...(attr.validators || []),
+      {
+        custom: {
+          imports: [{path: `github.com/hashicorp/terraform-plugin-framework-validators/${pkg}`}],
+          schema_definition: `${pkg}.${fn}(1)`,
+        },
+      },
+    ];
+  }
+});
 
 const adaptiveRule = requireResource("adaptive_notification_rule");
 patchNotificationRule(

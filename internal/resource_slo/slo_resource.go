@@ -2,7 +2,6 @@ package resource_slo
 
 import (
 	"context"
-	"terraform-provider-tsuga/internal/resource_monitor"
 	"terraform-provider-tsuga/internal/resource_team"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
@@ -173,17 +172,11 @@ func sloDataSourceSchema() schema.Attribute {
 }
 
 func sloQueriesSchema() schema.Attribute {
-	queries := resource_monitor.QueriesSchema().(schema.ListNestedAttribute)
-	delete(queries.NestedObject.Attributes, "fill") // API derives fill from the SLO type
-
-	return queries
+	return QueriesSchema()
 }
 
 func SloQueryAttrTypes() map[string]attr.Type {
-	attrTypes := resource_monitor.QueryAttrTypes()
-	delete(attrTypes, "fill") // API derives fill from the SLO type
-
-	return attrTypes
+	return QueryAttrTypes()
 }
 
 func sloQueryFormulaSchema() schema.Attribute {
@@ -351,10 +344,10 @@ type SloQueryFormulaModel struct {
 }
 
 type SloQueryModel struct {
-	Filter        types.String                           `tfsdk:"filter"`
-	Aggregate     resource_monitor.MonitorAggregateModel `tfsdk:"aggregate"`
-	Functions     types.List                             `tfsdk:"functions"`
-	TimeAggregate types.String                           `tfsdk:"time_aggregate"`
+	Filter        types.String          `tfsdk:"filter"`
+	Aggregate     MonitorAggregateModel `tfsdk:"aggregate"`
+	Functions     types.List            `tfsdk:"functions"`
+	TimeAggregate types.String          `tfsdk:"time_aggregate"`
 }
 
 type SloTimeThresholdModel struct {

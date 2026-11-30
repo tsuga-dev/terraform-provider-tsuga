@@ -24,6 +24,7 @@ resource "tsuga_monitor" "monitor_rum" {
   owner       = "team-123"
   permissions = "all"
   priority    = 1
+  tags        = []
 }
 
 import {

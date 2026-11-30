@@ -427,6 +427,10 @@
       "clusterIds": [],
       "configuration": {
         "type": "anomaly-metric",
+        "condition": {
+          "formula": "q1",
+          "conditionType": "general"
+        },
         "timeframe": 5,
         "groupByFields": [],
         "aggregationAlertLogic": "no_aggregation",
@@ -462,6 +466,10 @@
       "clusterIds": [],
       "configuration": {
         "type": "anomaly-log",
+        "condition": {
+          "formula": "q1",
+          "conditionType": "general"
+        },
         "timeframe": 5,
         "groupByFields": [],
         "aggregationAlertLogic": "no_aggregation",
@@ -497,6 +505,10 @@
       "clusterIds": [],
       "configuration": {
         "type": "anomaly-trace",
+        "condition": {
+          "formula": "q1",
+          "conditionType": "general"
+        },
         "timeframe": 5,
         "groupByFields": [],
         "aggregationAlertLogic": "no_aggregation",
@@ -568,6 +580,10 @@
       "clusterIds": [],
       "configuration": {
         "type": "anomaly-rum",
+        "condition": {
+          "formula": "q1",
+          "conditionType": "general"
+        },
         "timeframe": 5,
         "groupByFields": [],
         "aggregationAlertLogic": "no_aggregation",

@@ -7,7 +7,6 @@ import (
 	"io"
 	"net/http"
 	"terraform-provider-tsuga/internal/groupby"
-	"terraform-provider-tsuga/internal/resource_monitor"
 	"terraform-provider-tsuga/internal/resource_slo"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -133,7 +132,7 @@ func (r *sloResource) validateSloQueryFormula(ctx context.Context, qf resource_s
 	return diags
 }
 
-func validateSloAggregate(agg resource_monitor.MonitorAggregateModel, pathPrefix string) diag.Diagnostics {
+func validateSloAggregate(agg resource_slo.MonitorAggregateModel, pathPrefix string) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	setCount := 0

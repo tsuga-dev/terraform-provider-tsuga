@@ -63,6 +63,24 @@ function expandOneOf(schema, {keepDiscriminator = false} = {}) {
   return {type: "object", properties};
 }
 
+// expandOneOf applied recursively: every discriminated oneOf below `schema` (itself included),
+// through properties, items and anyOf, becomes an object of optional variant blocks; the
+// discriminator is dropped. Refs are inlined.
+function expandDeep(schema) {
+  const node = structuredClone(deref(schema));
+  if (node.oneOf && node.discriminator) {
+    const properties = {};
+    for (const [key, variant, discriminator] of variants(node)) {
+      properties[snake(key)] = expandDeep(deleteKeys(variant, discriminator));
+    }
+    return {type: "object", ...(node.description && {description: node.description}), properties};
+  }
+  for (const [name, property] of Object.entries(node.properties || {})) node.properties[name] = expandDeep(property);
+  if (node.items) node.items = expandDeep(node.items);
+  if (node.anyOf) node.anyOf = node.anyOf.map(expandDeep);
+  return node;
+}
+
 // One object with the discriminator as a required enum and the union of the variants' properties.
 function unionOneOf(schema) {
   const {propertyName} = schema.discriminator;
@@ -187,6 +205,25 @@ const RULES = [
     responses: [["/v1/adaptive-notification-rules/{id}", "get"]],
     apply(rule, role) {
       reshapeNotificationTarget(rule.properties.fallbackTarget, role);
+    },
+  },
+
+  // tsuga_monitor: configuration (and the aggregate and function unions inside it) gets one block
+  // per type. The API computes the anomaly condition type, so it is not required.
+  {
+    requests: [
+      ["/v1/monitors", "post"],
+      ["/v1/monitors/{id}", "put"],
+    ],
+    responses: [["/v1/monitors/{id}", "get"]],
+    apply(monitor) {
+      const configuration = expandDeep(monitor.properties.configuration);
+      for (const [key, variant] of Object.entries(configuration.properties)) {
+        if (key.startsWith("anomaly_") && variant.properties.condition) {
+          variant.properties.condition.required = variant.properties.condition.required.filter((name) => name !== "conditionType");
+        }
+      }
+      monitor.properties.configuration = configuration;
     },
   },
 ];

@@ -16,6 +16,7 @@ resource "tsuga_monitor" "monitor_log_error_pattern" {
   owner       = "team-123"
   permissions = "all"
   priority    = 1
+  tags        = []
 }
 
 import {

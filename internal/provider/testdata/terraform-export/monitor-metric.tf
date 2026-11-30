@@ -25,6 +25,7 @@ resource "tsuga_monitor" "monitor_metric" {
   owner       = "team-123"
   permissions = "all"
   priority    = 1
+  tags        = []
 }
 
 import {

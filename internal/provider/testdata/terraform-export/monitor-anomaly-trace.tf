@@ -4,7 +4,8 @@ resource "tsuga_monitor" "monitor_anomaly_trace" {
     anomaly_trace = {
       aggregation_alert_logic = "no_aggregation"
       condition = {
-        formula = ""
+        condition_type = "general"
+        formula        = "q1"
       }
       group_by_fields  = []
       no_data_behavior = "resolve"
@@ -22,6 +23,7 @@ resource "tsuga_monitor" "monitor_anomaly_trace" {
   owner       = "team-123"
   permissions = "all"
   priority    = 1
+  tags        = []
 }
 
 import {

@@ -101,3 +101,55 @@ resource "tsuga_monitor" "certificate_expiry_monitor" {
     }
   }
 }
+
+resource "tsuga_monitor" "log_error_pattern_increase" {
+  name        = "Error pattern increase"
+  owner       = "abc-123-def"
+  permissions = "all"
+  priority    = 2
+
+  configuration = {
+    log_error_pattern_increase = {
+      aggregation_alert_logic = "each"
+      no_data_behavior        = "resolve"
+      filter = {
+        team_ids = ["abc-123-def"]
+        env      = "production"
+      }
+    }
+  }
+}
+
+resource "tsuga_monitor" "faulty_deployment" {
+  name        = "Faulty deployment"
+  owner       = "abc-123-def"
+  permissions = "all"
+  priority    = 1
+
+  configuration = {
+    faulty_deployment = {
+      aggregation_alert_logic = "each"
+      filter = {
+        services = ["api-gateway"]
+        envs     = ["production"]
+      }
+    }
+  }
+}
+
+resource "tsuga_monitor" "k8s_faulty_deployment" {
+  name        = "Faulty Kubernetes deployment"
+  owner       = "abc-123-def"
+  permissions = "all"
+  priority    = 1
+
+  configuration = {
+    k8s_faulty_deployment = {
+      aggregation_alert_logic = "each"
+      filter = {
+        namespaces     = ["production"]
+        workload_types = ["replicaSet", "statefulSet"]
+      }
+    }
+  }
+}
