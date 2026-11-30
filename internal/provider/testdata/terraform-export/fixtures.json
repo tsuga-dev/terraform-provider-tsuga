@@ -568,6 +568,33 @@
     }
   },
   {
+    "name": "monitor-promql",
+    "resourceType": "tsuga_monitor",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123",
+      "tags": [],
+      "priority": 1,
+      "permissions": "all",
+      "clusterIds": [],
+      "configuration": {
+        "type": "promql",
+        "query": "sum by (service) (rate(http_server_requests_total{status=\"500\"}[10m]))",
+        "timeframe": 10,
+        "consecutiveWindows": 1,
+        "conditions": [
+          {
+            "formula": "q1",
+            "operator": "greater_than",
+            "threshold": 0
+          }
+        ],
+        "noDataBehavior": "resolve"
+      }
+    }
+  },
+  {
     "name": "monitor-anomaly-rum",
     "resourceType": "tsuga_monitor",
     "resource": {

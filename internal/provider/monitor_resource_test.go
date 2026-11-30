@@ -672,6 +672,66 @@ resource "tsuga_monitor" "test" {
 	})
 }
 
+func TestAccMonitorResource_Promql(t *testing.T) {
+	teamName := fmt.Sprintf("test-%s", randomString(10))
+	config := func(query, consecutiveWindows string) string {
+		return providerConfig + fmt.Sprintf(`
+resource "tsuga_team" "test-team" {
+  name = "%s"
+  visibility = "public"
+}
+
+resource "tsuga_monitor" "test" {
+  name        = "test-promql-monitor"
+  owner       = tsuga_team.test-team.id
+  priority    = 3
+  permissions = "all"
+
+  configuration = {
+    promql = {
+      query = %q
+      conditions = [{
+        formula   = "q1"
+        operator  = "greater_than"
+        threshold = 0
+      }]
+      no_data_behavior = "resolve"
+      %s
+    }
+  }
+}
+`, teamName, query, consecutiveWindows)
+	}
+
+	resource.ParallelTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config("sum(rate({\"traces.span.metrics.calls\"}[5m]))", ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.query", "sum(rate({\"traces.span.metrics.calls\"}[5m]))"),
+					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.timeframe", "5"),
+					resource.TestCheckNoResourceAttr("tsuga_monitor.test", "configuration.promql.consecutive_windows"),
+					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.conditions.0.formula", "q1"),
+				),
+			},
+			{
+				ResourceName:      "tsuga_monitor.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: config("sum(rate({\"traces.span.metrics.calls\"}[10m]))", "consecutive_windows = 2"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.query", "sum(rate({\"traces.span.metrics.calls\"}[10m]))"),
+					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.timeframe", "10"),
+					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.consecutive_windows", "2"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccMonitorResource_CertificateExpiry(t *testing.T) {
 	teamName := fmt.Sprintf("test-%s", randomString(10))
 

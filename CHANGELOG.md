@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `tsuga_monitor`: `promql` configuration, for threshold monitors over a PromQL `query`, whose `conditions` read the query's result as `q1`. `timeframe` is read-only: Tsuga sets it from the query's longest range selector on save. Above 1, `consecutive_windows` × `timeframe` must not exceed 3 days, which the Tsuga API checks on apply.
 - `tsuga_monitor`: configuration types `log_error_pattern_increase`, `faulty_deployment` and `k8s_faulty_deployment`; `log_error_pattern.alert_on_first_occurrence`; `pause_until`; `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only-by-default `condition.condition_type` of anomaly configurations (set by the API).
 - `tsuga_notification_integration`: read-only `*_last_chars` attributes (such as `token_last_chars`, `webhook_url_last_chars`) with the last characters of each secret, as the API returns them.
 - `tsuga_notification_rule`: `cluster_ids_filter`, the cluster IDs that must match for the rule to fire. Omitting it, or leaving it empty, matches every cluster; removing it from a rule clears the filter.

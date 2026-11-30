@@ -8319,6 +8319,146 @@
                   }
                 },
                 {
+                  "name": "promql",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "conditions",
+                        "list_nested": {
+                          "computed_optional_required": "required",
+                          "nested_object": {
+                            "attributes": [
+                              {
+                                "name": "formula",
+                                "string": {
+                                  "computed_optional_required": "required",
+                                  "description": "Formula result to compare against the threshold, usually `q1` or a formula alias.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "operator",
+                                "string": {
+                                  "computed_optional_required": "required",
+                                  "description": "Comparison operator used to evaluate the threshold condition.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.OneOf(\n\"greater_than\",\n\"less_than\",\n\"equal\",\n\"not_equal\",\n\"greater_than_or_equal\",\n\"less_than_or_equal\",\n)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "threshold",
+                                "float64": {
+                                  "computed_optional_required": "required",
+                                  "description": "Numeric threshold value used by the comparison. May be negative when the formula result can be below zero."
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeBetween(1, 5)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "consecutive_windows",
+                        "int64": {
+                          "computed_optional_required": "optional",
+                          "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days).",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                  }
+                                ],
+                                "schema_definition": "int64validator.Between(1, 10)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "no_data_behavior",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"alert\",\n\"resolve\",\n\"keep_last_status\",\n\"consider_zero\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "query",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "timeframe",
+                        "float64": {
+                          "computed_optional_required": "computed",
+                          "description": "Window, in minutes, of each evaluation, set from `query` on save: its longest range selector, such as `[1h]` for 60, rounded up to a minute, or 5 when it only has selectors without a range, which read their latest sample in the 5 minutes before the window end."
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
                   "name": "rum",
                   "single_nested": {
                     "computed_optional_required": "optional",

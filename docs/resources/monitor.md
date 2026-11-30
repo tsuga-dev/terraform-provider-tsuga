@@ -82,6 +82,24 @@ resource "tsuga_monitor" "rum_errors" {
   }
 }
 
+resource "tsuga_monitor" "promql_error_rate" {
+  name        = "Server error rate per service"
+  owner       = "abc-123-def"
+  permissions = "all"
+  priority    = 2
+  configuration = {
+    promql = {
+      query = "sum by (\"context.service.name\") (rate({\"traces.span.metrics.calls\", \"span.kind\"=~\"server|SPAN_KIND_SERVER\", \"status.code\"=~\"error|STATUS_CODE_ERROR\"}[5m]))"
+      conditions = [{
+        formula   = "q1"
+        operator  = "greater_than"
+        threshold = 1
+      }]
+      no_data_behavior = "resolve"
+    }
+  }
+}
+
 resource "tsuga_monitor" "log_error_pattern" {
   name        = "New Error Pattern Detector"
   owner       = "abc-123-def"
@@ -210,6 +228,7 @@ Optional:
 - `log_error_pattern` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern))
 - `log_error_pattern_increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase))
 - `metric` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric))
+- `promql` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql))
 - `rum` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum))
 - `trace` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace))
 
@@ -1630,6 +1649,34 @@ Required:
 - `seconds` (Number) Number of seconds to offset
 
 
+
+
+
+<a id="nestedatt--configuration--promql"></a>
+### Nested Schema for `configuration.promql`
+
+Required:
+
+- `conditions` (Attributes List) Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert. (see [below for nested schema](#nestedatt--configuration--promql--conditions))
+- `no_data_behavior` (String) How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.
+- `query` (String) PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.
+
+Optional:
+
+- `consecutive_windows` (Number) Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days).
+
+Read-Only:
+
+- `timeframe` (Number) Window, in minutes, of each evaluation, set from `query` on save: its longest range selector, such as `[1h]` for 60, rounded up to a minute, or 5 when it only has selectors without a range, which read their latest sample in the 5 minutes before the window end.
+
+<a id="nestedatt--configuration--promql--conditions"></a>
+### Nested Schema for `configuration.promql.conditions`
+
+Required:
+
+- `formula` (String) Formula result to compare against the threshold, usually `q1` or a formula alias.
+- `operator` (String) Comparison operator used to evaluate the threshold condition.
+- `threshold` (Number) Numeric threshold value used by the comparison. May be negative when the formula result can be below zero.
 
 
 

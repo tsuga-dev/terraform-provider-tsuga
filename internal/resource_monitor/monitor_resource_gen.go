@@ -3527,6 +3527,95 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 						},
 						Optional: true,
 					},
+					"promql": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"conditions": schema.ListNestedAttribute{
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"formula": schema.StringAttribute{
+											Required:            true,
+											Description:         "Formula result to compare against the threshold, usually `q1` or a formula alias.",
+											MarkdownDescription: "Formula result to compare against the threshold, usually `q1` or a formula alias.",
+											Validators: []validator.String{
+												stringvalidator.LengthBetween(0, 250),
+											},
+										},
+										"operator": schema.StringAttribute{
+											Required:            true,
+											Description:         "Comparison operator used to evaluate the threshold condition.",
+											MarkdownDescription: "Comparison operator used to evaluate the threshold condition.",
+											Validators: []validator.String{
+												stringvalidator.OneOf(
+													"greater_than",
+													"less_than",
+													"equal",
+													"not_equal",
+													"greater_than_or_equal",
+													"less_than_or_equal",
+												),
+											},
+										},
+										"threshold": schema.Float64Attribute{
+											Required:            true,
+											Description:         "Numeric threshold value used by the comparison. May be negative when the formula result can be below zero.",
+											MarkdownDescription: "Numeric threshold value used by the comparison. May be negative when the formula result can be below zero.",
+										},
+									},
+									CustomType: PromqlConditionsType{
+										ObjectType: types.ObjectType{
+											AttrTypes: PromqlConditionsValue{}.AttributeTypes(ctx),
+										},
+									},
+								},
+								Required:            true,
+								Description:         "Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert.",
+								MarkdownDescription: "Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert.",
+								Validators: []validator.List{
+									listvalidator.SizeBetween(1, 5),
+								},
+							},
+							"consecutive_windows": schema.Int64Attribute{
+								Optional:            true,
+								Description:         "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days).",
+								MarkdownDescription: "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days).",
+								Validators: []validator.Int64{
+									int64validator.Between(1, 10),
+								},
+							},
+							"no_data_behavior": schema.StringAttribute{
+								Required:            true,
+								Description:         "How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.",
+								MarkdownDescription: "How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"alert",
+										"resolve",
+										"keep_last_status",
+										"consider_zero",
+									),
+								},
+							},
+							"query": schema.StringAttribute{
+								Required:            true,
+								Description:         "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+								MarkdownDescription: "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(1, 50000),
+								},
+							},
+							"timeframe": schema.Float64Attribute{
+								Computed:            true,
+								Description:         "Window, in minutes, of each evaluation, set from `query` on save: its longest range selector, such as `[1h]` for 60, rounded up to a minute, or 5 when it only has selectors without a range, which read their latest sample in the 5 minutes before the window end.",
+								MarkdownDescription: "Window, in minutes, of each evaluation, set from `query` on save: its longest range selector, such as `[1h]` for 60, rounded up to a minute, or 5 when it only has selectors without a range, which read their latest sample in the 5 minutes before the window end.",
+							},
+						},
+						CustomType: PromqlType{
+							ObjectType: types.ObjectType{
+								AttrTypes: PromqlValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional: true,
+					},
 					"rum": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"aggregation_alert_logic": schema.StringAttribute{
@@ -4977,6 +5066,24 @@ func (t ConfigurationType) ValueFromObject(ctx context.Context, in basetypes.Obj
 			fmt.Sprintf(`metric expected to be basetypes.ObjectValue, was: %T`, metricAttribute))
 	}
 
+	promqlAttribute, ok := attributes["promql"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`promql is missing from object`)
+
+		return nil, diags
+	}
+
+	promqlVal, ok := promqlAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`promql expected to be basetypes.ObjectValue, was: %T`, promqlAttribute))
+	}
+
 	rumAttribute, ok := attributes["rum"]
 
 	if !ok {
@@ -5029,6 +5136,7 @@ func (t ConfigurationType) ValueFromObject(ctx context.Context, in basetypes.Obj
 		LogErrorPattern:         logErrorPatternVal,
 		LogErrorPatternIncrease: logErrorPatternIncreaseVal,
 		Metric:                  metricVal,
+		Promql:                  promqlVal,
 		Rum:                     rumVal,
 		Trace:                   traceVal,
 		state:                   attr.ValueStateKnown,
@@ -5296,6 +5404,24 @@ func NewConfigurationValue(attributeTypes map[string]attr.Type, attributes map[s
 			fmt.Sprintf(`metric expected to be basetypes.ObjectValue, was: %T`, metricAttribute))
 	}
 
+	promqlAttribute, ok := attributes["promql"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`promql is missing from object`)
+
+		return NewConfigurationValueUnknown(), diags
+	}
+
+	promqlVal, ok := promqlAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`promql expected to be basetypes.ObjectValue, was: %T`, promqlAttribute))
+	}
+
 	rumAttribute, ok := attributes["rum"]
 
 	if !ok {
@@ -5348,6 +5474,7 @@ func NewConfigurationValue(attributeTypes map[string]attr.Type, attributes map[s
 		LogErrorPattern:         logErrorPatternVal,
 		LogErrorPatternIncrease: logErrorPatternIncreaseVal,
 		Metric:                  metricVal,
+		Promql:                  promqlVal,
 		Rum:                     rumVal,
 		Trace:                   traceVal,
 		state:                   attr.ValueStateKnown,
@@ -5433,13 +5560,14 @@ type ConfigurationValue struct {
 	LogErrorPattern         basetypes.ObjectValue `tfsdk:"log_error_pattern"`
 	LogErrorPatternIncrease basetypes.ObjectValue `tfsdk:"log_error_pattern_increase"`
 	Metric                  basetypes.ObjectValue `tfsdk:"metric"`
+	Promql                  basetypes.ObjectValue `tfsdk:"promql"`
 	Rum                     basetypes.ObjectValue `tfsdk:"rum"`
 	Trace                   basetypes.ObjectValue `tfsdk:"trace"`
 	state                   attr.ValueState
 }
 
 func (v ConfigurationValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 13)
+	attrTypes := make(map[string]tftypes.Type, 14)
 
 	var val tftypes.Value
 	var err error
@@ -5477,6 +5605,9 @@ func (v ConfigurationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 	attrTypes["metric"] = basetypes.ObjectType{
 		AttrTypes: MetricValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["promql"] = basetypes.ObjectType{
+		AttrTypes: PromqlValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["rum"] = basetypes.ObjectType{
 		AttrTypes: RumValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -5488,7 +5619,7 @@ func (v ConfigurationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 13)
+		vals := make(map[string]tftypes.Value, 14)
 
 		val, err = v.AnomalyLog.ToTerraformValue(ctx)
 
@@ -5577,6 +5708,14 @@ func (v ConfigurationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 		}
 
 		vals["metric"] = val
+
+		val, err = v.Promql.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["promql"] = val
 
 		val, err = v.Rum.ToTerraformValue(ctx)
 
@@ -5854,6 +5993,27 @@ func (v ConfigurationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 		)
 	}
 
+	var promql basetypes.ObjectValue
+
+	if v.Promql.IsNull() {
+		promql = types.ObjectNull(
+			PromqlValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Promql.IsUnknown() {
+		promql = types.ObjectUnknown(
+			PromqlValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Promql.IsNull() && !v.Promql.IsUnknown() {
+		promql = types.ObjectValueMust(
+			PromqlValue{}.AttributeTypes(ctx),
+			v.Promql.Attributes(),
+		)
+	}
+
 	var rum basetypes.ObjectValue
 
 	if v.Rum.IsNull() {
@@ -5930,6 +6090,9 @@ func (v ConfigurationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 		"metric": basetypes.ObjectType{
 			AttrTypes: MetricValue{}.AttributeTypes(ctx),
 		},
+		"promql": basetypes.ObjectType{
+			AttrTypes: PromqlValue{}.AttributeTypes(ctx),
+		},
 		"rum": basetypes.ObjectType{
 			AttrTypes: RumValue{}.AttributeTypes(ctx),
 		},
@@ -5960,6 +6123,7 @@ func (v ConfigurationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 			"log_error_pattern":          logErrorPattern,
 			"log_error_pattern_increase": logErrorPatternIncrease,
 			"metric":                     metric,
+			"promql":                     promql,
 			"rum":                        rum,
 			"trace":                      trace,
 		})
@@ -6026,6 +6190,10 @@ func (v ConfigurationValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.Promql.Equal(other.Promql) {
+		return false
+	}
+
 	if !v.Rum.Equal(other.Rum) {
 		return false
 	}
@@ -6079,6 +6247,9 @@ func (v ConfigurationValue) AttributeTypes(ctx context.Context) map[string]attr.
 		},
 		"metric": basetypes.ObjectType{
 			AttrTypes: MetricValue{}.AttributeTypes(ctx),
+		},
+		"promql": basetypes.ObjectType{
+			AttrTypes: PromqlValue{}.AttributeTypes(ctx),
 		},
 		"rum": basetypes.ObjectType{
 			AttrTypes: RumValue{}.AttributeTypes(ctx),
@@ -73083,6 +73254,1019 @@ func (v MetricQueriesFunctionsTimeOffsetValue) Type(ctx context.Context) attr.Ty
 func (v MetricQueriesFunctionsTimeOffsetValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"seconds": basetypes.Int64Type{},
+	}
+}
+
+var _ basetypes.ObjectTypable = PromqlType{}
+
+type PromqlType struct {
+	basetypes.ObjectType
+}
+
+func (t PromqlType) Equal(o attr.Type) bool {
+	other, ok := o.(PromqlType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t PromqlType) String() string {
+	return "PromqlType"
+}
+
+func (t PromqlType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	conditionsAttribute, ok := attributes["conditions"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`conditions is missing from object`)
+
+		return nil, diags
+	}
+
+	conditionsVal, ok := conditionsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`conditions expected to be basetypes.ListValue, was: %T`, conditionsAttribute))
+	}
+
+	consecutiveWindowsAttribute, ok := attributes["consecutive_windows"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`consecutive_windows is missing from object`)
+
+		return nil, diags
+	}
+
+	consecutiveWindowsVal, ok := consecutiveWindowsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`consecutive_windows expected to be basetypes.Int64Value, was: %T`, consecutiveWindowsAttribute))
+	}
+
+	noDataBehaviorAttribute, ok := attributes["no_data_behavior"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`no_data_behavior is missing from object`)
+
+		return nil, diags
+	}
+
+	noDataBehaviorVal, ok := noDataBehaviorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`no_data_behavior expected to be basetypes.StringValue, was: %T`, noDataBehaviorAttribute))
+	}
+
+	queryAttribute, ok := attributes["query"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`query is missing from object`)
+
+		return nil, diags
+	}
+
+	queryVal, ok := queryAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`query expected to be basetypes.StringValue, was: %T`, queryAttribute))
+	}
+
+	timeframeAttribute, ok := attributes["timeframe"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`timeframe is missing from object`)
+
+		return nil, diags
+	}
+
+	timeframeVal, ok := timeframeAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`timeframe expected to be basetypes.Float64Value, was: %T`, timeframeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return PromqlValue{
+		Conditions:         conditionsVal,
+		ConsecutiveWindows: consecutiveWindowsVal,
+		NoDataBehavior:     noDataBehaviorVal,
+		Query:              queryVal,
+		Timeframe:          timeframeVal,
+		state:              attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPromqlValueNull() PromqlValue {
+	return PromqlValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewPromqlValueUnknown() PromqlValue {
+	return PromqlValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewPromqlValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PromqlValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing PromqlValue Attribute Value",
+				"While creating a PromqlValue value, a missing attribute value was detected. "+
+					"A PromqlValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PromqlValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid PromqlValue Attribute Type",
+				"While creating a PromqlValue value, an invalid attribute value was detected. "+
+					"A PromqlValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PromqlValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PromqlValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra PromqlValue Attribute Value",
+				"While creating a PromqlValue value, an extra attribute value was detected. "+
+					"A PromqlValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra PromqlValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewPromqlValueUnknown(), diags
+	}
+
+	conditionsAttribute, ok := attributes["conditions"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`conditions is missing from object`)
+
+		return NewPromqlValueUnknown(), diags
+	}
+
+	conditionsVal, ok := conditionsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`conditions expected to be basetypes.ListValue, was: %T`, conditionsAttribute))
+	}
+
+	consecutiveWindowsAttribute, ok := attributes["consecutive_windows"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`consecutive_windows is missing from object`)
+
+		return NewPromqlValueUnknown(), diags
+	}
+
+	consecutiveWindowsVal, ok := consecutiveWindowsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`consecutive_windows expected to be basetypes.Int64Value, was: %T`, consecutiveWindowsAttribute))
+	}
+
+	noDataBehaviorAttribute, ok := attributes["no_data_behavior"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`no_data_behavior is missing from object`)
+
+		return NewPromqlValueUnknown(), diags
+	}
+
+	noDataBehaviorVal, ok := noDataBehaviorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`no_data_behavior expected to be basetypes.StringValue, was: %T`, noDataBehaviorAttribute))
+	}
+
+	queryAttribute, ok := attributes["query"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`query is missing from object`)
+
+		return NewPromqlValueUnknown(), diags
+	}
+
+	queryVal, ok := queryAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`query expected to be basetypes.StringValue, was: %T`, queryAttribute))
+	}
+
+	timeframeAttribute, ok := attributes["timeframe"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`timeframe is missing from object`)
+
+		return NewPromqlValueUnknown(), diags
+	}
+
+	timeframeVal, ok := timeframeAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`timeframe expected to be basetypes.Float64Value, was: %T`, timeframeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPromqlValueUnknown(), diags
+	}
+
+	return PromqlValue{
+		Conditions:         conditionsVal,
+		ConsecutiveWindows: consecutiveWindowsVal,
+		NoDataBehavior:     noDataBehaviorVal,
+		Query:              queryVal,
+		Timeframe:          timeframeVal,
+		state:              attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPromqlValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PromqlValue {
+	object, diags := NewPromqlValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewPromqlValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t PromqlType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewPromqlValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewPromqlValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewPromqlValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewPromqlValueMust(PromqlValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t PromqlType) ValueType(ctx context.Context) attr.Value {
+	return PromqlValue{}
+}
+
+var _ basetypes.ObjectValuable = PromqlValue{}
+
+type PromqlValue struct {
+	Conditions         basetypes.ListValue    `tfsdk:"conditions"`
+	ConsecutiveWindows basetypes.Int64Value   `tfsdk:"consecutive_windows"`
+	NoDataBehavior     basetypes.StringValue  `tfsdk:"no_data_behavior"`
+	Query              basetypes.StringValue  `tfsdk:"query"`
+	Timeframe          basetypes.Float64Value `tfsdk:"timeframe"`
+	state              attr.ValueState
+}
+
+func (v PromqlValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 5)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["conditions"] = basetypes.ListType{
+		ElemType: PromqlConditionsValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["consecutive_windows"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["no_data_behavior"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["query"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["timeframe"] = basetypes.Float64Type{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 5)
+
+		val, err = v.Conditions.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["conditions"] = val
+
+		val, err = v.ConsecutiveWindows.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["consecutive_windows"] = val
+
+		val, err = v.NoDataBehavior.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["no_data_behavior"] = val
+
+		val, err = v.Query.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["query"] = val
+
+		val, err = v.Timeframe.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["timeframe"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v PromqlValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v PromqlValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v PromqlValue) String() string {
+	return "PromqlValue"
+}
+
+func (v PromqlValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	conditions := types.ListValueMust(
+		PromqlConditionsType{
+			basetypes.ObjectType{
+				AttrTypes: PromqlConditionsValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.Conditions.Elements(),
+	)
+
+	if v.Conditions.IsNull() {
+		conditions = types.ListNull(
+			PromqlConditionsType{
+				basetypes.ObjectType{
+					AttrTypes: PromqlConditionsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.Conditions.IsUnknown() {
+		conditions = types.ListUnknown(
+			PromqlConditionsType{
+				basetypes.ObjectType{
+					AttrTypes: PromqlConditionsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"conditions": basetypes.ListType{
+			ElemType: PromqlConditionsValue{}.Type(ctx),
+		},
+		"consecutive_windows": basetypes.Int64Type{},
+		"no_data_behavior":    basetypes.StringType{},
+		"query":               basetypes.StringType{},
+		"timeframe":           basetypes.Float64Type{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"conditions":          conditions,
+			"consecutive_windows": v.ConsecutiveWindows,
+			"no_data_behavior":    v.NoDataBehavior,
+			"query":               v.Query,
+			"timeframe":           v.Timeframe,
+		})
+
+	return objVal, diags
+}
+
+func (v PromqlValue) Equal(o attr.Value) bool {
+	other, ok := o.(PromqlValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Conditions.Equal(other.Conditions) {
+		return false
+	}
+
+	if !v.ConsecutiveWindows.Equal(other.ConsecutiveWindows) {
+		return false
+	}
+
+	if !v.NoDataBehavior.Equal(other.NoDataBehavior) {
+		return false
+	}
+
+	if !v.Query.Equal(other.Query) {
+		return false
+	}
+
+	if !v.Timeframe.Equal(other.Timeframe) {
+		return false
+	}
+
+	return true
+}
+
+func (v PromqlValue) Type(ctx context.Context) attr.Type {
+	return PromqlType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v PromqlValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"conditions": basetypes.ListType{
+			ElemType: PromqlConditionsValue{}.Type(ctx),
+		},
+		"consecutive_windows": basetypes.Int64Type{},
+		"no_data_behavior":    basetypes.StringType{},
+		"query":               basetypes.StringType{},
+		"timeframe":           basetypes.Float64Type{},
+	}
+}
+
+var _ basetypes.ObjectTypable = PromqlConditionsType{}
+
+type PromqlConditionsType struct {
+	basetypes.ObjectType
+}
+
+func (t PromqlConditionsType) Equal(o attr.Type) bool {
+	other, ok := o.(PromqlConditionsType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t PromqlConditionsType) String() string {
+	return "PromqlConditionsType"
+}
+
+func (t PromqlConditionsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	formulaAttribute, ok := attributes["formula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`formula is missing from object`)
+
+		return nil, diags
+	}
+
+	formulaVal, ok := formulaAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`formula expected to be basetypes.StringValue, was: %T`, formulaAttribute))
+	}
+
+	operatorAttribute, ok := attributes["operator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`operator is missing from object`)
+
+		return nil, diags
+	}
+
+	operatorVal, ok := operatorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`operator expected to be basetypes.StringValue, was: %T`, operatorAttribute))
+	}
+
+	thresholdAttribute, ok := attributes["threshold"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`threshold is missing from object`)
+
+		return nil, diags
+	}
+
+	thresholdVal, ok := thresholdAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`threshold expected to be basetypes.Float64Value, was: %T`, thresholdAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return PromqlConditionsValue{
+		Formula:   formulaVal,
+		Operator:  operatorVal,
+		Threshold: thresholdVal,
+		state:     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPromqlConditionsValueNull() PromqlConditionsValue {
+	return PromqlConditionsValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewPromqlConditionsValueUnknown() PromqlConditionsValue {
+	return PromqlConditionsValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewPromqlConditionsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PromqlConditionsValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing PromqlConditionsValue Attribute Value",
+				"While creating a PromqlConditionsValue value, a missing attribute value was detected. "+
+					"A PromqlConditionsValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PromqlConditionsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid PromqlConditionsValue Attribute Type",
+				"While creating a PromqlConditionsValue value, an invalid attribute value was detected. "+
+					"A PromqlConditionsValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PromqlConditionsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PromqlConditionsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra PromqlConditionsValue Attribute Value",
+				"While creating a PromqlConditionsValue value, an extra attribute value was detected. "+
+					"A PromqlConditionsValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra PromqlConditionsValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewPromqlConditionsValueUnknown(), diags
+	}
+
+	formulaAttribute, ok := attributes["formula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`formula is missing from object`)
+
+		return NewPromqlConditionsValueUnknown(), diags
+	}
+
+	formulaVal, ok := formulaAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`formula expected to be basetypes.StringValue, was: %T`, formulaAttribute))
+	}
+
+	operatorAttribute, ok := attributes["operator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`operator is missing from object`)
+
+		return NewPromqlConditionsValueUnknown(), diags
+	}
+
+	operatorVal, ok := operatorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`operator expected to be basetypes.StringValue, was: %T`, operatorAttribute))
+	}
+
+	thresholdAttribute, ok := attributes["threshold"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`threshold is missing from object`)
+
+		return NewPromqlConditionsValueUnknown(), diags
+	}
+
+	thresholdVal, ok := thresholdAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`threshold expected to be basetypes.Float64Value, was: %T`, thresholdAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPromqlConditionsValueUnknown(), diags
+	}
+
+	return PromqlConditionsValue{
+		Formula:   formulaVal,
+		Operator:  operatorVal,
+		Threshold: thresholdVal,
+		state:     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPromqlConditionsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PromqlConditionsValue {
+	object, diags := NewPromqlConditionsValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewPromqlConditionsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t PromqlConditionsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewPromqlConditionsValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewPromqlConditionsValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewPromqlConditionsValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewPromqlConditionsValueMust(PromqlConditionsValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t PromqlConditionsType) ValueType(ctx context.Context) attr.Value {
+	return PromqlConditionsValue{}
+}
+
+var _ basetypes.ObjectValuable = PromqlConditionsValue{}
+
+type PromqlConditionsValue struct {
+	Formula   basetypes.StringValue  `tfsdk:"formula"`
+	Operator  basetypes.StringValue  `tfsdk:"operator"`
+	Threshold basetypes.Float64Value `tfsdk:"threshold"`
+	state     attr.ValueState
+}
+
+func (v PromqlConditionsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["formula"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["operator"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["threshold"] = basetypes.Float64Type{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Formula.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["formula"] = val
+
+		val, err = v.Operator.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["operator"] = val
+
+		val, err = v.Threshold.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["threshold"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v PromqlConditionsValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v PromqlConditionsValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v PromqlConditionsValue) String() string {
+	return "PromqlConditionsValue"
+}
+
+func (v PromqlConditionsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"formula":   basetypes.StringType{},
+		"operator":  basetypes.StringType{},
+		"threshold": basetypes.Float64Type{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"formula":   v.Formula,
+			"operator":  v.Operator,
+			"threshold": v.Threshold,
+		})
+
+	return objVal, diags
+}
+
+func (v PromqlConditionsValue) Equal(o attr.Value) bool {
+	other, ok := o.(PromqlConditionsValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Formula.Equal(other.Formula) {
+		return false
+	}
+
+	if !v.Operator.Equal(other.Operator) {
+		return false
+	}
+
+	if !v.Threshold.Equal(other.Threshold) {
+		return false
+	}
+
+	return true
+}
+
+func (v PromqlConditionsValue) Type(ctx context.Context) attr.Type {
+	return PromqlConditionsType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v PromqlConditionsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"formula":   basetypes.StringType{},
+		"operator":  basetypes.StringType{},
+		"threshold": basetypes.Float64Type{},
 	}
 }
 

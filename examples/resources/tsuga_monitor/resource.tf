@@ -67,6 +67,24 @@ resource "tsuga_monitor" "rum_errors" {
   }
 }
 
+resource "tsuga_monitor" "promql_error_rate" {
+  name        = "Server error rate per service"
+  owner       = "abc-123-def"
+  permissions = "all"
+  priority    = 2
+  configuration = {
+    promql = {
+      query = "sum by (\"context.service.name\") (rate({\"traces.span.metrics.calls\", \"span.kind\"=~\"server|SPAN_KIND_SERVER\", \"status.code\"=~\"error|STATUS_CODE_ERROR\"}[5m]))"
+      conditions = [{
+        formula   = "q1"
+        operator  = "greater_than"
+        threshold = 1
+      }]
+      no_data_behavior = "resolve"
+    }
+  }
+}
+
 resource "tsuga_monitor" "log_error_pattern" {
   name        = "New Error Pattern Detector"
   owner       = "abc-123-def"
