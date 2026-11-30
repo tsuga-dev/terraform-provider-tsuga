@@ -86,6 +86,8 @@ function signature(mode, node) {
     return { enum: enumOf(node) };
   case "enumMapping":
     return { enum: enumFromMapping(node) };
+  case "enumOneOfType":
+    return { enum: enumFromOneOfTypes(node) };
   case "string":
   case "nullableString": {
     const n = mode === "nullableString" ? unwrapNullable(node) : node;
@@ -113,6 +115,8 @@ function renderValidators(mode, node) {
     return [`stringvalidator.OneOf(${goStringSlice(enumOf(node))})`];
   case "enumMapping":
     return [`stringvalidator.OneOf(${goStringSlice(enumFromMapping(node))})`];
+  case "enumOneOfType":
+    return [`stringvalidator.OneOf(${goStringSlice(enumFromOneOfTypes(node))})`];
   case "string":
   case "nullableString": {
     const n = mode === "nullableString" ? unwrapNullable(node) : node;
