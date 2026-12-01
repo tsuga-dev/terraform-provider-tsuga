@@ -1240,7 +1240,7 @@
           ],
           "formula": "q1"
         },
-        "sliceSizeMinutes": 5,
+        "sliceSizeMinutes": 30,
         "threshold": {
           "operator": "less_than",
           "value": 10

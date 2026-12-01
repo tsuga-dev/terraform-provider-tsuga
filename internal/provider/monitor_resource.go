@@ -2,11 +2,9 @@ package provider
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 	"terraform-provider-tsuga/internal/resource_monitor"
 	"terraform-provider-tsuga/internal/schematype"
 
@@ -14,10 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 var (
@@ -30,11 +26,6 @@ var (
 // anomalyConditionTypePlaceholder is sent to the API when creating/updating anomaly monitors.
 // The API computes and returns the actual condition type (rate, error, cpu, general).
 const anomalyConditionTypePlaceholder = "to_be_set"
-
-// monitorUnions names the attributes expanded from a discriminated oneOf: an object (or, for a list,
-// each of its elements) with one optional block per variant, the block name being the snake_case
-// discriminator value. A variant added to the API needs no code here.
-var monitorUnions = map[string]bool{"configuration": true, "aggregate": true, "functions": true}
 
 // maxConsecutiveWindowsSpanMinutes mirrors the API's limit of 3 days, which only applies above 1 window.
 const maxConsecutiveWindowsSpanMinutes = 3 * 24 * 60
@@ -277,34 +268,22 @@ func (r *monitorResource) Delete(ctx context.Context, req resource.DeleteRequest
 }
 
 func parseMonitorResponse(ctx context.Context, body io.Reader) (attr.Value, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	raw, err := io.ReadAll(body)
-	if err != nil {
-		diags.AddError("Parse Error", fmt.Sprintf("Unable to read response body: %s", err))
+	data, diags := decodeAPIData(body)
+	if diags.HasError() {
 		return nil, diags
 	}
 
-	var apiResp struct {
-		Data map[string]any `json:"data"`
-	}
-	if err := json.Unmarshal(raw, &apiResp); err != nil {
-		diags.AddError("Parse Error", fmt.Sprintf("Unable to parse response: %s", err))
-		return nil, diags
-	}
-
-	return flattenMonitor(ctx, apiResp.Data)
+	state, d := flattenMonitor(ctx, data)
+	return state, append(diags, d...)
 }
 
 // buildMonitorRequestBody turns the planned monitor into the API request body.
 func buildMonitorRequestBody(ctx context.Context, plan attr.Value) (map[string]any, diag.Diagnostics) {
-	value, _, diags := expandMonitorValue(ctx, plan, false)
+	body, diags := expandAPIObject(ctx, plan)
 	if diags.HasError() {
 		return nil, diags
 	}
-	body := value.(map[string]any)
 
-	delete(body, "id")
 	// Sent even when null so dropping the attribute moves the monitor out of its folder.
 	if _, ok := body["folderId"]; !ok {
 		body["folderId"] = nil
@@ -321,234 +300,8 @@ func buildMonitorRequestBody(ctx context.Context, plan attr.Value) (map[string]a
 	return body, diags
 }
 
-func camelCase(name string) string {
-	parts := strings.Split(name, "_")
-	for i := 1; i < len(parts); i++ {
-		parts[i] = strings.ToUpper(parts[i][:1]) + parts[i][1:]
-	}
-	return strings.Join(parts, "")
-}
-
-// expandMonitorValue converts a Terraform value to its API JSON form: attribute names become
-// camelCase, null and unknown values are left out (ok is false), and the blocks of a union
-// (see monitorUnions) become one object carrying the block's kebab-case name as its type.
-func expandMonitorValue(ctx context.Context, v attr.Value, union bool) (value any, ok bool, diags diag.Diagnostics) {
-	if v.IsNull() || v.IsUnknown() {
-		return nil, false, diags
-	}
-
-	switch t := v.(type) {
-	case basetypes.StringValuable:
-		s, d := t.ToStringValue(ctx)
-		return s.ValueString(), true, append(diags, d...)
-	case basetypes.Int64Valuable:
-		n, d := t.ToInt64Value(ctx)
-		return n.ValueInt64(), true, append(diags, d...)
-	case basetypes.Float64Valuable:
-		n, d := t.ToFloat64Value(ctx)
-		return n.ValueFloat64(), true, append(diags, d...)
-	case basetypes.BoolValuable:
-		b, d := t.ToBoolValue(ctx)
-		return b.ValueBool(), true, append(diags, d...)
-	case basetypes.ListValuable:
-		l, d := t.ToListValue(ctx)
-		diags.Append(d...)
-		return expandMonitorElements(ctx, l.Elements(), union, diags)
-	case basetypes.SetValuable:
-		s, d := t.ToSetValue(ctx)
-		diags.Append(d...)
-		return expandMonitorElements(ctx, s.Elements(), union, diags)
-	case basetypes.ObjectValuable:
-		obj, d := t.ToObjectValue(ctx)
-		diags.Append(d...)
-		attrs := obj.Attributes()
-		result := map[string]any{}
-
-		if union {
-			selected := ""
-			for name, a := range attrs {
-				if a.IsNull() || a.IsUnknown() {
-					continue
-				}
-				if selected != "" {
-					diags.AddError("Invalid configuration", fmt.Sprintf("Only one of %s and %s can be set", selected, name))
-					return nil, false, diags
-				}
-				selected = name
-			}
-			if selected == "" {
-				diags.AddError("Invalid configuration", "No type set")
-				return nil, false, diags
-			}
-			variant, _, d := expandMonitorValue(ctx, attrs[selected], false)
-			diags.Append(d...)
-			if diags.HasError() {
-				return nil, false, diags
-			}
-			result = variant.(map[string]any)
-			result["type"] = strings.ReplaceAll(selected, "_", "-")
-			return result, true, diags
-		}
-
-		for name, a := range attrs {
-			child, ok, d := expandMonitorValue(ctx, a, monitorUnions[name])
-			diags.Append(d...)
-			if ok {
-				result[camelCase(name)] = child
-			}
-		}
-		return result, true, diags
-	}
-
-	diags.AddError("Unsupported value", fmt.Sprintf("Cannot convert %T to an API value", v))
-	return nil, false, diags
-}
-
-func expandMonitorElements(ctx context.Context, elements []attr.Value, union bool, diags diag.Diagnostics) (any, bool, diag.Diagnostics) {
-	result := make([]any, 0, len(elements))
-	for _, element := range elements {
-		value, ok, d := expandMonitorValue(ctx, element, union)
-		diags.Append(d...)
-		if ok {
-			result = append(result, value)
-		}
-	}
-	return result, true, diags
-}
-
 // flattenMonitor converts the API monitor to a Terraform value of the resource schema's type.
 func flattenMonitor(ctx context.Context, data map[string]any) (attr.Value, diag.Diagnostics) {
 	s := resource_monitor.MonitorResourceSchema(ctx)
-	return flattenMonitorValue(ctx, data, s.Type(), s.Attributes, false, false)
-}
-
-func nestedAttributes(a schema.Attribute) map[string]schema.Attribute {
-	switch v := a.(type) {
-	case schema.SingleNestedAttribute:
-		return v.Attributes
-	case schema.ListNestedAttribute:
-		return v.NestedObject.Attributes
-	case schema.SetNestedAttribute:
-		return v.NestedObject.Attributes
-	}
-	return nil
-}
-
-func nullOf(ctx context.Context, typ attr.Type) attr.Value {
-	v, err := typ.ValueFromTerraform(ctx, tftypes.NewValue(typ.TerraformType(ctx), nil))
-	if err != nil {
-		panic(err)
-	}
-	return v
-}
-
-// flattenMonitorValue is the reverse of expandMonitorValue. children describes the nested attributes
-// of an object (or of the objects of a list). A missing value is null, and so is an empty string or
-// list for an attribute that is optional and not computed, as the API omits what is not set.
-func flattenMonitorValue(ctx context.Context, raw any, typ attr.Type, children map[string]schema.Attribute, union, emptyAsNull bool) (attr.Value, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	if raw == nil {
-		return nullOf(ctx, typ), diags
-	}
-	mismatch := func() (attr.Value, diag.Diagnostics) {
-		diags.AddError("Invalid API response", fmt.Sprintf("Cannot read %T as %s", raw, typ))
-		return nullOf(ctx, typ), diags
-	}
-
-	switch t := typ.(type) {
-	case basetypes.StringTypable:
-		s, ok := raw.(string)
-		if !ok {
-			return mismatch()
-		}
-		if s == "" && emptyAsNull {
-			return nullOf(ctx, typ), diags
-		}
-		v, d := t.ValueFromString(ctx, types.StringValue(s))
-		return v, append(diags, d...)
-	case basetypes.Int64Typable:
-		n, ok := raw.(float64)
-		if !ok {
-			return mismatch()
-		}
-		v, d := t.ValueFromInt64(ctx, types.Int64Value(int64(n)))
-		return v, append(diags, d...)
-	case basetypes.Float64Typable:
-		n, ok := raw.(float64)
-		if !ok {
-			return mismatch()
-		}
-		v, d := t.ValueFromFloat64(ctx, types.Float64Value(n))
-		return v, append(diags, d...)
-	case basetypes.BoolTypable:
-		b, ok := raw.(bool)
-		if !ok {
-			return mismatch()
-		}
-		v, d := t.ValueFromBool(ctx, types.BoolValue(b))
-		return v, append(diags, d...)
-	case basetypes.ListTypable:
-		items, ok := raw.([]any)
-		if !ok {
-			return mismatch()
-		}
-		if len(items) == 0 && emptyAsNull {
-			return nullOf(ctx, typ), diags
-		}
-		elemType := t.(attr.TypeWithElementType).ElementType()
-		elems := make([]attr.Value, 0, len(items))
-		for _, item := range items {
-			elem, d := flattenMonitorValue(ctx, item, elemType, children, union, false)
-			diags.Append(d...)
-			elems = append(elems, elem)
-		}
-		list, d := types.ListValue(elemType, elems)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nullOf(ctx, typ), diags
-		}
-		v, d := t.ValueFromList(ctx, list)
-		return v, append(diags, d...)
-	case basetypes.ObjectTypable:
-		m, ok := raw.(map[string]any)
-		if !ok {
-			return mismatch()
-		}
-		attrTypes := t.(attr.TypeWithAttributeTypes).AttributeTypes()
-		attrs := make(map[string]attr.Value, len(attrTypes))
-		for name, attrType := range attrTypes {
-			attrs[name] = nullOf(ctx, attrType)
-		}
-
-		if union {
-			kind, _ := m["type"].(string)
-			name := strings.ReplaceAll(kind, "-", "_")
-			variant, known := children[name]
-			if !known {
-				diags.AddError("Unknown type", fmt.Sprintf("The API returned %q, which this provider version does not support", kind))
-				return nullOf(ctx, typ), diags
-			}
-			v, d := flattenMonitorValue(ctx, m, attrTypes[name], nestedAttributes(variant), false, false)
-			diags.Append(d...)
-			attrs[name] = v
-		} else {
-			for name, attrType := range attrTypes {
-				child := children[name]
-				v, d := flattenMonitorValue(ctx, m[camelCase(name)], attrType, nestedAttributes(child), monitorUnions[name], child.IsOptional() && !child.IsComputed())
-				diags.Append(d...)
-				attrs[name] = v
-			}
-		}
-
-		obj, d := types.ObjectValue(attrTypes, attrs)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nullOf(ctx, typ), diags
-		}
-		v, d := t.ValueFromObject(ctx, obj)
-		return v, append(diags, d...)
-	}
-
-	return mismatch()
+	return flattenAPIValue(ctx, data, s.Type(), s.Attributes, false, false)
 }

@@ -69,7 +69,7 @@
  *    are sets, as their order is irrelevant; description and telemetry_query are plain optional
  *    so dropping them clears them (team_ids too, as the response omits it for the all and public
  *    scopes); id uses use_state_for_unknown.
- *  - monitor resource (its configuration, and the aggregate and function unions inside it, are expanded
+ *  - monitor and slo resources (their configuration, and the unions inside it, are expanded
  *    from discriminated oneOfs by expand-oneof.js): blocks and echoed fields are plain optional except
  *    the values the API fills in, ExactlyOneOf across the blocks of each union, numbers are float64,
  *    id uses use_state_for_unknown, tags use the shared resource_team tag type.
@@ -222,7 +222,7 @@ for (const name of ["id", "key_last_characters"]) {
   );
 }
 
-for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor"]) {
+for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo"]) {
   requireAttr(requireResource(tagsResourceName), "tags").list_nested.nested_object.custom_type = {
     import: {path: "terraform-provider-tsuga/internal/resource_team"},
     type: "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
@@ -400,22 +400,27 @@ const replaceOrThrow = (text, from, to) => {
   return text.replace(from, to);
 };
 
+// Keep in sync with apiUnions in internal/provider/api_value.go.
+const UNION_ATTRIBUTES = ["configuration", "aggregate", "functions", "normalizer"];
+function patchUnionResource(resource, description, apiFilled) {
+  walkAttrs(resource.schema.attributes, (attr, kind, name) => {
+    if (attr.computed_optional_required === "computed_optional" && !apiFilled.includes(name)) {
+      attr.computed_optional_required = "optional";
+    }
+  });
+  walkAttrs(resource.schema.attributes, (attr, kind, name) => {
+    if (!UNION_ATTRIBUTES.includes(name)) return;
+    if (kind === "single_nested") attr.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
+    else if (kind === "list_nested") attr.nested_object.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
+  });
+  requireAttr(resource, "id").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
+  resource.schema.description = description;
+}
 const monitor = requireResource("monitor");
 // `pause_until` stays computed so applies don't undo snoozes set from the UI (a snooze cannot be removed from Terraform).
-const MONITOR_API_FILLED = ["tags", "cluster_ids", "pause_until", "aggregation_alert_logic", "condition_type"];
-walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
-  if (attr.computed_optional_required === "computed_optional" && !MONITOR_API_FILLED.includes(name)) {
-    attr.computed_optional_required = "optional";
-  }
-});
-walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
-  if (kind === "single_nested" && ["configuration", "aggregate"].includes(name)) {
-    attr.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
-  } else if (kind === "list_nested" && name === "functions") {
-    attr.nested_object.validators = exactlyOneOf("Invalid function", "function type");
-  }
-});
-requireAttr(monitor, "id").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
+patchUnionResource(monitor, "Monitor allowing to send alerts based on telemetry data", [
+  "tags", "cluster_ids", "pause_until", "aggregation_alert_logic", "condition_type",
+]);
 // The spec types numbers as float64-compatible; use Float64 so integral and fractional values round-trip.
 walkAttrs(monitor.schema.attributes, (attr, kind, name, holder) => {
   if (kind === "number") {
@@ -423,7 +428,6 @@ walkAttrs(monitor.schema.attributes, (attr, kind, name, holder) => {
     delete holder.number;
   }
 });
-monitor.schema.description = "Monitor allowing to send alerts based on telemetry data";
 requireAttr(monitor, "configuration").single_nested.description =
   "Monitor evaluation configuration. Set exactly one block (e.g. `log`, `metric`, `anomaly_log`); it determines the telemetry source, condition shape and evaluation rules.";
 // The backend zero-fills threshold queries without `fill`.
@@ -467,6 +471,50 @@ walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
     ];
   }
 });
+
+const slo = requireResource("slo");
+patchUnionResource(slo, "Service Level Objective: its SLI configuration, target percentage, rolling timeframe, cluster scope, and attached alerts", [
+  "tags", "cluster_ids", "description", "metric_kind",
+]);
+// The API keeps the stored description when a PUT omits it.
+requireAttr(slo, "description").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
+// The API requires these bounds to be exclusive, which the spec cannot express (validators.go).
+function exclusiveBetween(attr, lower, upper) {
+  attr.validators = [
+    ...(attr.validators || []),
+    {custom: {imports: [{path: "github.com/hashicorp/terraform-plugin-framework/schema/validator"}], schema_definition: `exclusiveBetween(${lower}, ${upper})`}},
+  ];
+}
+exclusiveBetween(slo.schema.attributes.find((attr) => attr.name === "target").number, 0, 100);
+exclusiveBetween(
+  requireAttr(slo, "alerts").list_nested.nested_object.attributes.find((attr) => attr.name === "configuration").single_nested
+    .attributes.find((attr) => attr.name === "threshold").single_nested
+    .attributes.find((attr) => attr.name === "threshold").number,
+  0,
+  100,
+);
+for (const name of ["good_query", "total_query", "query"]) {
+  const formula = requireAttr(slo, name).single_nested.attributes.find((attr) => attr.name === "formula").string;
+  formula.description = replaceOrThrow(formula.description, "Defaults to `q1`.", 'Required in Terraform; set `formula = "q1"` for a single query.');
+}
+walkAttrs(slo.schema.attributes, (attr, kind, name) => {
+  if (kind === "single_nested" && name === "fill") {
+    attr.description = "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).";
+  }
+});
+// An empty `group_by_fields` is read back as null (flattenAPIValue), so reject it.
+walkAttrs(slo.schema.attributes, (attr, kind, name) => {
+  if (kind === "list_nested" && name === "group_by_fields") {
+    attr.validators = (attr.validators || []).map((v) => ({
+      custom: {...v.custom, schema_definition: replaceOrThrow(v.custom.schema_definition, "SizeAtMost(7)", "SizeBetween(1, 7)")},
+    }));
+    walkAttrs(attr.nested_object.attributes, (inner, innerKind, innerName) => {
+      if (innerKind === "list" && innerName === "fields") inner.description = replaceOrThrow(inner.description, "send one `groupBy` entry", "use one `group_by_fields` entry");
+    });
+  }
+});
+// Aggregate `field` and query `functions` keep the spec's bounds (empty allowed) for compatibility;
+// flattenAPIValue reads `""` and `[]` back as null, so leave them out instead.
 
 const adaptiveRule = requireResource("adaptive_notification_rule");
 patchNotificationRule(
@@ -663,5 +711,15 @@ for (const [name, apiPath] of Object.entries(createRequestPaths())) {
 
 // The API limits these strings in characters; LengthBetween counts bytes.
 tagPolicy.schema = JSON.parse(JSON.stringify(tagPolicy.schema).replaceAll("stringvalidator.LengthBetween(", "stringvalidator.UTF8LengthBetween("));
+
+// The API's numbers are JSON numbers, not arbitrary-precision: the generated schemas use float64.
+for (const name of ["monitor", "slo"]) {
+  walkAttrs(requireResource(name).schema.attributes, (attr, kind, name, holder) => {
+    if (kind === "number") {
+      holder.float64 = holder.number;
+      delete holder.number;
+    }
+  });
+}
 
 fs.writeFileSync(specPath, JSON.stringify(spec, null, 2) + "\n");

@@ -47,13 +47,13 @@ resource "tsuga_slo" "api_availability" {
     {
       priority = 1
       configuration = {
-        burn_rate = 14.4
+        burn_rate = { burn_rate = 14.4 }
       }
     },
     {
       priority = 3
       configuration = {
-        threshold = 99.0
+        threshold = { threshold = 99.0 }
       }
     }
   ]
@@ -83,6 +83,9 @@ resource "tsuga_slo" "api_latency" {
         }]
       }
       slice_size_minutes = 30
+      normalizer = {
+        duration = { unit = "ms" }
+      }
       threshold = {
         operator = "less_than"
         value    = 300
@@ -99,7 +102,7 @@ resource "tsuga_slo" "api_latency" {
     {
       priority = 2
       configuration = {
-        burn_rate = 6
+        burn_rate = { burn_rate = 6 }
       }
     }
   ]
@@ -111,43 +114,60 @@ resource "tsuga_slo" "api_latency" {
 
 ### Required
 
-- `alerts` (Attributes List) Alerts attached to this SLO. The set is reconciled to exactly this list: alerts with a known id are updated, alerts without an id are created, and existing alerts absent from the list are deleted. Send an empty list to clear all alerts. (see [below for nested schema](#nestedatt--alerts))
-- `configuration` (Attributes) SLO SLI configuration. Exactly one of event or time must be set. (see [below for nested schema](#nestedatt--configuration))
-- `name` (String) Display name of the SLO
-- `owner` (String) Team ID that owns and manages the SLO
-- `permissions` (String) This controls which data the SLO can see
+- `alerts` (Attributes List) Alerts to create on this SLO. Send an empty array for none. (see [below for nested schema](#nestedatt--alerts))
+- `configuration` (Attributes) SLI configuration for this SLO. Use `event` for good/total event-ratio SLOs or `time` for thresholded time-slice SLOs. (see [below for nested schema](#nestedatt--configuration))
+- `name` (String) Display name of the SLO.
+- `owner` (String) Team ID that owns the SLO
+- `permissions` (String) `all` allows the resource to query all permitted telemetry, `owning-team-and-public` limits it to the owning team plus public data, and `owning-team-only` limits it to the owning team.
 - `target` (Number) Target percentage (0 < target < 100, e.g. 99.9)
-- `timeframe_days` (Number) Rolling SLO window in days (7, 30, or 90)
+- `timeframe_days` (Number) Rolling SLO evaluation window in days. Set by the caller on create or update and returned on read and list responses. Allowed values are 7, 30, and 90.
 
 ### Optional
 
-- `cluster_ids` (List of String) Clusters this SLO runs against. Empty = all clusters; non-empty = only the listed cluster IDs
-- `description` (String) Free-form description of the SLO
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--tags))
+- `cluster_ids` (List of String) Cluster IDs this SLO is evaluated on. An empty array means every cluster. Omitting the field runs on every cluster when creating and preserves the current scope when updating. Values must reference existing clusters.
+- `description` (String) Free-form, caller-provided description of what the SLO measures. Absent when not set.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--tags))
 
 ### Read-Only
 
-- `id` (String) Identifier of the SLO
+- `id` (String) Tsuga-generated SLO ID assigned when the SLO is created.
 
 <a id="nestedatt--alerts"></a>
 ### Nested Schema for `alerts`
 
 Required:
 
-- `configuration` (Attributes) Alert trigger configuration. Exactly one of burn_rate or threshold must be set. (see [below for nested schema](#nestedatt--alerts--configuration))
+- `configuration` (Attributes) Alert trigger configuration: burn-rate or threshold (see [below for nested schema](#nestedatt--alerts--configuration))
 - `priority` (Number) Alert priority (1 is highest, 5 is lowest)
 
 Read-Only:
 
-- `id` (String) Server-assigned identifier of the alert
+- `id` (String) Tsuga-generated SLO alert ID assigned when the alert is created.
+- `slo_id` (String) Parent SLO ID for this alert.
 
 <a id="nestedatt--alerts--configuration"></a>
 ### Nested Schema for `alerts.configuration`
 
 Optional:
 
-- `burn_rate` (Number) Burn rate multiplier that triggers the alert (1-100). The short/long evaluation windows are derived from the predefined template with the closest burn rate.
-- `threshold` (Number) SLO target percentage below which the alert triggers (0 < threshold < 100)
+- `burn_rate` (Attributes) (see [below for nested schema](#nestedatt--alerts--configuration--burn_rate))
+- `threshold` (Attributes) (see [below for nested schema](#nestedatt--alerts--configuration--threshold))
+
+<a id="nestedatt--alerts--configuration--burn_rate"></a>
+### Nested Schema for `alerts.configuration.burn_rate`
+
+Required:
+
+- `burn_rate` (Number) Burn-rate multiplier that triggers this alert. Required for burn-rate alerts; valid input is 1 through 100. Non-template values are accepted; short and long evaluation windows are derived from the predefined template with the closest burn rate.
+
+
+<a id="nestedatt--alerts--configuration--threshold"></a>
+### Nested Schema for `alerts.configuration.threshold`
+
+Required:
+
+- `threshold` (Number) SLI percentage threshold for this alert. Required for threshold alerts; valid input is greater than 0 and less than 100. The alert passes when SLI is at or above this value and fires when SLI is strictly below it.
+
 
 
 
@@ -156,43 +176,48 @@ Optional:
 
 Optional:
 
-- `event` (Attributes) Event-based SLO: a ratio of good events over total events (see [below for nested schema](#nestedatt--configuration--event))
-- `time` (Attributes) Time-based SLO: a thresholded query evaluated over fixed-size time slices (see [below for nested schema](#nestedatt--configuration--time))
+- `event` (Attributes) (see [below for nested schema](#nestedatt--configuration--event))
+- `time` (Attributes) (see [below for nested schema](#nestedatt--configuration--time))
 
 <a id="nestedatt--configuration--event"></a>
 ### Nested Schema for `configuration.event`
 
 Required:
 
-- `data_source` (String) Telemetry source queried by this SLO: logs, metrics, or traces
-- `good_query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal (see [below for nested schema](#nestedatt--configuration--event--good_query))
-- `no_data_behavior` (String) How to treat an SLO with no data: good (meets the SLO) or bad (breaches it)
-- `total_query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal (see [below for nested schema](#nestedatt--configuration--event--total_query))
+- `data_source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
+- `good_query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type. (see [below for nested schema](#nestedatt--configuration--event--good_query))
+- `no_data_behavior` (String) How to treat SLO with no data: good (count as meeting the SLO), bad (count as breaching it)
+- `total_query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type. (see [below for nested schema](#nestedatt--configuration--event--total_query))
 
 Optional:
 
-- `group_by_fields` (Attributes List) Hierarchical grouping applied to the SLO results: 1 to 7 levels, each naming one attribute. Omit for no grouping. (see [below for nested schema](#nestedatt--configuration--event--group_by_fields))
+- `group_by_fields` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--configuration--event--group_by_fields))
 
 <a id="nestedatt--configuration--event--good_query"></a>
 ### Nested Schema for `configuration.event.good_query`
 
 Required:
 
-- `formula` (String) Formula referencing query outputs (e.g. q1+q2)
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Required in Terraform; set `formula = "q1"` for a single query. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `queries` (Attributes List) Aggregation queries used by SLO evaluation. Each query is referenced from formulas as q1, q2, and so on. (see [below for nested schema](#nestedatt--configuration--event--good_query--queries))
 
 <a id="nestedatt--configuration--event--good_query--queries"></a>
 ### Nested Schema for `configuration.event.good_query.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate))
-- `filter` (String)
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate))
+- `filter` (String) Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.
 
 Optional:
 
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions))
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+Read-Only:
+
+- `fill` (Attributes) Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs). (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--fill))
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate"></a>
 ### Nested Schema for `configuration.event.good_query.queries.aggregate`
@@ -212,7 +237,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--count"></a>
@@ -220,7 +245,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--max"></a>
@@ -228,7 +253,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--min"></a>
@@ -236,7 +261,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--percentile"></a>
@@ -244,8 +269,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--sum"></a>
@@ -253,7 +278,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--unique_count"></a>
@@ -261,7 +286,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -270,13 +295,21 @@ Required:
 
 Optional:
 
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--cumsum))
 - `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--increase))
 - `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--log))
 - `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--per_hour))
 - `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--per_minute))
 - `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--power))
 - `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--sqrt))
 - `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--event--good_query--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.event.good_query.queries.functions.cumsum`
+
 
 <a id="nestedatt--configuration--event--good_query--queries--functions--increase"></a>
 ### Nested Schema for `configuration.event.good_query.queries.functions.increase`
@@ -284,6 +317,14 @@ Optional:
 
 <a id="nestedatt--configuration--event--good_query--queries--functions--last"></a>
 ### Nested Schema for `configuration.event.good_query.queries.functions.last`
+
+
+<a id="nestedatt--configuration--event--good_query--queries--functions--log"></a>
+### Nested Schema for `configuration.event.good_query.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
 
 
 <a id="nestedatt--configuration--event--good_query--queries--functions--per_hour"></a>
@@ -298,8 +339,20 @@ Optional:
 ### Nested Schema for `configuration.event.good_query.queries.functions.per_second`
 
 
+<a id="nestedatt--configuration--event--good_query--queries--functions--power"></a>
+### Nested Schema for `configuration.event.good_query.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
 <a id="nestedatt--configuration--event--good_query--queries--functions--rate"></a>
 ### Nested Schema for `configuration.event.good_query.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--event--good_query--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.event.good_query.queries.functions.sqrt`
 
 
 <a id="nestedatt--configuration--event--good_query--queries--functions--time_offset"></a>
@@ -307,7 +360,23 @@ Optional:
 
 Required:
 
-- `seconds` (Number)
+- `seconds` (Number) Number of seconds to offset
+
+
+
+<a id="nestedatt--configuration--event--good_query--queries--fill"></a>
+### Nested Schema for `configuration.event.good_query.queries.fill`
+
+Read-Only:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--fill--mode))
+
+<a id="nestedatt--configuration--event--good_query--queries--fill--mode"></a>
+### Nested Schema for `configuration.event.good_query.queries.fill.mode`
+
+Read-Only:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
 
 
 
@@ -318,21 +387,26 @@ Required:
 
 Required:
 
-- `formula` (String) Formula referencing query outputs (e.g. q1+q2)
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Required in Terraform; set `formula = "q1"` for a single query. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `queries` (Attributes List) Aggregation queries used by SLO evaluation. Each query is referenced from formulas as q1, q2, and so on. (see [below for nested schema](#nestedatt--configuration--event--total_query--queries))
 
 <a id="nestedatt--configuration--event--total_query--queries"></a>
 ### Nested Schema for `configuration.event.total_query.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate))
-- `filter` (String)
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate))
+- `filter` (String) Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.
 
 Optional:
 
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions))
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+Read-Only:
+
+- `fill` (Attributes) Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs). (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--fill))
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate"></a>
 ### Nested Schema for `configuration.event.total_query.queries.aggregate`
@@ -352,7 +426,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--count"></a>
@@ -360,7 +434,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--max"></a>
@@ -368,7 +442,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--min"></a>
@@ -376,7 +450,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--percentile"></a>
@@ -384,8 +458,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--sum"></a>
@@ -393,7 +467,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--unique_count"></a>
@@ -401,7 +475,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -410,13 +484,21 @@ Required:
 
 Optional:
 
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--cumsum))
 - `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--increase))
 - `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--log))
 - `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--per_hour))
 - `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--per_minute))
 - `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--power))
 - `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--sqrt))
 - `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--event--total_query--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.event.total_query.queries.functions.cumsum`
+
 
 <a id="nestedatt--configuration--event--total_query--queries--functions--increase"></a>
 ### Nested Schema for `configuration.event.total_query.queries.functions.increase`
@@ -424,6 +506,14 @@ Optional:
 
 <a id="nestedatt--configuration--event--total_query--queries--functions--last"></a>
 ### Nested Schema for `configuration.event.total_query.queries.functions.last`
+
+
+<a id="nestedatt--configuration--event--total_query--queries--functions--log"></a>
+### Nested Schema for `configuration.event.total_query.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
 
 
 <a id="nestedatt--configuration--event--total_query--queries--functions--per_hour"></a>
@@ -438,8 +528,20 @@ Optional:
 ### Nested Schema for `configuration.event.total_query.queries.functions.per_second`
 
 
+<a id="nestedatt--configuration--event--total_query--queries--functions--power"></a>
+### Nested Schema for `configuration.event.total_query.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
 <a id="nestedatt--configuration--event--total_query--queries--functions--rate"></a>
 ### Nested Schema for `configuration.event.total_query.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--event--total_query--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.event.total_query.queries.functions.sqrt`
 
 
 <a id="nestedatt--configuration--event--total_query--queries--functions--time_offset"></a>
@@ -447,7 +549,23 @@ Optional:
 
 Required:
 
-- `seconds` (Number)
+- `seconds` (Number) Number of seconds to offset
+
+
+
+<a id="nestedatt--configuration--event--total_query--queries--fill"></a>
+### Nested Schema for `configuration.event.total_query.queries.fill`
+
+Read-Only:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--fill--mode))
+
+<a id="nestedatt--configuration--event--total_query--queries--fill--mode"></a>
+### Nested Schema for `configuration.event.total_query.queries.fill.mode`
+
+Read-Only:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
 
 
 
@@ -458,13 +576,13 @@ Required:
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, use one `group_by_fields` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
 
 
 
@@ -473,36 +591,42 @@ Optional:
 
 Required:
 
-- `data_source` (String) Telemetry source queried by this SLO: logs, metrics, or traces
-- `no_data_behavior` (String) How to treat time slices with no data: good (meets the SLO), bad (breaches it), or ignore (exclude from the error budget)
-- `query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal (see [below for nested schema](#nestedatt--configuration--time--query))
-- `slice_size_minutes` (Number) Size of each evaluation slice in minutes (30-1440)
-- `threshold` (Attributes) Comparison between the query signal and a threshold value that determines whether a slice is good (see [below for nested schema](#nestedatt--configuration--time--threshold))
+- `data_source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
+- `no_data_behavior` (String) How to treat time buckets with no data: good (count as meeting the SLO), bad (count as breaching it), or ignore (exclude from the error budget)
+- `query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type. (see [below for nested schema](#nestedatt--configuration--time--query))
+- `slice_size_minutes` (Number) Length of each time-SLO evaluation slice in minutes. Required for `type: time`. Valid input is 30 through 1440.
+- `threshold` (Attributes) Threshold comparison applied to each time-SLO evaluation slice (see [below for nested schema](#nestedatt--configuration--time--threshold))
 
 Optional:
 
-- `group_by_fields` (Attributes List) Hierarchical grouping applied to the SLO results: 1 to 7 levels, each naming one attribute. Omit for no grouping. (see [below for nested schema](#nestedatt--configuration--time--group_by_fields))
+- `group_by_fields` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--configuration--time--group_by_fields))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--configuration--time--normalizer))
 
 <a id="nestedatt--configuration--time--query"></a>
 ### Nested Schema for `configuration.time.query`
 
 Required:
 
-- `formula` (String) Formula referencing query outputs (e.g. q1+q2)
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--configuration--time--query--queries))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Required in Terraform; set `formula = "q1"` for a single query. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `queries` (Attributes List) Aggregation queries used by SLO evaluation. Each query is referenced from formulas as q1, q2, and so on. (see [below for nested schema](#nestedatt--configuration--time--query--queries))
 
 <a id="nestedatt--configuration--time--query--queries"></a>
 ### Nested Schema for `configuration.time.query.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--configuration--time--query--queries--aggregate))
-- `filter` (String)
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--time--query--queries--aggregate))
+- `filter` (String) Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.
 
 Optional:
 
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions))
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+Read-Only:
+
+- `fill` (Attributes) Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs). (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill))
 
 <a id="nestedatt--configuration--time--query--queries--aggregate"></a>
 ### Nested Schema for `configuration.time.query.queries.aggregate`
@@ -522,7 +646,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--time--query--queries--aggregate--count"></a>
@@ -530,7 +654,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--configuration--time--query--queries--aggregate--max"></a>
@@ -538,7 +662,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--time--query--queries--aggregate--min"></a>
@@ -546,7 +670,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--time--query--queries--aggregate--percentile"></a>
@@ -554,8 +678,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--configuration--time--query--queries--aggregate--sum"></a>
@@ -563,7 +687,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--configuration--time--query--queries--aggregate--unique_count"></a>
@@ -571,7 +695,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -580,13 +704,21 @@ Required:
 
 Optional:
 
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--cumsum))
 - `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--increase))
 - `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--log))
 - `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--per_hour))
 - `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--per_minute))
 - `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--power))
 - `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--sqrt))
 - `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--time--query--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.time.query.queries.functions.cumsum`
+
 
 <a id="nestedatt--configuration--time--query--queries--functions--increase"></a>
 ### Nested Schema for `configuration.time.query.queries.functions.increase`
@@ -594,6 +726,14 @@ Optional:
 
 <a id="nestedatt--configuration--time--query--queries--functions--last"></a>
 ### Nested Schema for `configuration.time.query.queries.functions.last`
+
+
+<a id="nestedatt--configuration--time--query--queries--functions--log"></a>
+### Nested Schema for `configuration.time.query.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
 
 
 <a id="nestedatt--configuration--time--query--queries--functions--per_hour"></a>
@@ -608,8 +748,20 @@ Optional:
 ### Nested Schema for `configuration.time.query.queries.functions.per_second`
 
 
+<a id="nestedatt--configuration--time--query--queries--functions--power"></a>
+### Nested Schema for `configuration.time.query.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
 <a id="nestedatt--configuration--time--query--queries--functions--rate"></a>
 ### Nested Schema for `configuration.time.query.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--time--query--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.time.query.queries.functions.sqrt`
 
 
 <a id="nestedatt--configuration--time--query--queries--functions--time_offset"></a>
@@ -617,7 +769,23 @@ Optional:
 
 Required:
 
-- `seconds` (Number)
+- `seconds` (Number) Number of seconds to offset
+
+
+
+<a id="nestedatt--configuration--time--query--queries--fill"></a>
+### Nested Schema for `configuration.time.query.queries.fill`
+
+Read-Only:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill--mode))
+
+<a id="nestedatt--configuration--time--query--queries--fill--mode"></a>
+### Nested Schema for `configuration.time.query.queries.fill.mode`
+
+Read-Only:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
 
 
 
@@ -637,13 +805,77 @@ Required:
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, use one `group_by_fields` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
+
+
+<a id="nestedatt--configuration--time--normalizer"></a>
+### Nested Schema for `configuration.time.normalizer`
+
+Optional:
+
+- `cpu` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--cpu))
+- `custom` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--custom))
+- `data` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--data))
+- `date` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--date))
+- `duration` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--duration))
+- `level` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--level))
+- `none` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--none))
+- `percent` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--percent))
+- `percent_fraction` (Attributes) (see [below for nested schema](#nestedatt--configuration--time--normalizer--percent_fraction))
+
+<a id="nestedatt--configuration--time--normalizer--cpu"></a>
+### Nested Schema for `configuration.time.normalizer.cpu`
+
+
+<a id="nestedatt--configuration--time--normalizer--custom"></a>
+### Nested Schema for `configuration.time.normalizer.custom`
+
+Required:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
+
+<a id="nestedatt--configuration--time--normalizer--data"></a>
+### Nested Schema for `configuration.time.normalizer.data`
+
+Required:
+
+- `unit` (String) Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).
+
+
+<a id="nestedatt--configuration--time--normalizer--date"></a>
+### Nested Schema for `configuration.time.normalizer.date`
+
+
+<a id="nestedatt--configuration--time--normalizer--duration"></a>
+### Nested Schema for `configuration.time.normalizer.duration`
+
+Required:
+
+- `unit` (String) Time unit used to present the normalized values
+
+
+<a id="nestedatt--configuration--time--normalizer--level"></a>
+### Nested Schema for `configuration.time.normalizer.level`
+
+
+<a id="nestedatt--configuration--time--normalizer--none"></a>
+### Nested Schema for `configuration.time.normalizer.none`
+
+
+<a id="nestedatt--configuration--time--normalizer--percent"></a>
+### Nested Schema for `configuration.time.normalizer.percent`
+
+
+<a id="nestedatt--configuration--time--normalizer--percent_fraction"></a>
+### Nested Schema for `configuration.time.normalizer.percent_fraction`
+
 
 
 
@@ -653,5 +885,5 @@ Optional:
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.

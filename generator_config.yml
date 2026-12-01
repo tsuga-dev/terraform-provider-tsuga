@@ -38,6 +38,19 @@ resources:
     delete:
       path: /v1/monitors/{id}
       method: DELETE
+  slo:
+    create:
+      path: /v1/slos
+      method: POST
+    read:
+      path: /v1/slos/{id}
+      method: GET
+    update:
+      path: /v1/slos/{id}
+      method: PUT
+    delete:
+      path: /v1/slos/{id}
+      method: DELETE
   monitor_folder:
     create:
       path: /v1/monitor-folders

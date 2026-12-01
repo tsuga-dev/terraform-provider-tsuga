@@ -1,7 +1,9 @@
 resource "tsuga_slo" "slo_event" {
   alerts = [{
     configuration = {
-      burn_rate = 14.4
+      burn_rate = {
+        burn_rate = 14.4
+      }
     }
     priority = 1
   }]
@@ -34,6 +36,7 @@ resource "tsuga_slo" "slo_event" {
   name           = "Example"
   owner          = "team-123"
   permissions    = "all"
+  tags           = []
   target         = 99.9
   timeframe_days = 30
 }

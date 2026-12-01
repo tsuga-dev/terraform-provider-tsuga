@@ -226,6 +226,18 @@ const RULES = [
       monitor.properties.configuration = configuration;
     },
   },
+
+  // tsuga_slo: the configuration, and the unions inside it and inside the alerts, get one block per type.
+  {
+    requests: [
+      ["/v1/slos", "post"],
+      ["/v1/slos/{id}", "put"],
+    ],
+    responses: [["/v1/slos/{id}", "get"]],
+    apply(slo) {
+      slo.properties = expandDeep(slo).properties;
+    },
+  },
 ];
 
 const seen = new Set();

@@ -59,7 +59,7 @@ resource "tsuga_slo" "checkout_availability" {
   alerts = [{
     priority = 1
     configuration = {
-      burn_rate = 14.4
+      burn_rate = { burn_rate = 14.4 }
     }
   }]
 }

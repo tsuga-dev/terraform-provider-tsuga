@@ -3537,7 +3537,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -4297,7 +4297,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -5057,7 +5057,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -5817,7 +5817,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -7066,7 +7066,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -8201,7 +8201,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -9141,7 +9141,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -9941,7 +9941,7 @@
                                               "path": "terraform-provider-tsuga/internal/validators"
                                             }
                                           ],
-                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid function\", \"function type\")"
+                                          "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
                                         }
                                       }
                                     ]
@@ -14359,6 +14359,2401 @@
             }
           }
         ]
+      }
+    },
+    {
+      "name": "slo",
+      "schema": {
+        "attributes": [
+          {
+            "name": "alerts",
+            "list_nested": {
+              "computed_optional_required": "required",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "configuration",
+                    "single_nested": {
+                      "computed_optional_required": "required",
+                      "attributes": [
+                        {
+                          "name": "burn_rate",
+                          "single_nested": {
+                            "computed_optional_required": "optional",
+                            "attributes": [
+                              {
+                                "name": "burn_rate",
+                                "float64": {
+                                  "computed_optional_required": "required",
+                                  "description": "Burn-rate multiplier that triggers this alert. Required for burn-rate alerts; valid input is 1 through 100. Non-template values are accepted; short and long evaluation windows are derived from the predefined template with the closest burn rate.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
+                                          }
+                                        ],
+                                        "schema_definition": "float64validator.Between(1, 100)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "threshold",
+                          "single_nested": {
+                            "computed_optional_required": "optional",
+                            "attributes": [
+                              {
+                                "name": "threshold",
+                                "float64": {
+                                  "computed_optional_required": "required",
+                                  "description": "SLI percentage threshold for this alert. Required for threshold alerts; valid input is greater than 0 and less than 100. The alert passes when SLI is at or above this value and fires when SLI is strictly below it.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework/schema/validator"
+                                          }
+                                        ],
+                                        "schema_definition": "exclusiveBetween(0, 100)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "description": "Alert trigger configuration: burn-rate or threshold",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "terraform-provider-tsuga/internal/validators"
+                              }
+                            ],
+                            "schema_definition": "validators.ExactlyOneOf(\"Invalid configuration\", \"configuration type\")"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "priority",
+                    "int64": {
+                      "computed_optional_required": "required",
+                      "description": "Alert priority (1 is highest, 5 is lowest)",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                              }
+                            ],
+                            "schema_definition": "int64validator.OneOf(\n1,\n2,\n3,\n4,\n5,\n)"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "id",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Tsuga-generated SLO alert ID assigned when the alert is created."
+                    }
+                  },
+                  {
+                    "name": "slo_id",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Parent SLO ID for this alert."
+                    }
+                  }
+                ]
+              },
+              "description": "Alerts to create on this SLO. Send an empty array for none."
+            }
+          },
+          {
+            "name": "cluster_ids",
+            "list": {
+              "computed_optional_required": "computed_optional",
+              "element_type": {
+                "string": {}
+              },
+              "description": "Cluster IDs this SLO is evaluated on. An empty array means every cluster. Omitting the field runs on every cluster when creating and preserves the current scope when updating. Values must reference existing clusters.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      },
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 250))"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "configuration",
+            "single_nested": {
+              "computed_optional_required": "required",
+              "attributes": [
+                {
+                  "name": "event",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "data_source",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"logs\",\n\"metrics\",\n\"traces\",\n\"rum\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "good_query",
+                        "single_nested": {
+                          "computed_optional_required": "required",
+                          "attributes": [
+                            {
+                              "name": "formula",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Required in Terraform; set `formula = \"q1\"` for a single query. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "queries",
+                              "list_nested": {
+                                "computed_optional_required": "required",
+                                "nested_object": {
+                                  "attributes": [
+                                    {
+                                      "name": "aggregate",
+                                      "single_nested": {
+                                        "computed_optional_required": "required",
+                                        "attributes": [
+                                          {
+                                            "name": "average",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "count",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "optional",
+                                                    "description": "Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "max",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "min",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "percentile",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                {
+                                                  "name": "percentile",
+                                                  "float64": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Percentile to compute for the selected field."
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "sum",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "unique_count",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ],
+                                        "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "terraform-provider-tsuga/internal/validators"
+                                                }
+                                              ],
+                                              "schema_definition": "validators.ExactlyOneOf(\"Invalid aggregate\", \"aggregate type\")"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "filter",
+                                      "string": {
+                                        "computed_optional_required": "required",
+                                        "description": "Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.LengthBetween(0, 10000)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "functions",
+                                      "list_nested": {
+                                        "computed_optional_required": "optional",
+                                        "nested_object": {
+                                          "attributes": [
+                                            {
+                                              "name": "cumsum",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "increase",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "last",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "log",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "base",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "The base of the logarithm",
+                                                      "validators": [
+                                                        {
+                                                          "custom": {
+                                                            "imports": [
+                                                              {
+                                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                                              }
+                                                            ],
+                                                            "schema_definition": "int64validator.AtLeast(2)"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "per_hour",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "per_minute",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "per_second",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "power",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "exponent",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "The exponent to raise values to"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "rate",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "sqrt",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "time_offset",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "seconds",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "Number of seconds to offset",
+                                                      "validators": [
+                                                        {
+                                                          "custom": {
+                                                            "imports": [
+                                                              {
+                                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                                              }
+                                                            ],
+                                                            "schema_definition": "int64validator.AtLeast(1)"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "validators": [
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "terraform-provider-tsuga/internal/validators"
+                                                  }
+                                                ],
+                                                "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "description": "Post-processing functions applied to aggregation results. Defaults to an empty array when omitted.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "listvalidator.SizeAtMost(10)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "metric_kind",
+                                      "string": {
+                                        "computed_optional_required": "computed_optional",
+                                        "description": "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.OneOf(\n\"gauge\",\n\"cumulative-counter\",\n\"delta-counter\",\n\"cumulative-histogram\",\n\"delta-histogram\",\n\"summary\",\n)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "time_aggregate",
+                                      "string": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.OneOf(\n\"avg\",\n\"sum\",\n\"min\",\n\"max\",\n\"last\",\n)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "fill",
+                                      "single_nested": {
+                                        "computed_optional_required": "computed",
+                                        "attributes": [
+                                          {
+                                            "name": "mode",
+                                            "single_nested": {
+                                              "computed_optional_required": "computed",
+                                              "attributes": [
+                                                {
+                                                  "name": "type",
+                                                  "string": {
+                                                    "computed_optional_required": "computed",
+                                                    "description": "`zero` fills missing points with zero. `null` keeps missing points null."
+                                                  }
+                                                }
+                                              ],
+                                              "description": "How missing aggregation points should be filled."
+                                            }
+                                          }
+                                        ],
+                                        "description": "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs)."
+                                      }
+                                    }
+                                  ]
+                                },
+                                "description": "Aggregation queries used by SLO evaluation. Each query is referenced from formulas as q1, q2, and so on.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 15)"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "description": "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type."
+                        }
+                      },
+                      {
+                        "name": "group_by_fields",
+                        "list_nested": {
+                          "computed_optional_required": "optional",
+                          "nested_object": {
+                            "attributes": [
+                              {
+                                "name": "fields",
+                                "list": {
+                                  "computed_optional_required": "required",
+                                  "element_type": {
+                                    "string": {}
+                                  },
+                                  "description": "Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, use one `group_by_fields` entry per attribute: entries nest, outermost first.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "listvalidator.SizeAtMost(1)"
+                                      }
+                                    },
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          },
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "listvalidator.ValueStringsAre(stringvalidator.LengthBetween(0, 250))"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "limit",
+                                "float64": {
+                                  "computed_optional_required": "required",
+                                  "description": "Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an \"other\" group."
+                                }
+                              },
+                              {
+                                "name": "replace_null_with",
+                                "string": {
+                                  "computed_optional_required": "optional",
+                                  "description": "Value used to group documents that have no value for a grouped field.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "sort_order",
+                                "string": {
+                                  "computed_optional_required": "optional",
+                                  "description": "Sort direction: ascending or descending.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.OneOf(\n\"asc\",\n\"desc\",\n)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeBetween(1, 7)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "no_data_behavior",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "How to treat SLO with no data: good (count as meeting the SLO), bad (count as breaching it)",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"good\",\n\"bad\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "total_query",
+                        "single_nested": {
+                          "computed_optional_required": "required",
+                          "attributes": [
+                            {
+                              "name": "formula",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Required in Terraform; set `formula = \"q1\"` for a single query. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "queries",
+                              "list_nested": {
+                                "computed_optional_required": "required",
+                                "nested_object": {
+                                  "attributes": [
+                                    {
+                                      "name": "aggregate",
+                                      "single_nested": {
+                                        "computed_optional_required": "required",
+                                        "attributes": [
+                                          {
+                                            "name": "average",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "count",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "optional",
+                                                    "description": "Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "max",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "min",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "percentile",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                {
+                                                  "name": "percentile",
+                                                  "float64": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Percentile to compute for the selected field."
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "sum",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "unique_count",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ],
+                                        "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "terraform-provider-tsuga/internal/validators"
+                                                }
+                                              ],
+                                              "schema_definition": "validators.ExactlyOneOf(\"Invalid aggregate\", \"aggregate type\")"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "filter",
+                                      "string": {
+                                        "computed_optional_required": "required",
+                                        "description": "Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.LengthBetween(0, 10000)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "functions",
+                                      "list_nested": {
+                                        "computed_optional_required": "optional",
+                                        "nested_object": {
+                                          "attributes": [
+                                            {
+                                              "name": "cumsum",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "increase",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "last",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "log",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "base",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "The base of the logarithm",
+                                                      "validators": [
+                                                        {
+                                                          "custom": {
+                                                            "imports": [
+                                                              {
+                                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                                              }
+                                                            ],
+                                                            "schema_definition": "int64validator.AtLeast(2)"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "per_hour",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "per_minute",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "per_second",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "power",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "exponent",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "The exponent to raise values to"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "rate",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "sqrt",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "time_offset",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "seconds",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "Number of seconds to offset",
+                                                      "validators": [
+                                                        {
+                                                          "custom": {
+                                                            "imports": [
+                                                              {
+                                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                                              }
+                                                            ],
+                                                            "schema_definition": "int64validator.AtLeast(1)"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "validators": [
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "terraform-provider-tsuga/internal/validators"
+                                                  }
+                                                ],
+                                                "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "description": "Post-processing functions applied to aggregation results. Defaults to an empty array when omitted.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "listvalidator.SizeAtMost(10)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "metric_kind",
+                                      "string": {
+                                        "computed_optional_required": "computed_optional",
+                                        "description": "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.OneOf(\n\"gauge\",\n\"cumulative-counter\",\n\"delta-counter\",\n\"cumulative-histogram\",\n\"delta-histogram\",\n\"summary\",\n)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "time_aggregate",
+                                      "string": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.OneOf(\n\"avg\",\n\"sum\",\n\"min\",\n\"max\",\n\"last\",\n)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "fill",
+                                      "single_nested": {
+                                        "computed_optional_required": "computed",
+                                        "attributes": [
+                                          {
+                                            "name": "mode",
+                                            "single_nested": {
+                                              "computed_optional_required": "computed",
+                                              "attributes": [
+                                                {
+                                                  "name": "type",
+                                                  "string": {
+                                                    "computed_optional_required": "computed",
+                                                    "description": "`zero` fills missing points with zero. `null` keeps missing points null."
+                                                  }
+                                                }
+                                              ],
+                                              "description": "How missing aggregation points should be filled."
+                                            }
+                                          }
+                                        ],
+                                        "description": "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs)."
+                                      }
+                                    }
+                                  ]
+                                },
+                                "description": "Aggregation queries used by SLO evaluation. Each query is referenced from formulas as q1, q2, and so on.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 15)"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "description": "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type."
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "time",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "data_source",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"logs\",\n\"metrics\",\n\"traces\",\n\"rum\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "group_by_fields",
+                        "list_nested": {
+                          "computed_optional_required": "optional",
+                          "nested_object": {
+                            "attributes": [
+                              {
+                                "name": "fields",
+                                "list": {
+                                  "computed_optional_required": "required",
+                                  "element_type": {
+                                    "string": {}
+                                  },
+                                  "description": "Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, use one `group_by_fields` entry per attribute: entries nest, outermost first.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "listvalidator.SizeAtMost(1)"
+                                      }
+                                    },
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          },
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "listvalidator.ValueStringsAre(stringvalidator.LengthBetween(0, 250))"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "limit",
+                                "float64": {
+                                  "computed_optional_required": "required",
+                                  "description": "Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an \"other\" group."
+                                }
+                              },
+                              {
+                                "name": "replace_null_with",
+                                "string": {
+                                  "computed_optional_required": "optional",
+                                  "description": "Value used to group documents that have no value for a grouped field.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "sort_order",
+                                "string": {
+                                  "computed_optional_required": "optional",
+                                  "description": "Sort direction: ascending or descending.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.OneOf(\n\"asc\",\n\"desc\",\n)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeBetween(1, 7)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "no_data_behavior",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "How to treat time buckets with no data: good (count as meeting the SLO), bad (count as breaching it), or ignore (exclude from the error budget)",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"good\",\n\"bad\",\n\"ignore\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "normalizer",
+                        "single_nested": {
+                          "computed_optional_required": "optional",
+                          "attributes": [
+                            {
+                              "name": "cpu",
+                              "single_nested": {
+                                "computed_optional_required": "optional"
+                              }
+                            },
+                            {
+                              "name": "custom",
+                              "single_nested": {
+                                "computed_optional_required": "optional",
+                                "attributes": [
+                                  {
+                                    "name": "unit",
+                                    "string": {
+                                      "computed_optional_required": "required",
+                                      "description": "Text label describing the custom unit. Must not be empty.",
+                                      "validators": [
+                                        {
+                                          "custom": {
+                                            "imports": [
+                                              {
+                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                              }
+                                            ],
+                                            "schema_definition": "stringvalidator.LengthBetween(1, 20)"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "data",
+                              "single_nested": {
+                                "computed_optional_required": "optional",
+                                "attributes": [
+                                  {
+                                    "name": "unit",
+                                    "string": {
+                                      "computed_optional_required": "required",
+                                      "description": "Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).",
+                                      "validators": [
+                                        {
+                                          "custom": {
+                                            "imports": [
+                                              {
+                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                              }
+                                            ],
+                                            "schema_definition": "stringvalidator.OneOf(\n\"B\",\n\"KB\",\n\"MB\",\n\"GB\",\n\"TB\",\n\"PB\",\n\"bit\",\n\"Kibit\",\n\"Mibit\",\n\"Gibit\",\n\"Tibit\",\n\"Pibit\",\n)"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "date",
+                              "single_nested": {
+                                "computed_optional_required": "optional"
+                              }
+                            },
+                            {
+                              "name": "duration",
+                              "single_nested": {
+                                "computed_optional_required": "optional",
+                                "attributes": [
+                                  {
+                                    "name": "unit",
+                                    "string": {
+                                      "computed_optional_required": "required",
+                                      "description": "Time unit used to present the normalized values",
+                                      "validators": [
+                                        {
+                                          "custom": {
+                                            "imports": [
+                                              {
+                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                              }
+                                            ],
+                                            "schema_definition": "stringvalidator.OneOf(\n\"ns\",\n\"us\",\n\"ms\",\n\"s\",\n\"m\",\n\"h\",\n\"days\",\n)"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "level",
+                              "single_nested": {
+                                "computed_optional_required": "optional"
+                              }
+                            },
+                            {
+                              "name": "none",
+                              "single_nested": {
+                                "computed_optional_required": "optional"
+                              }
+                            },
+                            {
+                              "name": "percent",
+                              "single_nested": {
+                                "computed_optional_required": "optional"
+                              }
+                            },
+                            {
+                              "name": "percent_fraction",
+                              "single_nested": {
+                                "computed_optional_required": "optional"
+                              }
+                            }
+                          ],
+                          "description": "Display-value formatter for widget values or list/table columns.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "terraform-provider-tsuga/internal/validators"
+                                  }
+                                ],
+                                "schema_definition": "validators.ExactlyOneOf(\"Invalid normalizer\", \"normalizer type\")"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "query",
+                        "single_nested": {
+                          "computed_optional_required": "required",
+                          "attributes": [
+                            {
+                              "name": "formula",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Required in Terraform; set `formula = \"q1\"` for a single query. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "queries",
+                              "list_nested": {
+                                "computed_optional_required": "required",
+                                "nested_object": {
+                                  "attributes": [
+                                    {
+                                      "name": "aggregate",
+                                      "single_nested": {
+                                        "computed_optional_required": "required",
+                                        "attributes": [
+                                          {
+                                            "name": "average",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "count",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "optional",
+                                                    "description": "Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "max",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "min",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "percentile",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                {
+                                                  "name": "percentile",
+                                                  "float64": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Percentile to compute for the selected field."
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "sum",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "unique_count",
+                                            "single_nested": {
+                                              "computed_optional_required": "optional",
+                                              "attributes": [
+                                                {
+                                                  "name": "field",
+                                                  "string": {
+                                                    "computed_optional_required": "required",
+                                                    "description": "Attribute containing the values to aggregate",
+                                                    "validators": [
+                                                      {
+                                                        "custom": {
+                                                          "imports": [
+                                                            {
+                                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                            }
+                                                          ],
+                                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ],
+                                        "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "terraform-provider-tsuga/internal/validators"
+                                                }
+                                              ],
+                                              "schema_definition": "validators.ExactlyOneOf(\"Invalid aggregate\", \"aggregate type\")"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "filter",
+                                      "string": {
+                                        "computed_optional_required": "required",
+                                        "description": "Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.LengthBetween(0, 10000)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "functions",
+                                      "list_nested": {
+                                        "computed_optional_required": "optional",
+                                        "nested_object": {
+                                          "attributes": [
+                                            {
+                                              "name": "cumsum",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "increase",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "last",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "log",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "base",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "The base of the logarithm",
+                                                      "validators": [
+                                                        {
+                                                          "custom": {
+                                                            "imports": [
+                                                              {
+                                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                                              }
+                                                            ],
+                                                            "schema_definition": "int64validator.AtLeast(2)"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "per_hour",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "per_minute",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "per_second",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "power",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "exponent",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "The exponent to raise values to"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "rate",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "sqrt",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional"
+                                              }
+                                            },
+                                            {
+                                              "name": "time_offset",
+                                              "single_nested": {
+                                                "computed_optional_required": "optional",
+                                                "attributes": [
+                                                  {
+                                                    "name": "seconds",
+                                                    "int64": {
+                                                      "computed_optional_required": "required",
+                                                      "description": "Number of seconds to offset",
+                                                      "validators": [
+                                                        {
+                                                          "custom": {
+                                                            "imports": [
+                                                              {
+                                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                                              }
+                                                            ],
+                                                            "schema_definition": "int64validator.AtLeast(1)"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "validators": [
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "terraform-provider-tsuga/internal/validators"
+                                                  }
+                                                ],
+                                                "schema_definition": "validators.ExactlyOneOf(\"Invalid functions\", \"functions type\")"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "description": "Post-processing functions applied to aggregation results. Defaults to an empty array when omitted.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "listvalidator.SizeAtMost(10)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "metric_kind",
+                                      "string": {
+                                        "computed_optional_required": "computed_optional",
+                                        "description": "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.OneOf(\n\"gauge\",\n\"cumulative-counter\",\n\"delta-counter\",\n\"cumulative-histogram\",\n\"delta-histogram\",\n\"summary\",\n)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "time_aggregate",
+                                      "string": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.OneOf(\n\"avg\",\n\"sum\",\n\"min\",\n\"max\",\n\"last\",\n)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "fill",
+                                      "single_nested": {
+                                        "computed_optional_required": "computed",
+                                        "attributes": [
+                                          {
+                                            "name": "mode",
+                                            "single_nested": {
+                                              "computed_optional_required": "computed",
+                                              "attributes": [
+                                                {
+                                                  "name": "type",
+                                                  "string": {
+                                                    "computed_optional_required": "computed",
+                                                    "description": "`zero` fills missing points with zero. `null` keeps missing points null."
+                                                  }
+                                                }
+                                              ],
+                                              "description": "How missing aggregation points should be filled."
+                                            }
+                                          }
+                                        ],
+                                        "description": "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs)."
+                                      }
+                                    }
+                                  ]
+                                },
+                                "description": "Aggregation queries used by SLO evaluation. Each query is referenced from formulas as q1, q2, and so on.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 15)"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "description": "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type."
+                        }
+                      },
+                      {
+                        "name": "slice_size_minutes",
+                        "int64": {
+                          "computed_optional_required": "required",
+                          "description": "Length of each time-SLO evaluation slice in minutes. Required for `type: time`. Valid input is 30 through 1440.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                  }
+                                ],
+                                "schema_definition": "int64validator.Between(30, 1440)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "threshold",
+                        "single_nested": {
+                          "computed_optional_required": "required",
+                          "attributes": [
+                            {
+                              "name": "operator",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Comparison operator between the query value and the threshold",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.OneOf(\n\"greater_than\",\n\"less_than\",\n\"greater_than_or_equal\",\n\"less_than_or_equal\",\n)"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "value",
+                              "float64": {
+                                "computed_optional_required": "required",
+                                "description": "Threshold value compared against the query signal"
+                              }
+                            }
+                          ],
+                          "description": "Threshold comparison applied to each time-SLO evaluation slice"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "description": "SLI configuration for this SLO. Use `event` for good/total event-ratio SLOs or `time` for thresholded time-slice SLOs.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "terraform-provider-tsuga/internal/validators"
+                      }
+                    ],
+                    "schema_definition": "validators.ExactlyOneOf(\"Invalid configuration\", \"configuration type\")"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "description",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "Free-form, caller-provided description of what the SLO measures. Absent when not set.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(0, 50000)"
+                  }
+                }
+              ],
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Display name of the SLO.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Team ID that owns the SLO",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "permissions",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "`all` allows the resource to query all permitted telemetry, `owning-team-and-public` limits it to the owning team plus public data, and `owning-team-only` limits it to the owning team.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.OneOf(\n\"all\",\n\"owning-team-and-public\",\n\"owning-team-only\",\n)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "tags",
+            "list_nested": {
+              "computed_optional_required": "computed_optional",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "key",
+                    "string": {
+                      "computed_optional_required": "required",
+                      "description": "Tag key to attach to the resource.",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.LengthAtMost(128)"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "value",
+                    "string": {
+                      "computed_optional_required": "required",
+                      "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected.",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.LengthAtMost(256)"
+                          }
+                        },
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "regexp"
+                              },
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^\\\\S(.*\\\\S)?$\"), \"\")"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "custom_type": {
+                  "import": {
+                    "path": "terraform-provider-tsuga/internal/resource_team"
+                  },
+                  "type": "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
+                  "value_type": "resource_team.TagsValue"
+                }
+              },
+              "description": "Key/value tags to apply to the resource. Tag policies may require specific keys or values.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(50)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "target",
+            "float64": {
+              "computed_optional_required": "required",
+              "description": "Target percentage (0 < target < 100, e.g. 99.9)",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/schema/validator"
+                      }
+                    ],
+                    "schema_definition": "exclusiveBetween(0, 100)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "timeframe_days",
+            "int64": {
+              "computed_optional_required": "required",
+              "description": "Rolling SLO evaluation window in days. Set by the caller on create or update and returned on read and list responses. Allowed values are 7, 30, and 90.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                      }
+                    ],
+                    "schema_definition": "int64validator.OneOf(\n7,\n30,\n90,\n)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Tsuga-generated SLO ID assigned when the SLO is created.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "description": "Service Level Objective: its SLI configuration, target percentage, rolling timeframe, cluster scope, and attached alerts"
       }
     },
     {

@@ -488,7 +488,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,
@@ -1008,7 +1008,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,
@@ -1528,7 +1528,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,
@@ -2048,7 +2048,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,
@@ -2767,7 +2767,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,
@@ -3456,7 +3456,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,
@@ -4085,7 +4085,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,
@@ -4625,7 +4625,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												Validators: []validator.Object{
-													validators.ExactlyOneOf("Invalid function", "function type"),
+													validators.ExactlyOneOf("Invalid functions", "functions type"),
 												},
 											},
 											Optional:            true,

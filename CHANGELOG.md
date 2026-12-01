@@ -16,11 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Limits follow the spec, and are checked at plan time: `conditions` has 1 to 5 items, `queries` at least 1, `group_by_fields[].fields` at most 4 items of at most 250 characters (it no longer requires at least one), `message` at most 50000 characters, `owner` at least 1 character, `replace_null_with` at most 250, and the `env` and `services` of `log_error_pattern` 1 to 250 characters.
   - `tags` is an empty list, not null, when the API returns none.
   - Exactly one configuration type, one aggregate type per query and one function type per function must be set; this is now a plan-time schema check.
+- `tsuga_slo`: the schema is now generated from the OpenAPI spec, which is the source of truth. Attribute names and nesting are unchanged, but:
+  - **Breaking:** the variants of alert `configuration` are objects, as in the API: `alerts[].configuration.burn_rate = 14.4` becomes `alerts[].configuration.burn_rate = { burn_rate = 14.4 }` and `alerts[].configuration.threshold = 99` becomes `alerts[].configuration.threshold = { threshold = 99 }`.
+  - `group_by_fields[].limit` is a floating-point number (it was an integer); integer values in configuration still work.
+  - Limits follow the spec, and are checked at plan time: `description` at most 50000 characters, `owner` at least 1 character, `slice_size_minutes` between 30 and 1440 (it was 3 to 1440), `group_by_fields[].fields` at most 1 item (an empty list is no longer rejected at plan time), and the filter, formula and field lengths of queries.
+  - `tags = []` is no longer rejected: an empty list is kept as is, and tags are an empty list, not null, when the API returns none.
+  - Exactly one configuration type, one aggregate type per query, one function type per function, one normalizer type when `normalizer` is set, and one of `burn_rate` or `threshold` per alert must be set; this is now a plan-time schema check.
+  - `target` and the alert `threshold` keep their exclusive 0 to 100 bounds, which the spec does not state.
 
 ### Added
 
 - `tsuga_monitor`: `promql` configuration, for threshold monitors over a PromQL `query`, whose `conditions` read the query's result as `q1`. `timeframe` is read-only: Tsuga sets it from the query's longest range selector on save. Above 1, `consecutive_windows` × `timeframe` must not exceed 3 days, which the Tsuga API checks on apply.
-- `tsuga_monitor`: configuration types `log_error_pattern_increase`, `faulty_deployment` and `k8s_faulty_deployment`; `log_error_pattern.alert_on_first_occurrence`; `pause_until`; `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only-by-default `condition.condition_type` of anomaly configurations (set by the API).
+- `tsuga_slo`: `rum` as a `data_source`; `normalizer` on time-based SLOs (`duration`, `data`, `percent`, `percent_fraction`, `date`, `level`, `cpu`, `none` or `custom`); `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only `slo_id` of alerts and `fill` of queries (derived by the API). Variants the API adds later appear in the schema on the next spec refresh, with no provider code change.
+- `tsuga_monitor`: configuration types `log_error_pattern_increase`, `faulty_deployment` and `k8s_faulty_deployment`; `log_error_pattern.alert_on_first_occurrence`; `pause_until`; `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only-by-default `condition.condition_type` of anomaly configurations (set by the API). Configuration types, aggregates and functions the API adds later (such as the RUM monitors) appear in the schema on the next spec refresh, with no provider code change.
 - `tsuga_notification_integration`: read-only `*_last_chars` attributes (such as `token_last_chars`, `webhook_url_last_chars`) with the last characters of each secret, as the API returns them.
 - `tsuga_notification_rule`: `cluster_ids_filter`, the cluster IDs that must match for the rule to fire. Omitting it, or leaving it empty, matches every cluster; removing it from a rule clears the filter.
 
