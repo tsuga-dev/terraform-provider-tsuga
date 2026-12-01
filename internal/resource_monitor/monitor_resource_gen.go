@@ -61,14 +61,15 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									"condition_type": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
+										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"rate",
 												"error",
 												"cpu",
 												"general",
+												"to_be_set",
 											),
 										},
 									},
@@ -581,14 +582,15 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									"condition_type": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
+										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"rate",
 												"error",
 												"cpu",
 												"general",
+												"to_be_set",
 											),
 										},
 									},
@@ -1101,14 +1103,15 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									"condition_type": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
+										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"rate",
 												"error",
 												"cpu",
 												"general",
+												"to_be_set",
 											),
 										},
 									},
@@ -1621,14 +1624,15 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									"condition_type": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
+										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"rate",
 												"error",
 												"cpu",
 												"general",
+												"to_be_set",
 											),
 										},
 									},
@@ -2623,8 +2627,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -3312,8 +3316,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -3941,8 +3945,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -4481,8 +4485,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,

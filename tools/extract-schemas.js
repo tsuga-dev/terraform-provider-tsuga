@@ -40,8 +40,8 @@ let changed = false;
 
 for (const {name, title, parents, property} of EXTRACTIONS) {
   const owners = Object.entries(schemas)
-    .filter(([parentName, parent]) => parents.test(parentName) && parent.properties?.[property])
-    .map(([parentName, parent]) => ({parentName, properties: parent.properties}));
+        .filter(([parentName, parent]) => parents.test(parentName) && parent.properties?.[property])
+        .map(([parentName, parent]) => ({parentName, properties: parent.properties}));
   const inline = owners.filter(({properties}) => !properties[property].$ref);
 
   if (!schemas[name]) {
@@ -52,10 +52,10 @@ for (const {name, title, parents, property} of EXTRACTIONS) {
     changed = true;
   }
 
-  const expected = {...schemas[name]};
-  delete expected.title;
+  const {title: _, ...expected} = schemas[name];
   for (const {parentName, properties} of inline) {
-    if (!isDeepStrictEqual(properties[property], expected)) {
+    const {title: __, ...actual} = properties[property];
+    if (!isDeepStrictEqual(actual, expected)) {
       fail(`${parentName}.${property} differs from the ${name} schema, update EXTRACTIONS in ${__filename}`);
     }
     properties[property] = {$ref: `#/components/schemas/${name}`};

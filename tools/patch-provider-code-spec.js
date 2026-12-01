@@ -430,10 +430,6 @@ walkAttrs(monitor.schema.attributes, (attr, kind, name, holder) => {
 });
 requireAttr(monitor, "configuration").single_nested.description =
   "Monitor evaluation configuration. Set exactly one block (e.g. `log`, `metric`, `anomaly_log`); it determines the telemetry source, condition shape and evaluation rules.";
-// The backend zero-fills threshold queries without `fill`.
-walkAttrs(requireAttr(monitor, "configuration").single_nested.attributes.filter((a) => !a.name.startsWith("anomaly_")), (attr, kind, name) => {
-  if (name === "fill") attr.description = replaceOrThrow(attr.description, "omit to keep missing points null", "omit to fill missing points with zero");
-});
 
 // Optional attributes set to `[]` or `""` are read back as null (flattenMonitorValue), so reject them.
 const EMPTY_ALLOWED = ["field", "functions"];
@@ -444,16 +440,6 @@ const NON_EMPTY = {
   string: ["stringvalidator", "LengthAtLeast"],
 };
 walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
-  if (kind === "string" && name === "condition_type") {
-    attr.validators = (attr.validators || []).map((v) => ({
-      custom: {...v.custom, schema_definition: replaceOrThrow(v.custom.schema_definition, /\n?"to_be_set",/, "")},
-    }));
-    attr.description = replaceOrThrow(
-      attr.description,
-      /Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update\./,
-      "Omit it to let Tsuga infer the model type from the query on create or update.",
-    );
-  }
   if (kind === "list" && name === "fields") {
     attr.description = replaceOrThrow(attr.description, "Empty or omitted means", "An empty list (`[]`) means");
   }

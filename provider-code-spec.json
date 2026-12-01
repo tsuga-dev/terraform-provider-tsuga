@@ -2927,7 +2927,7 @@
                               "name": "condition_type",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -2936,7 +2936,7 @@
                                           "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                         }
                                       ],
-                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n)"
+                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n\"to_be_set\",\n)"
                                     }
                                   }
                                 ]
@@ -3687,7 +3687,7 @@
                               "name": "condition_type",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -3696,7 +3696,7 @@
                                           "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                         }
                                       ],
-                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n)"
+                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n\"to_be_set\",\n)"
                                     }
                                   }
                                 ]
@@ -4447,7 +4447,7 @@
                               "name": "condition_type",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -4456,7 +4456,7 @@
                                           "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                         }
                                       ],
-                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n)"
+                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n\"to_be_set\",\n)"
                                     }
                                   }
                                 ]
@@ -5207,7 +5207,7 @@
                               "name": "condition_type",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.",
+                                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -5216,7 +5216,7 @@
                                           "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                         }
                                       ],
-                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n)"
+                                      "schema_definition": "stringvalidator.OneOf(\n\"rate\",\n\"error\",\n\"cpu\",\n\"general\",\n\"to_be_set\",\n)"
                                     }
                                   }
                                 ]
@@ -6912,7 +6912,7 @@
                                       }
                                     }
                                   ],
-                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero."
+                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
                                 }
                               },
                               {
@@ -8047,7 +8047,7 @@
                                       }
                                     }
                                   ],
-                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero."
+                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
                                 }
                               },
                               {
@@ -8987,7 +8987,7 @@
                                       }
                                     }
                                   ],
-                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero."
+                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
                                 }
                               },
                               {
@@ -9787,7 +9787,7 @@
                                       }
                                     }
                                   ],
-                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero."
+                                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
                                 }
                               },
                               {

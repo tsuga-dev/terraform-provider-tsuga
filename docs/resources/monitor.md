@@ -257,7 +257,7 @@ Required:
 
 Optional:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.
+- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
 
 
 <a id="nestedatt--configuration--anomaly_log--group_by_fields"></a>
@@ -477,7 +477,7 @@ Required:
 
 Optional:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.
+- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
 
 
 <a id="nestedatt--configuration--anomaly_metric--group_by_fields"></a>
@@ -697,7 +697,7 @@ Required:
 
 Optional:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.
+- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
 
 
 <a id="nestedatt--configuration--anomaly_rum--group_by_fields"></a>
@@ -917,7 +917,7 @@ Required:
 
 Optional:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Omit it to let Tsuga infer the model type from the query on create or update.
+- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
 
 
 <a id="nestedatt--configuration--anomaly_trace--group_by_fields"></a>
@@ -1215,7 +1215,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero. (see [below for nested schema](#nestedatt--configuration--log--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--log--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--log--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -1484,7 +1484,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero. (see [below for nested schema](#nestedatt--configuration--metric--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--metric--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--metric--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -1731,7 +1731,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero. (see [below for nested schema](#nestedatt--configuration--rum--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--rum--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--rum--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -1950,7 +1950,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to fill missing points with zero. (see [below for nested schema](#nestedatt--configuration--trace--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--trace--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--trace--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
