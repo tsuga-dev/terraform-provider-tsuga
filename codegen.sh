@@ -1,6 +1,10 @@
 #!/bin/bash
 set -eux
 
+# Move inline schemas the hand-written provider code needs as named types into components (in place,
+# a no-op once present), see EXTRACTIONS in the script.
+node ./tools/extract-schemas.js ./public-open-api.json
+
 # Flatten top-level API responses by unwrapping {"data": {...}} envelopes into the top-level
 # so tfplugingen generates flat schemas without duplicate nested data blocks.
 TMP_SPEC="$(mktemp)"
@@ -33,7 +37,7 @@ go tool -modfile=tools/go.mod tfplugingen-framework generate data-sources \
 	--output ./internal
 
 # Generate the API types of the notification rules (request and response bodies, discriminated
-# target configs) from the unmodified spec, see oapi-codegen.yml.
+# target configs) from the spec without the flatten/expand rewrites, see oapi-codegen.yml.
 go tool -modfile=tools/go.mod oapi-codegen --config ./oapi-codegen.yml ./public-open-api.json
 
 # tsuga_dashboard is hand-written (absent from generator_config.yml), so it gets
