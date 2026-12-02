@@ -103,8 +103,16 @@ function signature(mode, node) {
   }
 }
 
+// Go rejects some raw non-ASCII runes (e.g. U+FEFF) in source; escape them all.
+function goStr(s) {
+  return JSON.stringify(s).replace(/[^\x00-\x7e]/gu, (c) => {
+    const cp = c.codePointAt(0);
+    return cp > 0xffff ? `\\U${cp.toString(16).padStart(8, "0")}` : `\\u${cp.toString(16).padStart(4, "0")}`;
+  });
+}
+
 function goStringSlice(values) {
-  return values.map((v) => JSON.stringify(v)).join(", ");
+  return values.map(goStr).join(", ");
 }
 
 // Renders the Go function body (validator expressions only, one per line)
@@ -123,7 +131,7 @@ function renderValidators(mode, node) {
     const out = [];
     if (n.minLength) out.push(`stringvalidator.LengthAtLeast(${n.minLength})`);
     if (n.maxLength !== undefined) out.push(`stringvalidator.LengthAtMost(${n.maxLength})`);
-    if (n.pattern) out.push(`stringvalidator.RegexMatches(regexp.MustCompile(${JSON.stringify(n.pattern)}), "")`);
+    if (n.pattern) out.push(`stringvalidator.RegexMatches(regexp.MustCompile(${goStr(n.pattern)}), "")`);
     if (out.length === 0) fail("string mode produced no validators");
     return out;
   }
