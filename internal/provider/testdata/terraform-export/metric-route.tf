@@ -4,6 +4,7 @@ resource "tsuga_metric_route" "metric_route" {
   name              = "Example"
   owner             = "team-123"
   processors        = []
+  tags              = []
 }
 
 import {

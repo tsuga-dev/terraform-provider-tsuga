@@ -4,6 +4,7 @@ resource "tsuga_route" "route" {
   owner      = "team-123"
   processors = []
   query      = "level:ERROR"
+  tags       = []
 }
 
 import {

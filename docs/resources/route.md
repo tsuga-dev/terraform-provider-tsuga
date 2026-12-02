@@ -21,96 +21,114 @@ resource "tsuga_route" "route" {
 
   processors = [
     {
-      id = "message-standardizer"
       mapper = {
-        map_attributes = [
-          {
-            origin_attribute = "msg"
-            target_attribute = "message"
+        id = "message-standardizer"
+        params = {
+          map_attributes = {
+            attributes = [
+              {
+                origin_attribute = "msg"
+                target_attribute = "message"
+              }
+            ]
           }
-        ]
+        }
       }
     },
     {
-      id = "nginx-parser"
       parse_attribute = {
-        grok = {
-          attribute_name = "message"
-          rules = [
-            "%%{GREEDYDATA:timestamp} \\[%%{WORD:level}\\] %%{GREEDYDATA:error.message}, client: %%{IP:network.source.ip}, server: %%{NOTSPACE:http.server}, request: \"%%{WORD:http.method} %%{NOTSPACE:http.url} HTTP\\/%%{NUMBER:http.version:number}\", host: \"%%{NOTSPACE:http.host}\"",
-            "%%{GREEDYDATA:timestamp} \\[%%{WORD:level}\\] %%{GREEDYDATA:error.message}",
-          ]
+        id = "nginx-parser"
+        params = {
+          grok = {
+            attribute_name = "message"
+            rules = [
+              "%%{GREEDYDATA:timestamp} \\[%%{WORD:level}\\] %%{GREEDYDATA:error.message}, client: %%{IP:network.source.ip}, server: %%{NOTSPACE:http.server}, request: \"%%{WORD:http.method} %%{NOTSPACE:http.url} HTTP\\/%%{NUMBER:http.version:number}\", host: \"%%{NOTSPACE:http.host}\"",
+              "%%{GREEDYDATA:timestamp} \\[%%{WORD:level}\\] %%{GREEDYDATA:error.message}",
+            ]
+          }
         }
       }
     },
     {
-      id = "audit-log-message-creator"
       creator = {
-        format_string = {
-          target_attribute = "message"
-          format_string    = "{{user}} has successfully {{action.outcome}} {{asset.name}} at {{timestamp}}"
+        id = "audit-log-message-creator"
+        params = {
+          format_string = {
+            target_attribute = "message"
+            format_string    = "{{user}} has successfully {{action.outcome}} {{asset.name}} at {{timestamp}}"
+          }
         }
       }
     },
     {
-      id = "latency-creator"
       creator = {
-        math_formula = {
-          target_attribute = "latency"
-          formula          = "{{intake.latency_s}} * 1000 + {{processing.latency_ms}} + {{store.latency_ms}}"
+        id = "latency-creator"
+        params = {
+          math_formula = {
+            target_attribute = "latency"
+            formula          = "{{intake.latency_s}} * 1000 + {{processing.latency_ms}} + {{store.latency_ms}}"
+          }
         }
       }
     },
     {
-      id = "severity-creator"
       creator = {
-        category = {
-          target_attribute = "severity"
-          clauses = [
+        id = "severity-creator"
+        params = {
+          category = {
+            target_attribute = "severity"
+            clauses = [
+              {
+                query = "status_code:>=500"
+                value = "error"
+              },
+              {
+                query = "status_code:>=400"
+                value = "warning"
+              }
+            ]
+            default_value = "info"
+          }
+        }
+      }
+    },
+    {
+      split = {
+        id = "otel-splitter"
+        params = {
+          items = [
             {
-              query = "status_code:>=500"
-              value = "error"
+              query = "scope.name:*"
+              processors = [
+                {
+                  mapper = {
+                    id = "otel-severity-mapper"
+                    params = {
+                      map_level = {
+                        attribute_name = "severity"
+                      }
+                    }
+                  }
+                }
+              ]
             },
             {
-              query = "status_code:>=400"
-              value = "warning"
+              query = "*"
+              processors = [
+                {
+                  mapper = {
+                    id = "custom-level-mapper"
+                    params = {
+                      map_level = {
+                        attribute_name = "my-level"
+                      }
+                    }
+                  }
+                }
+              ]
             }
           ]
-          default_value = "info"
         }
-      }
-    },
-    {
-      id = "otel-splitter"
-      split = {
-        items = [
-          {
-            query = "scope.name:*"
-            processors = [
-              {
-                id = "otel-severity-mapper"
-                mapper = {
-                  map_level = {
-                    attribute_name = "severity"
-                  }
-                }
-              }
-            ]
-          },
-          {
-            query = "*"
-            processors = [
-              {
-                id = "custom-level-mapper"
-                mapper = {
-                  map_level = {
-                    attribute_name = "my-level"
-                  }
-                }
-              }
-            ]
-          }
-        ]
       }
     }
   ]
@@ -122,70 +140,81 @@ resource "tsuga_route" "route" {
 
 ### Required
 
-- `is_enabled` (Boolean)
-- `name` (String) Human readable name shown for the route
-- `owner` (String) Team ID owning and managing the route
-- `processors` (Attributes List) Ordered processors applied to logs that match the route (see [below for nested schema](#nestedatt--processors))
-- `query` (String) Query that selects which logs should enter the route
+- `is_enabled` (Boolean) Set to true for the log route to process newly ingested matching logs. Set to false to save it without running it.
+- `name` (String) Human-readable log route name shown in Tsuga.
+- `owner` (String) ID of the team that will own the log route, determining which team members can view and manage it and which tag policies apply. Only an org admin or an admin of this team may change fields other than `processors`, or delete the route.
+- `processors` (Attributes List) Processors applied in array order to logs that match the log route, each transforming the output of the previous one. A `split` processor forks the chain into branches and cannot be followed by another processor at the same level. (see [below for nested schema](#nestedatt--processors))
+- `query` (String) Tsuga query that selects which newly ingested logs enter the log route processor chain.
 
 ### Optional
 
-- `description` (String)
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--tags))
+- `description` (String) Optional free-text note about the route's purpose, set by the caller. This metadata is not evaluated when matching or processing logs.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--tags))
 
 ### Read-Only
 
-- `id` (String) Identifier of the log route
+- `id` (String) Tsuga-generated log route ID assigned when the route is created.
 
 <a id="nestedatt--processors"></a>
 ### Nested Schema for `processors`
 
-Required:
-
-- `id` (String) Identifier of the processor
-
 Optional:
 
 - `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--creator))
-- `description` (String)
 - `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper))
 - `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute))
 - `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--tags))
 
 <a id="nestedatt--processors--creator"></a>
 ### Nested Schema for `processors.creator`
 
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Create processor configuration. The `subtype` discriminator selects how the value written to `targetAttribute` is built and which fields are required. (see [below for nested schema](#nestedatt--processors--creator--params))
+
 Optional:
 
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--math_formula))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--creator--tags))
 
-<a id="nestedatt--processors--creator--category"></a>
-### Nested Schema for `processors.creator.category`
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--creator--params"></a>
+### Nested Schema for `processors.creator.params`
+
+Optional:
+
+- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--params--category))
+- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--params--format_string))
+- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--params--math_formula))
+
+<a id="nestedatt--processors--creator--params--category"></a>
+### Nested Schema for `processors.creator.params.category`
 
 Required:
 
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--creator--category--clauses))
+- `clauses` (Attributes List) Conditions evaluated in order to determine the category value. The first matching clause wins. (see [below for nested schema](#nestedatt--processors--creator--params--category--clauses))
 - `target_attribute` (String) Attribute that will receive the category value
 
 Optional:
 
-- `default_value` (String) Category value used when no condition matches
+- `default_value` (String) String category value used when no clause matches. If omitted and no clause matches, no category value is written.
 
-<a id="nestedatt--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.creator.category.clauses`
+<a id="nestedatt--processors--creator--params--category--clauses"></a>
+### Nested Schema for `processors.creator.params.category.clauses`
 
 Required:
 
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
+- `query` (String) Query that selects events for this category clause. Clauses are evaluated in order.
+- `value` (String) String category value assigned when this clause matches.
 
 
 
-<a id="nestedatt--processors--creator--format_string"></a>
-### Nested Schema for `processors.creator.format_string`
+<a id="nestedatt--processors--creator--params--format_string"></a>
+### Nested Schema for `processors.creator.params.format_string`
 
 Required:
 
@@ -195,11 +224,11 @@ Required:
 Optional:
 
 - `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
+- `replace_missing_by_empty` (Boolean) Set to true for missing referenced attributes to render as empty strings. Defaults to true.
 
 
-<a id="nestedatt--processors--creator--math_formula"></a>
-### Nested Schema for `processors.creator.math_formula`
+<a id="nestedatt--processors--creator--params--math_formula"></a>
+### Nested Schema for `processors.creator.params.math_formula`
 
 Required:
 
@@ -209,21 +238,55 @@ Required:
 Optional:
 
 - `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
+- `replace_missing_by0` (Boolean) Set to true for missing referenced attributes to evaluate as zero. Defaults to true.
+
+
+
+<a id="nestedatt--processors--creator--tags"></a>
+### Nested Schema for `processors.creator.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
 
 
 
 <a id="nestedatt--processors--mapper"></a>
 ### Nested Schema for `processors.mapper`
 
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Map processor configuration. The `subtype` discriminator selects whether existing attributes are copied or moved to new names, or used to set the log level or timestamp. (see [below for nested schema](#nestedatt--processors--mapper--params))
+
 Optional:
 
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper--map_timestamp))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--mapper--tags))
 
-<a id="nestedatt--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.mapper.map_attributes`
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--mapper--params"></a>
+### Nested Schema for `processors.mapper.params`
+
+Optional:
+
+- `map_attributes` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper--params--map_attributes))
+- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper--params--map_level))
+- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper--params--map_timestamp))
+
+<a id="nestedatt--processors--mapper--params--map_attributes"></a>
+### Nested Schema for `processors.mapper.params.map_attributes`
+
+Required:
+
+- `attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--mapper--params--map_attributes--attributes))
+
+<a id="nestedatt--processors--mapper--params--map_attributes--attributes"></a>
+### Nested Schema for `processors.mapper.params.map_attributes.attributes`
 
 Required:
 
@@ -236,16 +299,17 @@ Optional:
 - `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
 
 
-<a id="nestedatt--processors--mapper--map_level"></a>
-### Nested Schema for `processors.mapper.map_level`
+
+<a id="nestedatt--processors--mapper--params--map_level"></a>
+### Nested Schema for `processors.mapper.params.map_level`
 
 Required:
 
 - `attribute_name` (String) Attribute whose value will determine the log level
 
 
-<a id="nestedatt--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.mapper.map_timestamp`
+<a id="nestedatt--processors--mapper--params--map_timestamp"></a>
+### Nested Schema for `processors.mapper.params.map_timestamp`
 
 Required:
 
@@ -253,58 +317,103 @@ Required:
 
 
 
+<a id="nestedatt--processors--mapper--tags"></a>
+### Nested Schema for `processors.mapper.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
 <a id="nestedatt--processors--parse_attribute"></a>
 ### Nested Schema for `processors.parse_attribute`
 
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Parse processor configuration. The `subtype` discriminator selects which parser reads the source text attribute and which fields it extracts. (see [below for nested schema](#nestedatt--processors--parse_attribute--params))
+
 Optional:
 
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--user_agent))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--parse_attribute--tags))
 
-<a id="nestedatt--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.parse_attribute.grok`
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--parse_attribute--params"></a>
+### Nested Schema for `processors.parse_attribute.params`
+
+Optional:
+
+- `geo_ip` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--params--geo_ip))
+- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--params--grok))
+- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--params--key_value))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--params--url))
+- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--params--user_agent))
+
+<a id="nestedatt--processors--parse_attribute--params--geo_ip"></a>
+### Nested Schema for `processors.parse_attribute.params.geo_ip`
+
+Required:
+
+- `redact_source` (Boolean) Whether to replace a public IP address in the source attribute with `[REDACTED_IP]`. Private IP addresses and non-IP values are left unchanged.
+- `source_attribute` (String) Attribute containing the IP address to look up
+- `target_attribute` (String) Target map attribute where geolocation details will be written
+
+
+<a id="nestedatt--processors--parse_attribute--params--grok"></a>
+### Nested Schema for `processors.parse_attribute.params.grok`
 
 Required:
 
 - `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
+- `rules` (List of String) Ordered Grok rules evaluated until one matches.
 
 Optional:
 
-- `samples` (List of String) Example log lines for validation
+- `samples` (List of String) Sample attribute values for validating the Grok rules. Samples are not sent to the ingestion engine.
 
 
-<a id="nestedatt--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.parse_attribute.key_value`
+<a id="nestedatt--processors--parse_attribute--params--key_value"></a>
+### Nested Schema for `processors.parse_attribute.params.key_value`
 
 Required:
 
+- `accept_standalone_key` (Boolean) Set to true to accept keys without explicit values.
 - `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
+- `pairs_splitter` (String) Delimiter separating each key/value pair in the source string.
 - `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
+- `target_attribute` (String) Target map attribute where extracted key/value pairs will be written
 
 
-<a id="nestedatt--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.parse_attribute.url`
+<a id="nestedatt--processors--parse_attribute--params--url"></a>
+### Nested Schema for `processors.parse_attribute.params.url`
 
 Required:
 
 - `source_attribute` (String) Attribute containing the URL to parse
 
 
-<a id="nestedatt--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.parse_attribute.user_agent`
+<a id="nestedatt--processors--parse_attribute--params--user_agent"></a>
+### Nested Schema for `processors.parse_attribute.params.user_agent`
 
 Required:
 
 - `source_attribute` (String) Attribute containing the user agent string to parse
+
+
+
+<a id="nestedatt--processors--parse_attribute--tags"></a>
+### Nested Schema for `processors.parse_attribute.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
 
 
 
@@ -313,1370 +422,93 @@ Required:
 
 Required:
 
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items))
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Split configuration containing the ordered conditional branches. (see [below for nested schema](#nestedatt--processors--split--params))
 
-<a id="nestedatt--processors--split--items"></a>
-### Nested Schema for `processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
-Optional:
-
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--parse_attribute))
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--tags))
-
-<a id="nestedatt--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.creator.category`
-
-Required:
-
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--creator--category--clauses))
-- `target_attribute` (String) Attribute that will receive the category value
-
-Optional:
-
-- `default_value` (String) Category value used when no condition matches
-
-<a id="nestedatt--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.creator.category.clauses`
-
-Required:
-
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
-
-
-
-<a id="nestedatt--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.creator.format_string`
-
-Required:
-
-- `format_string` (String) Template string used to build the target attribute value
-- `target_attribute` (String) Attribute that will receive the formatted value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.creator.math_formula`
-
-Required:
-
-- `formula` (String) Mathematical formula evaluated to populate the target attribute
-- `target_attribute` (String) Attribute that will receive the computed value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
-
-
-
-<a id="nestedatt--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.mapper`
-
-Optional:
-
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--mapper--map_timestamp))
-
-<a id="nestedatt--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.mapper.map_attributes`
-
-Required:
-
-- `origin_attribute` (String) Attribute name to map to the target attribute
-- `target_attribute` (String) Attribute name that will receive the mapped value
-
-Optional:
-
-- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
-- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
-
-
-<a id="nestedatt--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.mapper.map_level`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log level
-
-
-<a id="nestedatt--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.mapper.map_timestamp`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log timestamp
-
-
-
-<a id="nestedatt--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.parse_attribute`
-
-Optional:
-
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--parse_attribute--user_agent))
-
-<a id="nestedatt--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.parse_attribute.grok`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
-
-Optional:
-
-- `samples` (List of String) Example log lines for validation
-
-
-<a id="nestedatt--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.parse_attribute.key_value`
-
-Required:
-
-- `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
-- `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.parse_attribute.url`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the URL to parse
-
-
-<a id="nestedatt--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.parse_attribute.user_agent`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the user agent string to parse
-
-
-
-<a id="nestedatt--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split`
-
-Required:
-
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items))
-
-<a id="nestedatt--processors--split--items--processors--split--items"></a>
-### Nested Schema for `processors.split.items.processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
-Optional:
-
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--parse_attribute))
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--tags))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.creator.category`
-
-Required:
-
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--creator--category--clauses))
-- `target_attribute` (String) Attribute that will receive the category value
-
-Optional:
-
-- `default_value` (String) Category value used when no condition matches
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.creator.category.clauses`
-
-Required:
-
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.creator.format_string`
-
-Required:
-
-- `format_string` (String) Template string used to build the target attribute value
-- `target_attribute` (String) Attribute that will receive the formatted value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.creator.math_formula`
-
-Required:
-
-- `formula` (String) Mathematical formula evaluated to populate the target attribute
-- `target_attribute` (String) Attribute that will receive the computed value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.mapper`
-
-Optional:
-
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--mapper--map_timestamp))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.mapper.map_attributes`
-
-Required:
-
-- `origin_attribute` (String) Attribute name to map to the target attribute
-- `target_attribute` (String) Attribute name that will receive the mapped value
-
-Optional:
-
-- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
-- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.mapper.map_level`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log level
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.mapper.map_timestamp`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log timestamp
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.parse_attribute`
-
-Optional:
-
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--user_agent))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.parse_attribute.grok`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
-
-Optional:
-
-- `samples` (List of String) Example log lines for validation
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.parse_attribute.key_value`
-
-Required:
-
-- `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
-- `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.parse_attribute.url`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the URL to parse
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.parse_attribute.user_agent`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the user agent string to parse
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split`
-
-Required:
-
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
-Optional:
-
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute))
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--tags))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.creator.category`
-
-Required:
-
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses))
-- `target_attribute` (String) Attribute that will receive the category value
-
-Optional:
-
-- `default_value` (String) Category value used when no condition matches
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.creator.category.clauses`
-
-Required:
-
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.creator.format_string`
-
-Required:
-
-- `format_string` (String) Template string used to build the target attribute value
-- `target_attribute` (String) Attribute that will receive the formatted value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.creator.math_formula`
-
-Required:
-
-- `formula` (String) Mathematical formula evaluated to populate the target attribute
-- `target_attribute` (String) Attribute that will receive the computed value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.mapper`
-
-Optional:
-
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_attributes`
-
-Required:
-
-- `origin_attribute` (String) Attribute name to map to the target attribute
-- `target_attribute` (String) Attribute name that will receive the mapped value
-
-Optional:
-
-- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
-- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_level`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log level
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_timestamp`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log timestamp
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute`
-
-Optional:
-
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.grok`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
-
-Optional:
-
-- `samples` (List of String) Example log lines for validation
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.key_value`
-
-Required:
-
-- `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
-- `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.url`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the URL to parse
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.user_agent`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the user agent string to parse
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split`
-
-Required:
-
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
-Optional:
-
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute))
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category`
-
-Required:
-
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses))
-- `target_attribute` (String) Attribute that will receive the category value
-
-Optional:
-
-- `default_value` (String) Category value used when no condition matches
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category.clauses`
-
-Required:
-
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.format_string`
-
-Required:
-
-- `format_string` (String) Template string used to build the target attribute value
-- `target_attribute` (String) Attribute that will receive the formatted value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.math_formula`
-
-Required:
-
-- `formula` (String) Mathematical formula evaluated to populate the target attribute
-- `target_attribute` (String) Attribute that will receive the computed value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper`
-
-Optional:
-
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_attributes`
-
-Required:
-
-- `origin_attribute` (String) Attribute name to map to the target attribute
-- `target_attribute` (String) Attribute name that will receive the mapped value
-
-Optional:
-
-- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
-- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_level`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log level
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_timestamp`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log timestamp
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute`
-
-Optional:
-
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.grok`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
-
-Optional:
-
-- `samples` (List of String) Example log lines for validation
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.key_value`
-
-Required:
-
-- `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
-- `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.url`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the URL to parse
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.user_agent`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the user agent string to parse
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split`
-
-Required:
-
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
-Optional:
-
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute))
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category`
-
-Required:
-
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses))
-- `target_attribute` (String) Attribute that will receive the category value
-
-Optional:
-
-- `default_value` (String) Category value used when no condition matches
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category.clauses`
-
-Required:
-
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.format_string`
-
-Required:
-
-- `format_string` (String) Template string used to build the target attribute value
-- `target_attribute` (String) Attribute that will receive the formatted value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.math_formula`
-
-Required:
-
-- `formula` (String) Mathematical formula evaluated to populate the target attribute
-- `target_attribute` (String) Attribute that will receive the computed value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper`
-
-Optional:
-
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_attributes`
-
-Required:
-
-- `origin_attribute` (String) Attribute name to map to the target attribute
-- `target_attribute` (String) Attribute name that will receive the mapped value
-
-Optional:
-
-- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
-- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_level`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log level
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_timestamp`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log timestamp
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute`
-
-Optional:
-
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.grok`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
-
-Optional:
-
-- `samples` (List of String) Example log lines for validation
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.key_value`
-
-Required:
-
-- `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
-- `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.url`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the URL to parse
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.user_agent`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the user agent string to parse
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split`
-
-Required:
-
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
-Optional:
-
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute))
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category`
-
-Required:
-
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses))
-- `target_attribute` (String) Attribute that will receive the category value
-
-Optional:
-
-- `default_value` (String) Category value used when no condition matches
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category.clauses`
-
-Required:
-
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.format_string`
-
-Required:
-
-- `format_string` (String) Template string used to build the target attribute value
-- `target_attribute` (String) Attribute that will receive the formatted value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.math_formula`
-
-Required:
-
-- `formula` (String) Mathematical formula evaluated to populate the target attribute
-- `target_attribute` (String) Attribute that will receive the computed value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper`
-
-Optional:
-
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_attributes`
-
-Required:
-
-- `origin_attribute` (String) Attribute name to map to the target attribute
-- `target_attribute` (String) Attribute name that will receive the mapped value
-
-Optional:
-
-- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
-- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_level`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log level
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_timestamp`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log timestamp
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute`
-
-Optional:
-
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.grok`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
-
-Optional:
-
-- `samples` (List of String) Example log lines for validation
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.key_value`
-
-Required:
-
-- `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
-- `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.url`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the URL to parse
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.user_agent`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the user agent string to parse
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split`
-
-Required:
-
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
-Optional:
-
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute))
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category`
-
-Required:
-
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses))
-- `target_attribute` (String) Attribute that will receive the category value
-
-Optional:
-
-- `default_value` (String) Category value used when no condition matches
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category.clauses`
-
-Required:
-
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.format_string`
-
-Required:
-
-- `format_string` (String) Template string used to build the target attribute value
-- `target_attribute` (String) Attribute that will receive the formatted value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.math_formula`
-
-Required:
-
-- `formula` (String) Mathematical formula evaluated to populate the target attribute
-- `target_attribute` (String) Attribute that will receive the computed value
-
-Optional:
-
-- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper`
-
-Optional:
-
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_attributes`
-
-Required:
-
-- `origin_attribute` (String) Attribute name to map to the target attribute
-- `target_attribute` (String) Attribute name that will receive the mapped value
-
-Optional:
-
-- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
-- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_level`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log level
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_timestamp`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will determine the log timestamp
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute`
-
-Optional:
-
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.grok`
-
-Required:
-
-- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
-
-Optional:
-
-- `samples` (List of String) Example log lines for validation
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.key_value`
-
-Required:
-
-- `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
-- `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.url`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the URL to parse
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.user_agent`
-
-Required:
-
-- `source_attribute` (String) Attribute containing the user agent string to parse
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split`
-
-Required:
-
-- `items` (Attributes List) Conditional branches evaluated in order before falling back to the default (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items`
-
-Required:
-
-- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors))
-- `query` (String) Query that determines whether logs enter this branch
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors`
-
-Required:
-
-- `id` (String) Identifier of the processor
-
 Optional:
 
-- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator))
-- `description` (String)
-- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper))
-- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--tags))
 
 Read-Only:
 
-- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split))
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator`
-
-Optional:
-
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string))
-- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula))
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category`
+<a id="nestedatt--processors--split--params"></a>
+### Nested Schema for `processors.split.params`
 
 Required:
 
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses))
+- `items` (Attributes List) Branches evaluated in order; only the first matching branch runs. A final branch with an empty query matches all remaining events. If no branch matches, the event is unchanged. (see [below for nested schema](#nestedatt--processors--split--params--items))
+
+<a id="nestedatt--processors--split--params--items"></a>
+### Nested Schema for `processors.split.params.items`
+
+Required:
+
+- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--params--items--processors))
+- `query` (String) Query that determines whether logs enter this branch
+
+<a id="nestedatt--processors--split--params--items--processors"></a>
+### Nested Schema for `processors.split.params.items.processors`
+
+Optional:
+
+- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--creator))
+- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--mapper))
+- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute))
+- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split))
+
+<a id="nestedatt--processors--split--params--items--processors--creator"></a>
+### Nested Schema for `processors.split.params.items.processors.creator`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Create processor configuration. The `subtype` discriminator selects how the value written to `targetAttribute` is built and which fields are required. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--creator--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--creator--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--creator--params"></a>
+### Nested Schema for `processors.split.params.items.processors.creator.params`
+
+Optional:
+
+- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--creator--params--category))
+- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--creator--params--format_string))
+- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--creator--params--math_formula))
+
+<a id="nestedatt--processors--split--params--items--processors--creator--params--category"></a>
+### Nested Schema for `processors.split.params.items.processors.creator.params.category`
+
+Required:
+
+- `clauses` (Attributes List) Conditions evaluated in order to determine the category value. The first matching clause wins. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--creator--params--category--clauses))
 - `target_attribute` (String) Attribute that will receive the category value
 
 Optional:
 
-- `default_value` (String) Category value used when no condition matches
+- `default_value` (String) String category value used when no clause matches. If omitted and no clause matches, no category value is written.
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.category.clauses`
+<a id="nestedatt--processors--split--params--items--processors--creator--params--category--clauses"></a>
+### Nested Schema for `processors.split.params.items.processors.creator.params.category.clauses`
 
 Required:
 
-- `query` (String) Query that selects the logs assigned to this category
-- `value` (String) Category value assigned when the query matches
+- `query` (String) Query that selects events for this category clause. Clauses are evaluated in order.
+- `value` (String) String category value assigned when this clause matches.
 
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--format_string"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.format_string`
+<a id="nestedatt--processors--split--params--items--processors--creator--params--format_string"></a>
+### Nested Schema for `processors.split.params.items.processors.creator.params.format_string`
 
 Required:
 
@@ -1686,11 +518,11 @@ Required:
 Optional:
 
 - `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
+- `replace_missing_by_empty` (Boolean) Set to true for missing referenced attributes to render as empty strings. Defaults to true.
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--creator--math_formula"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.creator.math_formula`
+<a id="nestedatt--processors--split--params--items--processors--creator--params--math_formula"></a>
+### Nested Schema for `processors.split.params.items.processors.creator.params.math_formula`
 
 Required:
 
@@ -1700,21 +532,55 @@ Required:
 Optional:
 
 - `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_0` (Boolean)
+- `replace_missing_by0` (Boolean) Set to true for missing referenced attributes to evaluate as zero. Defaults to true.
 
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper`
+<a id="nestedatt--processors--split--params--items--processors--creator--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.creator.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--mapper"></a>
+### Nested Schema for `processors.split.params.items.processors.mapper`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Map processor configuration. The `subtype` discriminator selects whether existing attributes are copied or moved to new names, or used to set the log level or timestamp. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--mapper--params))
 
 Optional:
 
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes))
-- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level))
-- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--mapper--tags))
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_attributes`
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--mapper--params"></a>
+### Nested Schema for `processors.split.params.items.processors.mapper.params`
+
+Optional:
+
+- `map_attributes` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--mapper--params--map_attributes))
+- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--mapper--params--map_level))
+- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--mapper--params--map_timestamp))
+
+<a id="nestedatt--processors--split--params--items--processors--mapper--params--map_attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.mapper.params.map_attributes`
+
+Required:
+
+- `attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--params--items--processors--mapper--params--map_attributes--attributes))
+
+<a id="nestedatt--processors--split--params--items--processors--mapper--params--map_attributes--attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.mapper.params.map_attributes.attributes`
 
 Required:
 
@@ -1727,16 +593,17 @@ Optional:
 - `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_level"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_level`
+
+<a id="nestedatt--processors--split--params--items--processors--mapper--params--map_level"></a>
+### Nested Schema for `processors.split.params.items.processors.mapper.params.map_level`
 
 Required:
 
 - `attribute_name` (String) Attribute whose value will determine the log level
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--mapper--map_timestamp"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.mapper.map_timestamp`
+<a id="nestedatt--processors--split--params--items--processors--mapper--params--map_timestamp"></a>
+### Nested Schema for `processors.split.params.items.processors.mapper.params.map_timestamp`
 
 Required:
 
@@ -1744,54 +611,89 @@ Required:
 
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute`
+<a id="nestedatt--processors--split--params--items--processors--mapper--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.mapper.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Parse processor configuration. The `subtype` discriminator selects which parser reads the source text attribute and which fields it extracts. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute--params))
 
 Optional:
 
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok))
-- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value))
-- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url))
-- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute--tags))
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.grok`
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute--params"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute.params`
+
+Optional:
+
+- `geo_ip` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute--params--geo_ip))
+- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute--params--grok))
+- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute--params--key_value))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute--params--url))
+- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--parse_attribute--params--user_agent))
+
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute--params--geo_ip"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute.params.geo_ip`
+
+Required:
+
+- `redact_source` (Boolean) Whether to replace a public IP address in the source attribute with `[REDACTED_IP]`. Private IP addresses and non-IP values are left unchanged.
+- `source_attribute` (String) Attribute containing the IP address to look up
+- `target_attribute` (String) Target map attribute where geolocation details will be written
+
+
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute--params--grok"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute.params.grok`
 
 Required:
 
 - `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
+- `rules` (List of String) Ordered Grok rules evaluated until one matches.
 
 Optional:
 
-- `samples` (List of String) Example log lines for validation
+- `samples` (List of String) Sample attribute values for validating the Grok rules. Samples are not sent to the ingestion engine.
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--key_value"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.key_value`
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute--params--key_value"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute.params.key_value`
 
 Required:
 
+- `accept_standalone_key` (Boolean) Set to true to accept keys without explicit values.
 - `key_value_splitter` (String) Delimiter separating keys from values in the source string
-- `pairs_splitter` (String) Delimiter separating each key/value pair
+- `pairs_splitter` (String) Delimiter separating each key/value pair in the source string.
 - `source_attribute` (String) Attribute containing the key/value string segment to parse
-- `target_attribute` (String) Attribute prefix where extracted key/value pairs will be written
-
-Optional:
-
-- `accept_standalone_key` (Boolean)
+- `target_attribute` (String) Target map attribute where extracted key/value pairs will be written
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--url"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.url`
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute--params--url"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute.params.url`
 
 Required:
 
 - `source_attribute` (String) Attribute containing the URL to parse
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--parse_attribute--user_agent"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.parse_attribute.user_agent`
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute--params--user_agent"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute.params.user_agent`
 
 Required:
 
@@ -1799,113 +701,947 @@ Required:
 
 
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.tags`
+<a id="nestedatt--processors--split--params--items--processors--parse_attribute--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.parse_attribute.tags`
 
 Required:
 
-- `key` (String)
-- `value` (String)
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split`
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
 
 
 
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.tags`
+<a id="nestedatt--processors--split--params--items--processors--split"></a>
+### Nested Schema for `processors.split.params.items.processors.split`
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Split configuration containing the ordered conditional branches. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params))
 
+Optional:
 
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--tags))
 
+Read-Only:
 
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
 
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.tags`
-
-Required:
-
-- `key` (String)
-- `value` (String)
-
-
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.tags`
+<a id="nestedatt--processors--split--params--items--processors--split--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params`
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `items` (Attributes List) Branches evaluated in order; only the first matching branch runs. A final branch with an empty query matches all remaining events. If no branch matches, the event is unchanged. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items))
 
-
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.split.items.processors.tags`
+<a id="nestedatt--processors--split--params--items--processors--split--params--items"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items`
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors))
+- `query` (String) Query that determines whether logs enter this branch
 
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors`
 
+Optional:
 
+- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--creator))
+- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper))
+- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute))
+- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split))
 
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.split.items.processors.tags`
-
-Required:
-
-- `key` (String)
-- `value` (String)
-
-
-
-
-
-<a id="nestedatt--processors--split--items--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.split.items.processors.tags`
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--creator"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.creator`
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Create processor configuration. The `subtype` discriminator selects how the value written to `targetAttribute` is built and which fields are required. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params))
 
+Optional:
 
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--tags))
 
+Read-Only:
 
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
 
-<a id="nestedatt--processors--split--items--processors--tags"></a>
-### Nested Schema for `processors.split.items.processors.tags`
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.creator.params`
+
+Optional:
+
+- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--category))
+- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--format_string))
+- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--math_formula))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--category"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.creator.params.category`
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `clauses` (Attributes List) Conditions evaluated in order to determine the category value. The first matching clause wins. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--category--clauses))
+- `target_attribute` (String) Attribute that will receive the category value
 
+Optional:
 
+- `default_value` (String) String category value used when no clause matches. If omitted and no clause matches, no category value is written.
 
-
-
-<a id="nestedatt--processors--tags"></a>
-### Nested Schema for `processors.tags`
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--category--clauses"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.creator.params.category.clauses`
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `query` (String) Query that selects events for this category clause. Clauses are evaluated in order.
+- `value` (String) String category value assigned when this clause matches.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--format_string"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.creator.params.format_string`
+
+Required:
+
+- `format_string` (String) Template string used to build the target attribute value
+- `target_attribute` (String) Attribute that will receive the formatted value
+
+Optional:
+
+- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
+- `replace_missing_by_empty` (Boolean) Set to true for missing referenced attributes to render as empty strings. Defaults to true.
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--params--math_formula"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.creator.params.math_formula`
+
+Required:
+
+- `formula` (String) Mathematical formula evaluated to populate the target attribute
+- `target_attribute` (String) Attribute that will receive the computed value
+
+Optional:
+
+- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
+- `replace_missing_by0` (Boolean) Set to true for missing referenced attributes to evaluate as zero. Defaults to true.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--creator--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.creator.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.mapper`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Map processor configuration. The `subtype` discriminator selects whether existing attributes are copied or moved to new names, or used to set the log level or timestamp. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.mapper.params`
+
+Optional:
+
+- `map_attributes` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes))
+- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_level))
+- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_timestamp))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.mapper.params.map_attributes`
+
+Required:
+
+- `attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes--attributes))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes--attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.mapper.params.map_attributes.attributes`
+
+Required:
+
+- `origin_attribute` (String) Attribute name to map to the target attribute
+- `target_attribute` (String) Attribute name that will receive the mapped value
+
+Optional:
+
+- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
+- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_level"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.mapper.params.map_level`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will determine the log level
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_timestamp"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.mapper.params.map_timestamp`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will determine the log timestamp
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--mapper--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.mapper.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Parse processor configuration. The `subtype` discriminator selects which parser reads the source text attribute and which fields it extracts. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute.params`
+
+Optional:
+
+- `geo_ip` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--geo_ip))
+- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--grok))
+- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--key_value))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--url))
+- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--user_agent))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--geo_ip"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.geo_ip`
+
+Required:
+
+- `redact_source` (Boolean) Whether to replace a public IP address in the source attribute with `[REDACTED_IP]`. Private IP addresses and non-IP values are left unchanged.
+- `source_attribute` (String) Attribute containing the IP address to look up
+- `target_attribute` (String) Target map attribute where geolocation details will be written
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--grok"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.grok`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
+- `rules` (List of String) Ordered Grok rules evaluated until one matches.
+
+Optional:
+
+- `samples` (List of String) Sample attribute values for validating the Grok rules. Samples are not sent to the ingestion engine.
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--key_value"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.key_value`
+
+Required:
+
+- `accept_standalone_key` (Boolean) Set to true to accept keys without explicit values.
+- `key_value_splitter` (String) Delimiter separating keys from values in the source string
+- `pairs_splitter` (String) Delimiter separating each key/value pair in the source string.
+- `source_attribute` (String) Attribute containing the key/value string segment to parse
+- `target_attribute` (String) Target map attribute where extracted key/value pairs will be written
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--url"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.url`
+
+Required:
+
+- `source_attribute` (String) Attribute containing the URL to parse
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--user_agent"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.user_agent`
+
+Required:
+
+- `source_attribute` (String) Attribute containing the user agent string to parse
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--parse_attribute--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.parse_attribute.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Split configuration containing the ordered conditional branches. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params`
+
+Required:
+
+- `items` (Attributes List) Branches evaluated in order; only the first matching branch runs. A final branch with an empty query matches all remaining events. If no branch matches, the event is unchanged. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items`
+
+Required:
+
+- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors))
+- `query` (String) Query that determines whether logs enter this branch
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors`
+
+Optional:
+
+- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator))
+- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper))
+- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute))
+- `split` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Create processor configuration. The `subtype` discriminator selects how the value written to `targetAttribute` is built and which fields are required. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params`
+
+Optional:
+
+- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category))
+- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--format_string))
+- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--math_formula))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.category`
+
+Required:
+
+- `clauses` (Attributes List) Conditions evaluated in order to determine the category value. The first matching clause wins. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category--clauses))
+- `target_attribute` (String) Attribute that will receive the category value
+
+Optional:
+
+- `default_value` (String) String category value used when no clause matches. If omitted and no clause matches, no category value is written.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category--clauses"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.category.clauses`
+
+Required:
+
+- `query` (String) Query that selects events for this category clause. Clauses are evaluated in order.
+- `value` (String) String category value assigned when this clause matches.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--format_string"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.format_string`
+
+Required:
+
+- `format_string` (String) Template string used to build the target attribute value
+- `target_attribute` (String) Attribute that will receive the formatted value
+
+Optional:
+
+- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
+- `replace_missing_by_empty` (Boolean) Set to true for missing referenced attributes to render as empty strings. Defaults to true.
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--math_formula"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.math_formula`
+
+Required:
+
+- `formula` (String) Mathematical formula evaluated to populate the target attribute
+- `target_attribute` (String) Attribute that will receive the computed value
+
+Optional:
+
+- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
+- `replace_missing_by0` (Boolean) Set to true for missing referenced attributes to evaluate as zero. Defaults to true.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Map processor configuration. The `subtype` discriminator selects whether existing attributes are copied or moved to new names, or used to set the log level or timestamp. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params`
+
+Optional:
+
+- `map_attributes` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes))
+- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_level))
+- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_timestamp))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_attributes`
+
+Required:
+
+- `attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes--attributes))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes--attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_attributes.attributes`
+
+Required:
+
+- `origin_attribute` (String) Attribute name to map to the target attribute
+- `target_attribute` (String) Attribute name that will receive the mapped value
+
+Optional:
+
+- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
+- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_level"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_level`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will determine the log level
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_timestamp"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_timestamp`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will determine the log timestamp
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Parse processor configuration. The `subtype` discriminator selects which parser reads the source text attribute and which fields it extracts. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params`
+
+Optional:
+
+- `geo_ip` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--geo_ip))
+- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--grok))
+- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--key_value))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--url))
+- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--user_agent))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--geo_ip"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.geo_ip`
+
+Required:
+
+- `redact_source` (Boolean) Whether to replace a public IP address in the source attribute with `[REDACTED_IP]`. Private IP addresses and non-IP values are left unchanged.
+- `source_attribute` (String) Attribute containing the IP address to look up
+- `target_attribute` (String) Target map attribute where geolocation details will be written
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--grok"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.grok`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
+- `rules` (List of String) Ordered Grok rules evaluated until one matches.
+
+Optional:
+
+- `samples` (List of String) Sample attribute values for validating the Grok rules. Samples are not sent to the ingestion engine.
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--key_value"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.key_value`
+
+Required:
+
+- `accept_standalone_key` (Boolean) Set to true to accept keys without explicit values.
+- `key_value_splitter` (String) Delimiter separating keys from values in the source string
+- `pairs_splitter` (String) Delimiter separating each key/value pair in the source string.
+- `source_attribute` (String) Attribute containing the key/value string segment to parse
+- `target_attribute` (String) Target map attribute where extracted key/value pairs will be written
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--url"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.url`
+
+Required:
+
+- `source_attribute` (String) Attribute containing the URL to parse
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--user_agent"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.user_agent`
+
+Required:
+
+- `source_attribute` (String) Attribute containing the user agent string to parse
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Split configuration containing the ordered conditional branches. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params`
+
+Required:
+
+- `items` (Attributes List) Branches evaluated in order; only the first matching branch runs. A final branch with an empty query matches all remaining events. If no branch matches, the event is unchanged. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items`
+
+Required:
+
+- `processors` (Attributes List) Processors executed when the branch query matches (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors))
+- `query` (String) Query that determines whether logs enter this branch
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors`
+
+Optional:
+
+- `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator))
+- `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper))
+- `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Create processor configuration. The `subtype` discriminator selects how the value written to `targetAttribute` is built and which fields are required. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params`
+
+Optional:
+
+- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category))
+- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--format_string))
+- `math_formula` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--math_formula))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.category`
+
+Required:
+
+- `clauses` (Attributes List) Conditions evaluated in order to determine the category value. The first matching clause wins. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category--clauses))
+- `target_attribute` (String) Attribute that will receive the category value
+
+Optional:
+
+- `default_value` (String) String category value used when no clause matches. If omitted and no clause matches, no category value is written.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--category--clauses"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.category.clauses`
+
+Required:
+
+- `query` (String) Query that selects events for this category clause. Clauses are evaluated in order.
+- `value` (String) String category value assigned when this clause matches.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--format_string"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.format_string`
+
+Required:
+
+- `format_string` (String) Template string used to build the target attribute value
+- `target_attribute` (String) Attribute that will receive the formatted value
+
+Optional:
+
+- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
+- `replace_missing_by_empty` (Boolean) Set to true for missing referenced attributes to render as empty strings. Defaults to true.
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--params--math_formula"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.params.math_formula`
+
+Required:
+
+- `formula` (String) Mathematical formula evaluated to populate the target attribute
+- `target_attribute` (String) Attribute that will receive the computed value
+
+Optional:
+
+- `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
+- `replace_missing_by0` (Boolean) Set to true for missing referenced attributes to evaluate as zero. Defaults to true.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--creator--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.creator.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Map processor configuration. The `subtype` discriminator selects whether existing attributes are copied or moved to new names, or used to set the log level or timestamp. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params`
+
+Optional:
+
+- `map_attributes` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes))
+- `map_level` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_level))
+- `map_timestamp` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_timestamp))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_attributes`
+
+Required:
+
+- `attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes--attributes))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_attributes--attributes"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_attributes.attributes`
+
+Required:
+
+- `origin_attribute` (String) Attribute name to map to the target attribute
+- `target_attribute` (String) Attribute name that will receive the mapped value
+
+Optional:
+
+- `keep_origin` (Boolean) Preserve the source attribute after mapping (defaults to false)
+- `override_target` (Boolean) Overwrite the target attribute when it already exists (defaults to true)
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_level"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_level`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will determine the log level
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--params--map_timestamp"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.params.map_timestamp`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will determine the log timestamp
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--mapper--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.mapper.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute`
+
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) Parse processor configuration. The `subtype` discriminator selects which parser reads the source text attribute and which fields it extracts. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params))
+
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params`
+
+Optional:
+
+- `geo_ip` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--geo_ip))
+- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--grok))
+- `key_value` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--key_value))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--url))
+- `user_agent` (Attributes) (see [below for nested schema](#nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--user_agent))
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--geo_ip"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.geo_ip`
+
+Required:
+
+- `redact_source` (Boolean) Whether to replace a public IP address in the source attribute with `[REDACTED_IP]`. Private IP addresses and non-IP values are left unchanged.
+- `source_attribute` (String) Attribute containing the IP address to look up
+- `target_attribute` (String) Target map attribute where geolocation details will be written
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--grok"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.grok`
+
+Required:
+
+- `attribute_name` (String) Attribute whose value will be parsed with Grok rules
+- `rules` (List of String) Ordered Grok rules evaluated until one matches.
+
+Optional:
+
+- `samples` (List of String) Sample attribute values for validating the Grok rules. Samples are not sent to the ingestion engine.
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--key_value"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.key_value`
+
+Required:
+
+- `accept_standalone_key` (Boolean) Set to true to accept keys without explicit values.
+- `key_value_splitter` (String) Delimiter separating keys from values in the source string
+- `pairs_splitter` (String) Delimiter separating each key/value pair in the source string.
+- `source_attribute` (String) Attribute containing the key/value string segment to parse
+- `target_attribute` (String) Target map attribute where extracted key/value pairs will be written
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--url"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.url`
+
+Required:
+
+- `source_attribute` (String) Attribute containing the URL to parse
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--params--user_agent"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.params.user_agent`
+
+Required:
+
+- `source_attribute` (String) Attribute containing the user agent string to parse
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--parse_attribute--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.parse_attribute.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--params--items--processors--split--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.params.items.processors.split.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--params--items--processors--split--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.params.items.processors.split.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+
+
+
+<a id="nestedatt--processors--split--params--items--processors--split--tags"></a>
+### Nested Schema for `processors.split.params.items.processors.split.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
+
+
+
+<a id="nestedatt--processors--split--tags"></a>
+### Nested Schema for `processors.split.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
 
 
 
@@ -1914,5 +1650,5 @@ Required:
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.

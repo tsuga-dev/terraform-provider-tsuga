@@ -28,47 +28,56 @@ resource "tsuga_metric_route" "test" {
 
   processors = [
     {
-      id   = "mapper-1"
       mapper = {
-        map_attributes = [
-          {
-            origin_attribute = "orig"
-            target_attribute = "dest"
-            keep_origin      = true
+        id = "mapper-1"
+        params = {
+          map_attributes = {
+            attributes = [
+              {
+                origin_attribute = "orig"
+                target_attribute = "dest"
+                keep_origin      = true
+              }
+            ]
           }
-        ]
+        }
       }
     },
     {
-      id   = "parser-1"
       parse_attribute = {
-        grok = {
+        id = "parser-1"
+        params = {
+          subtype        = "grok"
           attribute_name = "metric.name"
           rules          = ["%%%%{GREEDYDATA:metric}"]
         }
       }
     },
     {
-      id   = "creator-1"
       creator = {
-        format_string = {
-          target_attribute = "formatted"
-          format_string    = "val"
+        id = "creator-1"
+        params = {
+          format_string = {
+            target_attribute = "formatted"
+            format_string    = "val"
+          }
         }
       }
     },
     {
-      id   = "creator-2"
       creator = {
-        category = {
-          target_attribute = "severity"
-          clauses = [
-            {
-              query = "status_code:>=500"
-              value = "error"
-            }
-          ]
-          default_value = "info"
+        id = "creator-2"
+        params = {
+          category = {
+            target_attribute = "severity"
+            clauses = [
+              {
+                query = "status_code:>=500"
+                value = "error"
+              }
+            ]
+            default_value = "info"
+          }
         }
       }
     }
@@ -79,10 +88,10 @@ resource "tsuga_metric_route" "test" {
 					resource.TestCheckResourceAttr("tsuga_metric_route.test", "name", "test-metric-route"),
 					resource.TestCheckResourceAttr("tsuga_metric_route.test", "is_enabled", "true"),
 					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.#", "4"),
-					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.0.mapper.map_attributes.#", "1"),
-					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.1.parse_attribute.grok.attribute_name", "metric.name"),
-					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.2.creator.format_string.target_attribute", "formatted"),
-					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.3.creator.category.target_attribute", "severity"),
+					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.0.mapper.params.map_attributes.attributes.#", "1"),
+					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.1.parse_attribute.params.attribute_name", "metric.name"),
+					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.2.creator.params.format_string.target_attribute", "formatted"),
+					resource.TestCheckResourceAttr("tsuga_metric_route.test", "processors.3.creator.params.category.target_attribute", "severity"),
 				),
 			},
 			{

@@ -17,9 +17,13 @@ import (
 
 // apiUnions names the attributes expanded from a discriminated oneOf by tools/expand-oneof.js: an
 // object (or, for a list, each of its elements) with one optional block per variant, the block name
-// being the snake_case discriminator value. A variant added to the API needs no code here. Keep it in
-// sync with UNION_ATTRIBUTES in tools/patch-provider-code-spec.js.
-var apiUnions = map[string]bool{"configuration": true, "aggregate": true, "functions": true, "normalizer": true}
+// being the snake_case discriminator value, to the name of the discriminator property. A variant added
+// to the API needs no code here. Keep it in sync with UNION_ATTRIBUTES in
+// tools/patch-provider-code-spec.js.
+var apiUnions = map[string]string{
+	"configuration": "type", "aggregate": "type", "functions": "type", "normalizer": "type",
+	"processors": "type", "params": "subtype",
+}
 
 func camelCase(name string) string {
 	parts := strings.Split(name, "_")
@@ -31,8 +35,9 @@ func camelCase(name string) string {
 
 // expandAPIValue converts a Terraform value to its API JSON form: attribute names become
 // camelCase, null and unknown values are left out (ok is false), and the blocks of a union
-// (see apiUnions) become one object carrying the block's kebab-case name as its type.
-func expandAPIValue(ctx context.Context, v attr.Value, union bool) (value any, ok bool, diags diag.Diagnostics) {
+// (see apiUnions) become one object carrying the block's kebab-case name as its discriminator, the
+// property named by union.
+func expandAPIValue(ctx context.Context, v attr.Value, union string) (value any, ok bool, diags diag.Diagnostics) {
 	if v.IsNull() || v.IsUnknown() {
 		return nil, false, diags
 	}
@@ -64,7 +69,7 @@ func expandAPIValue(ctx context.Context, v attr.Value, union bool) (value any, o
 		attrs := obj.Attributes()
 		result := map[string]any{}
 
-		if union {
+		if union != "" && onlyObjects(attrs) {
 			selected := ""
 			for name, a := range attrs {
 				if a.IsNull() || a.IsUnknown() {
@@ -80,7 +85,7 @@ func expandAPIValue(ctx context.Context, v attr.Value, union bool) (value any, o
 				diags.AddError("Invalid configuration", "No type set")
 				return nil, false, diags
 			}
-			variant, _, d := expandAPIValue(ctx, attrs[selected], false)
+			variant, _, d := expandAPIValue(ctx, attrs[selected], "")
 			diags.Append(d...)
 			if diags.HasError() {
 				return nil, false, diags
@@ -89,7 +94,7 @@ func expandAPIValue(ctx context.Context, v attr.Value, union bool) (value any, o
 			if result == nil {
 				result = map[string]any{}
 			}
-			result["type"] = strings.ReplaceAll(selected, "_", "-")
+			result[union] = strings.ReplaceAll(selected, "_", "-")
 			return result, true, diags
 		}
 
@@ -107,14 +112,36 @@ func expandAPIValue(ctx context.Context, v attr.Value, union bool) (value any, o
 	return nil, false, diags
 }
 
-func expandAPIElements(ctx context.Context, elements []attr.Value, union bool, diags diag.Diagnostics) (any, bool, diag.Diagnostics) {
+// A union has only objects, its variants, which tells it from a plain object of the same name (the
+// `params` of a split processor, or of a processor with a single type, hold plain attributes).
+func onlyObjects(attrs map[string]attr.Value) bool {
+	for _, a := range attrs {
+		if _, ok := a.(basetypes.ObjectValuable); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func onlyObjectTypes(attrTypes map[string]attr.Type) bool {
+	for _, t := range attrTypes {
+		if _, ok := t.(basetypes.ObjectTypable); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func expandAPIElements(ctx context.Context, elements []attr.Value, union string, diags diag.Diagnostics) (any, bool, diag.Diagnostics) {
 	result := make([]any, 0, len(elements))
-	for _, element := range elements {
+	for i, element := range elements {
 		value, ok, d := expandAPIValue(ctx, element, union)
 		diags.Append(d...)
-		if ok {
-			result = append(result, value)
+		if !ok {
+			diags.AddError("Invalid configuration", fmt.Sprintf("List element %d is null", i))
+			continue
 		}
+		result = append(result, value)
 	}
 	return result, true, diags
 }
@@ -142,7 +169,7 @@ func nullOf(ctx context.Context, typ attr.Type) attr.Value {
 // flattenAPIValue is the reverse of expandAPIValue. children describes the nested attributes
 // of an object (or of the objects of a list). A missing value is null, and so is an empty string or
 // list for an attribute that is optional and not computed, as the API omits what is not set.
-func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[string]schema.Attribute, union, emptyAsNull bool) (attr.Value, diag.Diagnostics) {
+func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[string]schema.Attribute, union string, emptyAsNull bool) (attr.Value, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	if raw == nil {
@@ -218,15 +245,15 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 			attrs[name] = nullOf(ctx, attrType)
 		}
 
-		if union {
-			kind, _ := m["type"].(string)
+		if union != "" && onlyObjectTypes(attrTypes) {
+			kind, _ := m[union].(string)
 			name := strings.ReplaceAll(kind, "-", "_")
 			variant, known := children[name]
 			if !known {
 				diags.AddError("Unknown type", fmt.Sprintf("The API returned %q, which this provider version does not support", kind))
 				return nullOf(ctx, typ), diags
 			}
-			v, d := flattenAPIValue(ctx, m, attrTypes[name], nestedAttributes(variant), false, false)
+			v, d := flattenAPIValue(ctx, m, attrTypes[name], nestedAttributes(variant), "", false)
 			diags.Append(d...)
 			attrs[name] = v
 		} else {
@@ -253,7 +280,7 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 // expandAPIObject turns a planned resource into the API request body. Computed values the plan leaves
 // unknown are left out, and so is the id, which belongs to the URL.
 func expandAPIObject(ctx context.Context, plan attr.Value) (map[string]any, diag.Diagnostics) {
-	value, _, diags := expandAPIValue(ctx, plan, false)
+	value, _, diags := expandAPIValue(ctx, plan, "")
 	if diags.HasError() {
 		return nil, diags
 	}

@@ -217,6 +217,32 @@ resources:
     delete:
       path: /v1/tag-policies/{id}
       method: DELETE
+  metric_route:
+    create:
+      path: /v1/metrics/routes
+      method: POST
+    read:
+      path: /v1/metrics/routes/{id}
+      method: GET
+    update:
+      path: /v1/metrics/routes/{id}
+      method: PUT
+    delete:
+      path: /v1/metrics/routes/{id}
+      method: DELETE
+  route:
+    create:
+      path: /v1/routes
+      method: POST
+    read:
+      path: /v1/routes/{id}
+      method: GET
+    update:
+      path: /v1/routes/{id}
+      method: PUT
+    delete:
+      path: /v1/routes/{id}
+      method: DELETE
   operation_api_key:
     create:
       path: /v1/operation-api-keys

@@ -23,6 +23,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `tags = []` is no longer rejected: an empty list is kept as is, and tags are an empty list, not null, when the API returns none.
   - Exactly one configuration type, one aggregate type per query, one function type per function, one normalizer type when `normalizer` is set, and one of `burn_rate` or `threshold` per alert must be set; this is now a plan-time schema check.
   - `target` and the alert `threshold` keep their exclusive 0 to 100 bounds, which the spec does not state.
+- `tsuga_metric_route`: the schema is now generated from the OpenAPI spec, which is the source of truth. Update your configuration as follows:
+  - **Breaking:** a processor is one object per type, as in the API, holding its own `id`, `description` and `tags`: `processors[].id` becomes `processors[].<type>.id` (`mapper`, `parse_attribute` or `creator`), and likewise for `description` and `tags`.
+  - **Breaking:** the type-specific settings move under `params`: `mapper.map_attributes` becomes `mapper.params.map_attributes.attributes`, `parse_attribute.grok.*` becomes `parse_attribute.params.*` with `subtype = "grok"` (required), and `creator.format_string` and `creator.category` become `creator.params.format_string` and `creator.params.category`.
+  - Limits follow the spec, and are checked at plan time, such as the lengths of text fields and the 1 to 50 `attributes` of a mapper.
+  - Exactly one processor type, and one `params` type per processor, must be set; this is now a plan-time schema check. `tags` is an empty list, not null, when the API returns none.
+- `tsuga_route`: the schema is now generated from the OpenAPI spec, which is the source of truth. Update your configuration as follows:
+  - **Breaking:** a processor is one object per type, as in the API, holding its own `id`, `description` and `tags`: `processors[].id` becomes `processors[].<type>.id` (`mapper`, `parse_attribute`, `creator` or `split`), and likewise for `description` and `tags`.
+  - **Breaking:** the type-specific settings move under `params`: `mapper.map_attributes`, `mapper.map_level` and `mapper.map_timestamp` become `mapper.params.map_attributes.attributes`, `mapper.params.map_level` and `mapper.params.map_timestamp`; `parse_attribute.{grok,url,user_agent,key_value}` become `parse_attribute.params.*`; `creator.{format_string,math_formula,category}` become `creator.params.*`; `split.items` becomes `split.params.items`.
+  - **Breaking:** `math_formula.replace_missing_by_0` is renamed `replace_missing_by0`, as in the API, and `key_value.accept_standalone_key` is now required.
+  - Limits follow the spec, and are checked at plan time, such as `query` at most 10000 characters (it was 50000) and 2 to 11 `split` items.
+  - **Breaking:** `split` processors now nest up to 4 levels deep (it was 8). A route nested deeper fails to read (`Unknown type "split"`): flatten it to 4 levels with the previous provider version before upgrading.
+  - **Breaking:** an omitted `override_target`, `replace_missing_by_empty` or `replace_missing_by0` is no longer sent as `false`, so the API default (`true`) applies. Set them to `false` explicitly to keep the previous behaviour.
+  - Exactly one processor type, and one `params` type per processor, must be set; this is now a plan-time schema check. `tags` is an empty list, not null, when the API returns none.
 
 ### Added
 
@@ -31,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tsuga_monitor`: configuration types `log_error_pattern_increase`, `faulty_deployment` and `k8s_faulty_deployment`; `log_error_pattern.alert_on_first_occurrence`; `pause_until`; `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only-by-default `condition.condition_type` of anomaly configurations (set by the API). Configuration types, aggregates and functions the API adds later (such as the RUM monitors) appear in the schema on the next spec refresh, with no provider code change.
 - `tsuga_notification_integration`: read-only `*_last_chars` attributes (such as `token_last_chars`, `webhook_url_last_chars`) with the last characters of each secret, as the API returns them.
 - `tsuga_notification_rule`: `cluster_ids_filter`, the cluster IDs that must match for the rule to fire. Omitting it, or leaving it empty, matches every cluster; removing it from a rule clears the filter.
+- `tsuga_route`: the `geo_ip` parse processor, and the read-only `updated_at` of processors (also on `tsuga_metric_route`). Processor types and `params` types the API adds later appear in the schema on the next spec refresh, with no provider code change.
 
 ### Removed
 

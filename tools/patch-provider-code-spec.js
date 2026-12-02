@@ -73,6 +73,10 @@
  *    from discriminated oneOfs by expand-oneof.js): blocks and echoed fields are plain optional except
  *    the values the API fills in, ExactlyOneOf across the blocks of each union, numbers are float64,
  *    id uses use_state_for_unknown, tags use the shared resource_team tag type.
+ *  - metric_route and route resources (their processors, and the params inside them, are expanded
+ *    from discriminated oneOfs by expand-oneof.js, with split branches cut at a fixed depth): as
+ *    monitor and slo, with the values the API fills in (tags, defaulted flags, grok samples) left
+ *    computed, and the processors' updated_at read-only.
  *  - cloud_account resource (its request body is expanded from a discriminated
  *    oneOf by expand-oneof.js): the spec cannot express that exactly one of
  *    aws, gcp and azure is set, so adds ExactlyOneOf across them. Also makes
@@ -222,7 +226,7 @@ for (const name of ["id", "key_last_characters"]) {
   );
 }
 
-for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo"]) {
+for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo", "metric_route", "route"]) {
   requireAttr(requireResource(tagsResourceName), "tags").list_nested.nested_object.custom_type = {
     import: {path: "terraform-provider-tsuga/internal/resource_team"},
     type: "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
@@ -401,7 +405,8 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["configuration", "aggregate", "functions", "normalizer"];
+const UNION_ATTRIBUTES = ["configuration", "aggregate", "functions", "normalizer", "processors", "params"];
+const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
     if (attr.computed_optional_required === "computed_optional" && !apiFilled.includes(name)) {
@@ -410,8 +415,8 @@ function patchUnionResource(resource, description, apiFilled) {
   });
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
     if (!UNION_ATTRIBUTES.includes(name)) return;
-    if (kind === "single_nested") attr.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
-    else if (kind === "list_nested") attr.nested_object.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
+    if (kind === "single_nested" && isUnion(attr.attributes)) attr.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
+    else if (kind === "list_nested" && isUnion(attr.nested_object.attributes)) attr.nested_object.validators = exactlyOneOf(`Invalid ${name}`, `${name} type`);
   });
   requireAttr(resource, "id").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
   resource.schema.description = description;
@@ -439,24 +444,29 @@ const NON_EMPTY = {
   set: ["setvalidator", "SizeAtLeast"],
   string: ["stringvalidator", "LengthAtLeast"],
 };
+function rejectEmpty(resource, emptyAllowed) {
+  walkAttrs(resource.schema.attributes, (attr, kind, name) => {
+    const rule = NON_EMPTY[kind];
+    if (rule && !emptyAllowed.includes(name) && attr.computed_optional_required === "optional") {
+      const [pkg, fn] = rule;
+      attr.validators = [
+        ...(attr.validators || []),
+        {
+          custom: {
+            imports: [{path: `github.com/hashicorp/terraform-plugin-framework-validators/${pkg}`}],
+            schema_definition: `${pkg}.${fn}(1)`,
+          },
+        },
+      ];
+    }
+  });
+}
 walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
   if (kind === "list" && name === "fields") {
     attr.description = replaceOrThrow(attr.description, "Empty or omitted means", "An empty list (`[]`) means");
   }
-  const rule = NON_EMPTY[kind];
-  if (rule && !EMPTY_ALLOWED.includes(name) && attr.computed_optional_required === "optional") {
-    const [pkg, fn] = rule;
-    attr.validators = [
-      ...(attr.validators || []),
-      {
-        custom: {
-          imports: [{path: `github.com/hashicorp/terraform-plugin-framework-validators/${pkg}`}],
-          schema_definition: `${pkg}.${fn}(1)`,
-        },
-      },
-    ];
-  }
 });
+rejectEmpty(monitor, EMPTY_ALLOWED);
 
 const slo = requireResource("slo");
 patchUnionResource(slo, "Service Level Objective: its SLI configuration, target percentage, rolling timeframe, cluster scope, and attached alerts", [
@@ -501,6 +511,16 @@ walkAttrs(slo.schema.attributes, (attr, kind, name) => {
 });
 // Aggregate `field` and query `functions` keep the spec's bounds (empty allowed) for compatibility;
 // flattenAPIValue reads `""` and `[]` back as null, so leave them out instead.
+
+const ROUTE_API_FILLED = ["tags", "keep_origin", "override_target", "replace_missing_by_empty", "replace_missing_by0", "samples"];
+patchUnionResource(requireResource("metric_route"), "Metric route allowing to standardize metrics and enrich them with additional data", ROUTE_API_FILLED);
+patchUnionResource(requireResource("route"), "Log route allowing to standardize logs and enrich them with additional data", ROUTE_API_FILLED);
+for (const name of ["metric_route", "route"]) {
+  walkAttrs(requireResource(name).schema.attributes, (attr, kind, attrName) => {
+    if (attrName === "updated_at") attr.computed_optional_required = "computed";
+  });
+  rejectEmpty(requireResource(name), []);
+}
 
 const adaptiveRule = requireResource("adaptive_notification_rule");
 patchNotificationRule(

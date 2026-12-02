@@ -21,20 +21,25 @@ resource "tsuga_metric_route" "metric_route" {
 
   processors = [
     {
-      id = "service-name-mapper"
       mapper = {
-        map_attributes = [
-          {
-            origin_attribute = "svc"
-            target_attribute = "service.name"
+        id = "service-name-mapper"
+        params = {
+          map_attributes = {
+            attributes = [
+              {
+                origin_attribute = "svc"
+                target_attribute = "service.name"
+              }
+            ]
           }
-        ]
+        }
       }
     },
     {
-      id = "metric-name-parser"
       parse_attribute = {
-        grok = {
+        id = "metric-name-parser"
+        params = {
+          subtype        = "grok"
           attribute_name = "metric.name"
           rules = [
             "%%{WORD:namespace}\\.%%{WORD:subsystem}\\.%%{GREEDYDATA:metric}",
@@ -43,30 +48,34 @@ resource "tsuga_metric_route" "metric_route" {
       }
     },
     {
-      id = "unit-creator"
       creator = {
-        format_string = {
-          target_attribute = "unit"
-          format_string    = "{{namespace}}_{{subsystem}}_unit"
+        id = "unit-creator"
+        params = {
+          format_string = {
+            target_attribute = "unit"
+            format_string    = "{{namespace}}_{{subsystem}}_unit"
+          }
         }
       }
     },
     {
-      id = "severity-creator"
       creator = {
-        category = {
-          target_attribute = "severity"
-          clauses = [
-            {
-              query = "status_code:>=500"
-              value = "error"
-            },
-            {
-              query = "status_code:>=400"
-              value = "warning"
-            }
-          ]
-          default_value = "info"
+        id = "severity-creator"
+        params = {
+          category = {
+            target_attribute = "severity"
+            clauses = [
+              {
+                query = "status_code:>=500"
+                value = "error"
+              },
+              {
+                query = "status_code:>=400"
+                value = "warning"
+              }
+            ]
+            default_value = "info"
+          }
         }
       }
     }
@@ -79,68 +88,79 @@ resource "tsuga_metric_route" "metric_route" {
 
 ### Required
 
-- `is_enabled` (Boolean)
-- `metric_name_regex` (String) Regex matched against metric names to decide which metrics enter the route processor chain
-- `name` (String) Human readable name shown for the metric route
-- `owner` (String) Team ID owning and managing the metric route
-- `processors` (Attributes List) Ordered processors applied to metrics that match the route (see [below for nested schema](#nestedatt--processors))
+- `is_enabled` (Boolean) Set to true for the route to process newly ingested matching metrics. Set to false to save it without running it.
+- `metric_name_regex` (String) Regex matched against metric names to decide which metrics enter the route processor chain. Supported syntax is the Rust regex subset used for metric names: literals, `.`, character classes like `[a-z]`, escaped classes like `\d`, `\w`, `\s`, anchors, groups, alternation, and repetitions like `*`, `+`, `?`, `{2}`, `{2,5}`. Escape regex metacharacters (`\ . + * ? ( ) | [ ] { } ^ $`) to match them literally. Inline flags, look-around, backreferences, atomic groups, and possessive quantifiers are rejected.
+- `name` (String) Human-readable metrics route name shown in Tsuga.
+- `owner` (String) ID of the team that will own the metrics route, determining which team members can view and manage it and which tag policies apply. Only an org admin or an admin of this team may change fields other than `processors`, or delete the route.
+- `processors` (Attributes List) Processors applied in array order to metrics that match the route, each transforming the output of the previous one. Supported processors are create format-string, create category, map attributes, and parse grok. (see [below for nested schema](#nestedatt--processors))
 
 ### Optional
 
-- `description` (String)
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--tags))
+- `description` (String) Optional free-text note about the metrics route's purpose, set by the caller. This metadata is not evaluated when matching or processing metrics.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--tags))
 
 ### Read-Only
 
-- `id` (String) Identifier of the metric route
+- `id` (String) Tsuga-generated metrics route ID assigned when the route is created.
 
 <a id="nestedatt--processors"></a>
 ### Nested Schema for `processors`
 
-Required:
-
-- `id` (String) Identifier of the processor
-
 Optional:
 
 - `creator` (Attributes) (see [below for nested schema](#nestedatt--processors--creator))
-- `description` (String)
 - `mapper` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper))
 - `parse_attribute` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute))
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--processors--tags))
 
 <a id="nestedatt--processors--creator"></a>
 ### Nested Schema for `processors.creator`
 
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--params))
+
 Optional:
 
-- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--category))
-- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--format_string))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--creator--tags))
 
-<a id="nestedatt--processors--creator--category"></a>
-### Nested Schema for `processors.creator.category`
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--creator--params"></a>
+### Nested Schema for `processors.creator.params`
+
+Optional:
+
+- `category` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--params--category))
+- `format_string` (Attributes) (see [below for nested schema](#nestedatt--processors--creator--params--format_string))
+
+<a id="nestedatt--processors--creator--params--category"></a>
+### Nested Schema for `processors.creator.params.category`
 
 Required:
 
-- `clauses` (Attributes List) Conditions evaluated in order to determine the category value (see [below for nested schema](#nestedatt--processors--creator--category--clauses))
+- `clauses` (Attributes List) Conditions evaluated in order to determine the category value. The first matching clause wins. (see [below for nested schema](#nestedatt--processors--creator--params--category--clauses))
 - `target_attribute` (String) Attribute that will receive the category value
 
 Optional:
 
-- `default_value` (String) Category value used when no condition matches
+- `default_value` (String) String category value used when no clause matches.
 
-<a id="nestedatt--processors--creator--category--clauses"></a>
-### Nested Schema for `processors.creator.category.clauses`
+<a id="nestedatt--processors--creator--params--category--clauses"></a>
+### Nested Schema for `processors.creator.params.category.clauses`
 
 Required:
 
-- `query` (String) Query that selects the metrics assigned to this category
-- `value` (String) Category value assigned when the query matches
+- `query` (String) Query that selects events for this category clause. Clauses are evaluated in order.
+- `value` (String) String category value assigned when this clause matches.
 
 
 
-<a id="nestedatt--processors--creator--format_string"></a>
-### Nested Schema for `processors.creator.format_string`
+<a id="nestedatt--processors--creator--params--format_string"></a>
+### Nested Schema for `processors.creator.params.format_string`
 
 Required:
 
@@ -150,7 +170,17 @@ Required:
 Optional:
 
 - `override_target` (Boolean) Set to true to overwrite an existing target attribute value (defaults to true)
-- `replace_missing_by_empty` (Boolean)
+- `replace_missing_by_empty` (Boolean) Set to true for missing referenced attributes to render as empty strings. Defaults to true.
+
+
+
+<a id="nestedatt--processors--creator--tags"></a>
+### Nested Schema for `processors.creator.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
 
 
 
@@ -159,10 +189,34 @@ Optional:
 
 Required:
 
-- `map_attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--mapper--map_attributes))
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper--params))
 
-<a id="nestedatt--processors--mapper--map_attributes"></a>
-### Nested Schema for `processors.mapper.map_attributes`
+Optional:
+
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--mapper--tags))
+
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--mapper--params"></a>
+### Nested Schema for `processors.mapper.params`
+
+Optional:
+
+- `map_attributes` (Attributes) (see [below for nested schema](#nestedatt--processors--mapper--params--map_attributes))
+
+<a id="nestedatt--processors--mapper--params--map_attributes"></a>
+### Nested Schema for `processors.mapper.params.map_attributes`
+
+Required:
+
+- `attributes` (Attributes List) Mappings that map individual attributes to new targets (see [below for nested schema](#nestedatt--processors--mapper--params--map_attributes--attributes))
+
+<a id="nestedatt--processors--mapper--params--map_attributes--attributes"></a>
+### Nested Schema for `processors.mapper.params.map_attributes.attributes`
 
 Required:
 
@@ -176,34 +230,56 @@ Optional:
 
 
 
+
+<a id="nestedatt--processors--mapper--tags"></a>
+### Nested Schema for `processors.mapper.tags`
+
+Required:
+
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
+
+
 <a id="nestedatt--processors--parse_attribute"></a>
 ### Nested Schema for `processors.parse_attribute`
 
+Required:
+
+- `id` (String) Unique identifier of the processor within the route. Preserve it across updates for existing processors.
+- `params` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--params))
+
 Optional:
 
-- `grok` (Attributes) (see [below for nested schema](#nestedatt--processors--parse_attribute--grok))
+- `description` (String) Optional processor note.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--processors--parse_attribute--tags))
 
-<a id="nestedatt--processors--parse_attribute--grok"></a>
-### Nested Schema for `processors.parse_attribute.grok`
+Read-Only:
+
+- `updated_at` (String) Backend-maintained timestamp for this processor. Omit this field on create and update requests; Tsuga sets or preserves it based on processor changes.
+
+<a id="nestedatt--processors--parse_attribute--params"></a>
+### Nested Schema for `processors.parse_attribute.params`
 
 Required:
 
 - `attribute_name` (String) Attribute whose value will be parsed with Grok rules
-- `rules` (List of String) Ordered Grok rules evaluated until one matches
+- `rules` (List of String) Ordered Grok rules evaluated until one matches.
+- `subtype` (String)
 
 Optional:
 
-- `samples` (List of String) Example log lines for validation
+- `samples` (List of String) Sample attribute values for validating the Grok rules.
 
 
-
-<a id="nestedatt--processors--tags"></a>
-### Nested Schema for `processors.tags`
+<a id="nestedatt--processors--parse_attribute--tags"></a>
+### Nested Schema for `processors.parse_attribute.tags`
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
+
 
 
 
@@ -212,5 +288,5 @@ Required:
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.

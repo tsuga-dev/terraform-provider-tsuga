@@ -63,21 +63,35 @@ function expandOneOf(schema, {keepDiscriminator = false} = {}) {
   return {type: "object", properties};
 }
 
+// A schema may be inlined this many times along one path, which bounds recursive schemas.
+const MAX_REF_NESTING = 5;
+
 // expandOneOf applied recursively: every discriminated oneOf below `schema` (itself included),
 // through properties, items and anyOf, becomes an object of optional variant blocks; the
-// discriminator is dropped. Refs are inlined.
-function expandDeep(schema) {
+// discriminator is dropped. Refs are inlined. Past MAX_REF_NESTING, a schema is cut, and so is
+// whatever requires it (a union drops the variant).
+function expandDeep(schema, refs = []) {
+  if (schema.$ref) {
+    refs = [...refs, schema.$ref];
+    if (refs.filter((ref) => ref === schema.$ref).length > MAX_REF_NESTING) return null;
+  }
   const node = structuredClone(deref(schema));
   if (node.oneOf && node.discriminator) {
     const properties = {};
     for (const [key, variant, discriminator] of variants(node)) {
-      properties[snake(key)] = expandDeep(deleteKeys(variant, discriminator));
+      const expanded = expandDeep(deleteKeys(variant, discriminator), refs);
+      if (expanded) properties[snake(key)] = expanded;
     }
     return {type: "object", ...(node.description && {description: node.description}), properties};
   }
-  for (const [name, property] of Object.entries(node.properties || {})) node.properties[name] = expandDeep(property);
-  if (node.items) node.items = expandDeep(node.items);
-  if (node.anyOf) node.anyOf = node.anyOf.map(expandDeep);
+  for (const [name, property] of Object.entries(node.properties || {})) {
+    const expanded = expandDeep(property, refs);
+    if (expanded) node.properties[name] = expanded;
+    else if ((node.required || []).includes(name)) return null;
+    else delete node.properties[name];
+  }
+  if (node.items && !(node.items = expandDeep(node.items, refs))) return null;
+  if (node.anyOf) node.anyOf = node.anyOf.map((s) => expandDeep(s, refs)).filter(Boolean);
   return node;
 }
 
@@ -224,6 +238,39 @@ const RULES = [
         }
       }
       monitor.properties.configuration = configuration;
+    },
+  },
+
+  // tsuga_metric_route: each processor, and its params, get one block per type.
+  {
+    requests: [
+      ["/v1/metrics/routes", "post"],
+      ["/v1/metrics/routes/{id}", "put"],
+    ],
+    responses: [["/v1/metrics/routes/{id}", "get"]],
+    apply(route) {
+      route.properties.processors = expandDeep(route.properties.processors);
+    },
+  },
+
+  // tsuga_route: as tsuga_metric_route, with the processors declared as an anyOf discriminated by
+  // `type`, and split branches holding processors again, which expandDeep cuts at MAX_REF_NESTING.
+  {
+    requests: [
+      ["/v1/routes", "post"],
+      ["/v1/routes/{id}", "put"],
+    ],
+    responses: [["/v1/routes/{id}", "get"]],
+    apply(route) {
+      for (const name of ["InputProcessor", "OutputProcessor"]) {
+        const processor = spec.components.schemas[name];
+        if (processor.anyOf) {
+          processor.oneOf = processor.anyOf;
+          processor.discriminator = {propertyName: "type"};
+          delete processor.anyOf;
+        }
+      }
+      route.properties.processors = expandDeep(route.properties.processors);
     },
   },
 

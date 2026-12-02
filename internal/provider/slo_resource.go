@@ -251,7 +251,7 @@ func parseSloResponse(ctx context.Context, body io.Reader, ref []any) (attr.Valu
 // expandSloAlerts expands an alerts list (a plan or prior state value) to API form. Alerts whose id is
 // known keep it.
 func expandSloAlerts(ctx context.Context, alerts types.List) ([]any, diag.Diagnostics) {
-	value, ok, diags := expandAPIValue(ctx, alerts, false)
+	value, ok, diags := expandAPIValue(ctx, alerts, "")
 	if !ok {
 		return nil, diags
 	}
@@ -383,5 +383,5 @@ func flattenSlo(ctx context.Context, data map[string]any, ref []any) (attr.Value
 	}
 
 	s := resource_slo.SloResourceSchema(ctx)
-	return flattenAPIValue(ctx, data, s.Type(), s.Attributes, false, false)
+	return flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false)
 }
