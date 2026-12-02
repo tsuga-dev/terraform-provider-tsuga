@@ -34,10 +34,10 @@ resource "tsuga_team_membership" "jane_backend" {
 
 ### Required
 
-- `role_key` (String) Role of the user in the team
-- `team_id` (String) Identifier of the team
-- `user_id` (String) Identifier of the user
+- `role_key` (String) Role granted to the user inside this team. `admin` gives full team control, including managing assets, members, and settings. `editor` can view and update most team assets (dashboards, monitors, etc.) but cannot manage members or settings. `viewer` can view team data but cannot make changes.
+- `team_id` (String) Team ID receiving the membership change.
+- `user_id` (String) User ID to add to or update in the team.
 
 ### Read-Only
 
-- `id` (String) Identifier of the team membership
+- `id` (String) Tsuga-generated team membership ID assigned when the membership is created.

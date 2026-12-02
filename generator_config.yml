@@ -243,6 +243,19 @@ resources:
     delete:
       path: /v1/routes/{id}
       method: DELETE
+  team_membership:
+    create:
+      path: /v1/team-memberships
+      method: POST
+    read:
+      path: /v1/team-memberships
+      method: GET
+    update:
+      path: /v1/team-memberships
+      method: PUT
+    delete:
+      path: /v1/team-memberships
+      method: DELETE
   operation_api_key:
     create:
       path: /v1/operation-api-keys

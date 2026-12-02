@@ -12,6 +12,8 @@
  *    (e.g. editing the description) keeps the id known in the plan instead of
  *    showing `id -> (known after apply)`, which otherwise cascades spurious
  *    diffs onto resources that reference it (team memberships, tag policies).
+ *  - team_membership resource: adds requires_replace to user_id and team_id (the
+ *    API only updates the role) and sets the resource description.
  *  - dashboard_folder and monitor_folder resources: make parent_folder_id
  *    plain optional. The API returns it only for nested folders, so codegen
  *    marks it computed_optional, and terraform then carries the prior parent
@@ -165,6 +167,16 @@ requireAttr(requireResource("team"), "id").string.plan_modifiers = planModifier(
   STRING_PLAN_MODIFIER,
   "stringplanmodifier.UseStateForUnknown()",
 );
+
+// team_membership: the user and team of a membership cannot change (the API only updates the role).
+const teamMembership = requireResource("team_membership");
+teamMembership.schema.description = "A membership of a user in a team";
+for (const name of ["user_id", "team_id"]) {
+  requireAttr(teamMembership, name).string.plan_modifiers = planModifier(
+    STRING_PLAN_MODIFIER,
+    "stringplanmodifier.RequiresReplace()",
+  );
+}
 
 for (const folderResourceName of ["dashboard_folder", "monitor_folder"]) {
   const folder = requireResource(folderResourceName);
