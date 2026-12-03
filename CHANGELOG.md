@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `tsuga_tag_policy`: `configuration.telemetry.drop_sample` is now an integer (0 through 100), following the API. Fractional values such as `25.5` are rejected at plan time.
+- `tsuga_monitor`: `configuration.promql.conditions[].formula` is now read-only, following the API (conditions always compare the query's result). Remove it from your configuration.
+
 ## [4.0.0-rc.1] - 2026-12-03
 
 ### Breaking changes

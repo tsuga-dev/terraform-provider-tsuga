@@ -3497,17 +3497,14 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"formula": schema.StringAttribute{
-											Required:            true,
+											Computed:            true,
 											Description:         "Formula result to compare against the threshold, usually `q1` or a formula alias.",
 											MarkdownDescription: "Formula result to compare against the threshold, usually `q1` or a formula alias.",
-											Validators: []validator.String{
-												stringvalidator.LengthBetween(0, 250),
-											},
 										},
 										"operator": schema.StringAttribute{
 											Required:            true,
-											Description:         "Comparison operator used to evaluate the threshold condition.",
-											MarkdownDescription: "Comparison operator used to evaluate the threshold condition.",
+											Description:         "Comparison operator applied to the PromQL query's result.",
+											MarkdownDescription: "Comparison operator applied to the PromQL query's result.",
 											Validators: []validator.String{
 												stringvalidator.OneOf(
 													"greater_than",
@@ -3521,8 +3518,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"threshold": schema.Float64Attribute{
 											Required:            true,
-											Description:         "Numeric threshold value used by the comparison. May be negative when the formula result can be below zero.",
-											MarkdownDescription: "Numeric threshold value used by the comparison. May be negative when the formula result can be below zero.",
+											Description:         "Numeric threshold value used by the comparison. May be negative when the query's result can be below zero.",
+											MarkdownDescription: "Numeric threshold value used by the comparison. May be negative when the query's result can be below zero.",
 										},
 									},
 									CustomType: PromqlConditionsType{
@@ -3532,8 +3529,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Required:            true,
-								Description:         "Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert.",
-								MarkdownDescription: "Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert.",
+								Description:         "Threshold conditions, each comparing the PromQL query's result to its threshold. All listed conditions must match for a group to alert.",
+								MarkdownDescription: "Threshold conditions, each comparing the PromQL query's result to its threshold. All listed conditions must match for a group to alert.",
 								Validators: []validator.List{
 									listvalidator.SizeBetween(1, 5),
 								},
@@ -3561,8 +3558,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"query": schema.StringAttribute{
 								Required:            true,
-								Description:         "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
-								MarkdownDescription: "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+								Description:         "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+								MarkdownDescription: "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
 								Validators: []validator.String{
 									stringvalidator.LengthBetween(1, 50000),
 								},

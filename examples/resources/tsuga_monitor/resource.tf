@@ -76,7 +76,6 @@ resource "tsuga_monitor" "promql_error_rate" {
     promql = {
       query = "sum by (\"context.service.name\") (rate({\"traces.span.metrics.calls\", \"span.kind\"=~\"server|SPAN_KIND_SERVER\", \"status.code\"=~\"error|STATUS_CODE_ERROR\"}[5m]))"
       conditions = [{
-        formula   = "q1"
         operator  = "greater_than"
         threshold = 1
       }]

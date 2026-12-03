@@ -25057,29 +25057,10 @@
                           "nested_object": {
                             "attributes": [
                               {
-                                "name": "formula",
-                                "string": {
-                                  "computed_optional_required": "required",
-                                  "description": "Formula result to compare against the threshold, usually `q1` or a formula alias.",
-                                  "validators": [
-                                    {
-                                      "custom": {
-                                        "imports": [
-                                          {
-                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                          }
-                                        ],
-                                        "schema_definition": "stringvalidator.LengthBetween(0, 250)"
-                                      }
-                                    }
-                                  ]
-                                }
-                              },
-                              {
                                 "name": "operator",
                                 "string": {
                                   "computed_optional_required": "required",
-                                  "description": "Comparison operator used to evaluate the threshold condition.",
+                                  "description": "Comparison operator applied to the PromQL query's result.",
                                   "validators": [
                                     {
                                       "custom": {
@@ -25098,12 +25079,19 @@
                                 "name": "threshold",
                                 "float64": {
                                   "computed_optional_required": "required",
-                                  "description": "Numeric threshold value used by the comparison. May be negative when the formula result can be below zero."
+                                  "description": "Numeric threshold value used by the comparison. May be negative when the query's result can be below zero."
+                                }
+                              },
+                              {
+                                "name": "formula",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Formula result to compare against the threshold, usually `q1` or a formula alias."
                                 }
                               }
                             ]
                           },
-                          "description": "Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert.",
+                          "description": "Threshold conditions, each comparing the PromQL query's result to its threshold. All listed conditions must match for a group to alert.",
                           "validators": [
                             {
                               "custom": {
@@ -25160,7 +25148,7 @@
                         "name": "query",
                         "string": {
                           "computed_optional_required": "required",
-                          "description": "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+                          "description": "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
                           "validators": [
                             {
                               "custom": {
@@ -40386,18 +40374,18 @@
                       },
                       {
                         "name": "drop_sample",
-                        "float64": {
+                        "int64": {
                           "computed_optional_required": "optional",
-                          "description": "Percentage of non-compliant telemetry datapoints to drop. Valid values are 0 through 100.",
+                          "description": "Percentage of non-compliant telemetry datapoints to drop.",
                           "validators": [
                             {
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
                                   }
                                 ],
-                                "schema_definition": "float64validator.Between(0, 100)"
+                                "schema_definition": "int64validator.Between(0, 100)"
                               }
                             }
                           ]

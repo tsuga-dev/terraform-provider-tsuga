@@ -32,7 +32,7 @@ resource "tsuga_tag_policy" "telemetry-policy" {
     telemetry = {
       asset_types           = ["logs", "metrics", "traces"]
       should_insert_warning = true
-      drop_sample           = 25.0
+      drop_sample           = 25
     }
   }
 }
@@ -139,7 +139,7 @@ Required:
 
 Optional:
 
-- `drop_sample` (Number) Percentage of non-compliant telemetry datapoints to drop. Valid values are 0 through 100.
+- `drop_sample` (Number) Percentage of non-compliant telemetry datapoints to drop.
 
 
 <a id="nestedatt--configuration--tsuga_asset"></a>

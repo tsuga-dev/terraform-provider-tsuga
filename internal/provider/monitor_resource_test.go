@@ -691,7 +691,6 @@ resource "tsuga_monitor" "test" {
     promql = {
       query = %q
       conditions = [{
-        formula   = "q1"
         operator  = "greater_than"
         threshold = 0
       }]
@@ -712,7 +711,6 @@ resource "tsuga_monitor" "test" {
 					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.query", "sum(rate({\"traces.span.metrics.calls\"}[5m]))"),
 					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.timeframe", "5"),
 					resource.TestCheckNoResourceAttr("tsuga_monitor.test", "configuration.promql.consecutive_windows"),
-					resource.TestCheckResourceAttr("tsuga_monitor.test", "configuration.promql.conditions.0.formula", "q1"),
 				),
 			},
 			{

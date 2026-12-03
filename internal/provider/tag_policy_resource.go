@@ -316,7 +316,7 @@ func expandConfiguration(ctx context.Context, config resource_tag_policy.Configu
 			"shouldInsertWarning": telemetry.ShouldInsertWarning.ValueBool(),
 		}
 		if !telemetry.DropSample.IsNull() && !telemetry.DropSample.IsUnknown() {
-			result["dropSample"] = telemetry.DropSample.ValueFloat64()
+			result["dropSample"] = telemetry.DropSample.ValueInt64()
 		}
 		return result, diags
 	}
@@ -390,9 +390,9 @@ func flattenConfiguration(ctx context.Context, config tagPolicyAPIConfiguration)
 
 	switch config.Type {
 	case "telemetry":
-		dropSample := types.Float64Null()
+		dropSample := types.Int64Null()
 		if config.DropSample != nil {
-			dropSample = types.Float64Value(*config.DropSample)
+			dropSample = types.Int64Value(int64(*config.DropSample))
 		}
 
 		shouldInsertWarning := types.BoolValue(false)

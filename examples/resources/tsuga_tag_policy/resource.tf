@@ -16,7 +16,7 @@ resource "tsuga_tag_policy" "telemetry-policy" {
     telemetry = {
       asset_types           = ["logs", "metrics", "traces"]
       should_insert_warning = true
-      drop_sample           = 25.0
+      drop_sample           = 25
     }
   }
 }

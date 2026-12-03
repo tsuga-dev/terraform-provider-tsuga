@@ -16,7 +16,7 @@ func TestTagPolicy_ExpandFlattenRoundTrips(t *testing.T) {
 	ctx := context.Background()
 
 	cases := map[string]tagPolicyAPIConfiguration{
-		"telemetry":   {Type: "telemetry", AssetTypes: []string{"logs", "traces"}, ShouldInsertWarning: ptr(true), DropSample: ptr(10.5)},
+		"telemetry":   {Type: "telemetry", AssetTypes: []string{"logs", "traces"}, ShouldInsertWarning: ptr(true), DropSample: ptr(10.0)},
 		"tsuga_asset": {Type: "tsuga_asset", AssetTypes: []string{"dashboard", "span-route"}},
 	}
 	for name, configuration := range cases {
@@ -33,7 +33,7 @@ func TestTagPolicy_ExpandFlattenRoundTrips(t *testing.T) {
 			want := map[string]any{"type": configuration.Type, "assetTypes": configuration.AssetTypes}
 			if configuration.Type == "telemetry" {
 				want["shouldInsertWarning"] = true
-				want["dropSample"] = 10.5
+				want["dropSample"] = int64(10)
 			}
 			if !reflect.DeepEqual(expanded, want) {
 				t.Fatalf("got %#v, want %#v", expanded, want)

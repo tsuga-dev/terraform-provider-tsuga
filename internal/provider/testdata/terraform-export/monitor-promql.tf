@@ -3,7 +3,6 @@ resource "tsuga_monitor" "monitor_promql" {
   configuration = {
     promql = {
       conditions = [{
-        formula   = "q1"
         operator  = "greater_than"
         threshold = 0
       }]

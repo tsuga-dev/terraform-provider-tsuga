@@ -91,7 +91,6 @@ resource "tsuga_monitor" "promql_error_rate" {
     promql = {
       query = "sum by (\"context.service.name\") (rate({\"traces.span.metrics.calls\", \"span.kind\"=~\"server|SPAN_KIND_SERVER\", \"status.code\"=~\"error|STATUS_CODE_ERROR\"}[5m]))"
       conditions = [{
-        formula   = "q1"
         operator  = "greater_than"
         threshold = 1
       }]
@@ -1657,9 +1656,9 @@ Required:
 
 Required:
 
-- `conditions` (Attributes List) Threshold conditions evaluated against query and formula results. All listed conditions must match for a non-grouped threshold monitor to alert. (see [below for nested schema](#nestedatt--configuration--promql--conditions))
+- `conditions` (Attributes List) Threshold conditions, each comparing the PromQL query's result to its threshold. All listed conditions must match for a group to alert. (see [below for nested schema](#nestedatt--configuration--promql--conditions))
 - `no_data_behavior` (String) How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.
-- `query` (String) PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions read its result as `q1`. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.
+- `query` (String) PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.
 
 Optional:
 
@@ -1674,9 +1673,12 @@ Read-Only:
 
 Required:
 
+- `operator` (String) Comparison operator applied to the PromQL query's result.
+- `threshold` (Number) Numeric threshold value used by the comparison. May be negative when the query's result can be below zero.
+
+Read-Only:
+
 - `formula` (String) Formula result to compare against the threshold, usually `q1` or a formula alias.
-- `operator` (String) Comparison operator used to evaluate the threshold condition.
-- `threshold` (Number) Numeric threshold value used by the comparison. May be negative when the formula result can be below zero.
 
 
 

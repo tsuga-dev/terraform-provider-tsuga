@@ -5,7 +5,7 @@ package resource_tag_policy
 import (
 	"context"
 	"fmt"
-	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -48,12 +48,12 @@ func TagPolicyResourceSchema(ctx context.Context) schema.Schema {
 									listvalidator.ValueStringsAre(stringvalidator.OneOf("logs", "metrics", "traces")),
 								},
 							},
-							"drop_sample": schema.Float64Attribute{
+							"drop_sample": schema.Int64Attribute{
 								Optional:            true,
-								Description:         "Percentage of non-compliant telemetry datapoints to drop. Valid values are 0 through 100.",
-								MarkdownDescription: "Percentage of non-compliant telemetry datapoints to drop. Valid values are 0 through 100.",
-								Validators: []validator.Float64{
-									float64validator.Between(0, 100),
+								Description:         "Percentage of non-compliant telemetry datapoints to drop.",
+								MarkdownDescription: "Percentage of non-compliant telemetry datapoints to drop.",
+								Validators: []validator.Int64{
+									int64validator.Between(0, 100),
 								},
 							},
 							"should_insert_warning": schema.BoolAttribute{
@@ -685,12 +685,12 @@ func (t TelemetryType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 		return nil, diags
 	}
 
-	dropSampleVal, ok := dropSampleAttribute.(basetypes.Float64Value)
+	dropSampleVal, ok := dropSampleAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`drop_sample expected to be basetypes.Float64Value, was: %T`, dropSampleAttribute))
+			fmt.Sprintf(`drop_sample expected to be basetypes.Int64Value, was: %T`, dropSampleAttribute))
 	}
 
 	shouldInsertWarningAttribute, ok := attributes["should_insert_warning"]
@@ -814,12 +814,12 @@ func NewTelemetryValue(attributeTypes map[string]attr.Type, attributes map[strin
 		return NewTelemetryValueUnknown(), diags
 	}
 
-	dropSampleVal, ok := dropSampleAttribute.(basetypes.Float64Value)
+	dropSampleVal, ok := dropSampleAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`drop_sample expected to be basetypes.Float64Value, was: %T`, dropSampleAttribute))
+			fmt.Sprintf(`drop_sample expected to be basetypes.Int64Value, was: %T`, dropSampleAttribute))
 	}
 
 	shouldInsertWarningAttribute, ok := attributes["should_insert_warning"]
@@ -920,9 +920,9 @@ func (t TelemetryType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = TelemetryValue{}
 
 type TelemetryValue struct {
-	AssetTypes          basetypes.ListValue    `tfsdk:"asset_types"`
-	DropSample          basetypes.Float64Value `tfsdk:"drop_sample"`
-	ShouldInsertWarning basetypes.BoolValue    `tfsdk:"should_insert_warning"`
+	AssetTypes          basetypes.ListValue  `tfsdk:"asset_types"`
+	DropSample          basetypes.Int64Value `tfsdk:"drop_sample"`
+	ShouldInsertWarning basetypes.BoolValue  `tfsdk:"should_insert_warning"`
 	state               attr.ValueState
 }
 
@@ -935,7 +935,7 @@ func (v TelemetryValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	attrTypes["asset_types"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["drop_sample"] = basetypes.Float64Type{}.TerraformType(ctx)
+	attrTypes["drop_sample"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["should_insert_warning"] = basetypes.BoolType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
@@ -1014,7 +1014,7 @@ func (v TelemetryValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 			"asset_types": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"drop_sample":           basetypes.Float64Type{},
+			"drop_sample":           basetypes.Int64Type{},
 			"should_insert_warning": basetypes.BoolType{},
 		}), diags
 	}
@@ -1023,7 +1023,7 @@ func (v TelemetryValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		"asset_types": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"drop_sample":           basetypes.Float64Type{},
+		"drop_sample":           basetypes.Int64Type{},
 		"should_insert_warning": basetypes.BoolType{},
 	}
 
@@ -1089,7 +1089,7 @@ func (v TelemetryValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 		"asset_types": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"drop_sample":           basetypes.Float64Type{},
+		"drop_sample":           basetypes.Int64Type{},
 		"should_insert_warning": basetypes.BoolType{},
 	}
 }
