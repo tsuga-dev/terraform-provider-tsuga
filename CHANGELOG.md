@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-rc1] - 2026-12-03
+
 ### Breaking changes
 
 - `tsuga_monitor`: the schema is now generated from the OpenAPI spec, which is the source of truth, so it follows the API where the hand-written schema differed. Update your configuration as follows:
