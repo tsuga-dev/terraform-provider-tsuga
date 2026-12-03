@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `tags` is an empty list, not null, when the API returns none.
   - Exactly one configuration type, one aggregate type per query and one function type per function must be set; this is now a plan-time schema check.
 - `tsuga_slo`: the schema is now generated from the OpenAPI spec, which is the source of truth. Attribute names and nesting are unchanged, but:
-  - **Breaking:** the variants of alert `configuration` are objects, as in the API: `alerts[].configuration.burn_rate = 14.4` becomes `alerts[].configuration.burn_rate = { burn_rate = 14.4 }` and `alerts[].configuration.threshold = 99` becomes `alerts[].configuration.threshold = { threshold = 99 }`.
+  - `alerts[].configuration.burn_rate` and `alerts[].configuration.threshold` are plain numbers, as before (`burn_rate = 14.4`, `threshold = 99`), not objects.
   - `group_by_fields[].limit` is a floating-point number (it was an integer); integer values in configuration still work.
   - Limits follow the spec, and are checked at plan time: `description` at most 50000 characters, `owner` at least 1 character, `slice_size_minutes` between 30 and 1440 (it was 3 to 1440), `group_by_fields[].fields` at most 1 item (an empty list is no longer rejected at plan time), and the filter, formula and field lengths of queries.
   - `tags = []` is no longer rejected: an empty list is kept as is, and tags are an empty list, not null, when the API returns none.
@@ -36,15 +36,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Breaking:** `split` processors now nest up to 4 levels deep (it was 8). A route nested deeper fails to read (`Unknown type "split"`): flatten it to 4 levels with the previous provider version before upgrading.
   - **Breaking:** an omitted `override_target`, `replace_missing_by_empty` or `replace_missing_by0` is no longer sent as `false`, so the API default (`true`) applies. Set them to `false` explicitly to keep the previous behaviour.
   - Exactly one processor type, and one `params` type per processor, must be set; this is now a plan-time schema check. `tags` is an empty list, not null, when the API returns none.
+- `tsuga_dashboard`: the schema is now generated from the OpenAPI spec, which is the source of truth, so it follows the API where the hand-written schema differed. Update your configuration as follows:
+  - **Breaking:** the read-only `type` of every visualization block (`graphs[].visualization.<type>.type`) is removed, since the block itself names the type. Stop referencing it.
+  - **Breaking:** `slo.organize_by` is one object per type, as in the API: `organize_by = { type = "team" }` becomes `organize_by = { team = {} }` and `organize_by = { type = "key", key = "env" }` becomes `organize_by = { key = { key = "env" } }`. Exactly one of `key`, `slo` and `team` must be set.
+  - `precision` is a string, which is a number of decimals or `max`, as in the API (it was a number, so `max` was not supported); a number in configuration, such as `precision = 2`, still works.
+  - `group_by[].limit` is a floating-point number (it was an integer); integer values in configuration still work.
+  - `note.note` is optional, as in the API (it was required), and `slo.filters.tags` is a plain optional attribute.
+  - Limits follow the spec, and are checked at plan time, such as the lengths of text fields, the allowed values of enumerations and the bounds of numbers. The grid layout, the formula references, the units of normalizers, the parameters of query functions and the required values of y-axis bounds and scales are still checked at plan time.
+  - Exactly one visualization type, one aggregate type per query, one `events_overlay` type and one `slo.organize_by` type must be set; this is now a plan-time schema check.
+  - `tags` and `cluster_ids` follow the API: `tags` is an empty list, not null, when the API returns none.
+  - **Breaking:** `legend_mode` is removed from `query_value` and `query_value_connection` widgets, as the API does not support it there; remove it from your configuration.
 
 ### Added
 
-- `tsuga_monitor`: `promql` configuration, for threshold monitors over a PromQL `query`, whose `conditions` read the query's result as `q1`. `timeframe` is read-only: Tsuga sets it from the query's longest range selector on save. Above 1, `consecutive_windows` × `timeframe` must not exceed 3 days, which the Tsuga API checks on apply.
 - `tsuga_slo`: `rum` as a `data_source`; `normalizer` on time-based SLOs (`duration`, `data`, `percent`, `percent_fraction`, `date`, `level`, `cpu`, `none` or `custom`); `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only `slo_id` of alerts and `fill` of queries (derived by the API). Variants the API adds later appear in the schema on the next spec refresh, with no provider code change.
-- `tsuga_monitor`: configuration types `log_error_pattern_increase`, `faulty_deployment` and `k8s_faulty_deployment`; `log_error_pattern.alert_on_first_occurrence`; `pause_until`; `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only-by-default `condition.condition_type` of anomaly configurations (set by the API). Configuration types, aggregates and functions the API adds later (such as the RUM monitors) appear in the schema on the next spec refresh, with no provider code change.
+- `tsuga_monitor`:
+  - configuration types `log_error_pattern_increase`, `faulty_deployment` and `k8s_faulty_deployment`; `log_error_pattern.alert_on_first_occurrence`; `pause_until`; `metric_kind` on queries; the query functions `log`, `power`, `sqrt` and `cumsum`; and the read-only-by-default `condition.condition_type` of anomaly configurations (set by the API). Configuration types, aggregates and functions the API adds later (such as the RUM monitors) appear in the schema on the next spec refresh, with no provider code change.
+  - `promql` configuration, for threshold monitors over a PromQL `query`, whose `conditions` read the query's result as `q1`. `timeframe` is read-only: Tsuga sets it from the query's longest range selector on save. Above 1, `consecutive_windows` × `timeframe` must not exceed 3 days, which the Tsuga API checks on apply.
 - `tsuga_notification_integration`: read-only `*_last_chars` attributes (such as `token_last_chars`, `webhook_url_last_chars`) with the last characters of each secret, as the API returns them.
 - `tsuga_notification_rule`: `cluster_ids_filter`, the cluster IDs that must match for the rule to fire. Omitting it, or leaving it empty, matches every cluster; removing it from a rule clears the filter.
 - `tsuga_route`: the `geo_ip` parse processor, and the read-only `updated_at` of processors (also on `tsuga_metric_route`). Processor types and `params` types the API adds later appear in the schema on the next spec refresh, with no provider code change.
+- `tsuga_dashboard`: the `timeline`, `group`, `gauge_promql`, `distribution_promql` and `heatmap_promql` visualizations; `events_overlay` (`logs`, `ongoing_alerts` or `service_deployments`) on timeseries, bar, heatmap and their connection and PromQL variants; `cluster_ids` on the dashboard; `group_id` and `tab_id` on graphs; `list_columns_aliases` on `list` visualizations; `normalizer` on `pie_connection` and `top_list_connection`; `slo.filters.keys` and `slo.organize_by.slo`. Visualizations and attributes the API adds later appear in the schema on the next spec refresh, with no provider code change.
 
 ### Removed
 

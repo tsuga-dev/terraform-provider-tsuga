@@ -44,8 +44,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -59,19 +59,9 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"condition": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"condition_type": schema.StringAttribute{
-										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										Validators: []validator.String{
-											stringvalidator.OneOf(
-												"rate",
-												"error",
-												"cpu",
-												"general",
-												"to_be_set",
-											),
-										},
+										Description:         "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
+										MarkdownDescription: "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
 									},
 									"formula": schema.StringAttribute{
 										Required:            true,
@@ -88,8 +78,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Required:            true,
-								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
-								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
+								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
+								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
 							},
 							"group_by_fields": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
@@ -345,8 +335,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -565,8 +555,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -580,19 +570,9 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"condition": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"condition_type": schema.StringAttribute{
-										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										Validators: []validator.String{
-											stringvalidator.OneOf(
-												"rate",
-												"error",
-												"cpu",
-												"general",
-												"to_be_set",
-											),
-										},
+										Description:         "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
+										MarkdownDescription: "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
 									},
 									"formula": schema.StringAttribute{
 										Required:            true,
@@ -609,8 +589,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Required:            true,
-								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
-								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
+								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
+								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
 							},
 							"group_by_fields": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
@@ -866,8 +846,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -1086,8 +1066,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -1101,19 +1081,9 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"condition": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"condition_type": schema.StringAttribute{
-										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										Validators: []validator.String{
-											stringvalidator.OneOf(
-												"rate",
-												"error",
-												"cpu",
-												"general",
-												"to_be_set",
-											),
-										},
+										Description:         "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
+										MarkdownDescription: "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
 									},
 									"formula": schema.StringAttribute{
 										Required:            true,
@@ -1130,8 +1100,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Required:            true,
-								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
-								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
+								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
+								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
 							},
 							"group_by_fields": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
@@ -1387,8 +1357,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -1607,8 +1577,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -1622,19 +1592,9 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"condition": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"condition_type": schema.StringAttribute{
-										Optional:            true,
 										Computed:            true,
-										Description:         "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										MarkdownDescription: "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-										Validators: []validator.String{
-											stringvalidator.OneOf(
-												"rate",
-												"error",
-												"cpu",
-												"general",
-												"to_be_set",
-											),
-										},
+										Description:         "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
+										MarkdownDescription: "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
 									},
 									"formula": schema.StringAttribute{
 										Required:            true,
@@ -1651,8 +1611,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Required:            true,
-								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
-								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`.",
+								Description:         "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
+								MarkdownDescription: "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`.",
 							},
 							"group_by_fields": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
@@ -1908,8 +1868,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -2307,8 +2267,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -2627,8 +2587,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -2996,8 +2956,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -3316,8 +3276,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -3625,8 +3585,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -3945,8 +3905,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -4165,8 +4125,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							"aggregation_alert_logic": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
-								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+								Description:         "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
+								MarkdownDescription: "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"no_aggregation",
@@ -4485,8 +4445,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional:            true,
-											Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
-											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+											Description:         "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
+											MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null.",
 										},
 										"filter": schema.StringAttribute{
 											Required:            true,
@@ -4813,7 +4773,7 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							MarkdownDescription: "Tag value to attach to the resource. Leading or trailing whitespace is rejected.",
 							Validators: []validator.String{
 								stringvalidator.LengthAtMost(256),
-								stringvalidator.RegexMatches(regexp.MustCompile("^\\S(.*\\S)?$"), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[^\\s\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$"), ""),
 							},
 						},
 					},

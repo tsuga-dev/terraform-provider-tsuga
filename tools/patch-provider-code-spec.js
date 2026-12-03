@@ -75,6 +75,11 @@
  *    from discriminated oneOfs by expand-oneof.js): blocks and echoed fields are plain optional except
  *    the values the API fills in, ExactlyOneOf across the blocks of each union, numbers are float64,
  *    id uses use_state_for_unknown, tags use the shared resource_team tag type.
+ *  - dashboard resource (every discriminated union below its body is expanded by expand-oneof.js,
+ *    the normalizers, y-axis bounds and scales and query functions into one object with a
+ *    `type` enum): as monitor and slo, with tags and time_preset left computed, an AtLeastOneOf on
+ *    the filters of SLO widgets, and the spec's string patterns, item bounds and half-open
+ *    number bounds as validators.
  *  - metric_route and route resources (their processors, and the params inside them, are expanded
  *    from discriminated oneOfs by expand-oneof.js, with split branches cut at a fixed depth): as
  *    monitor and slo, with the values the API fills in (tags, defaulted flags, grok samples) left
@@ -238,7 +243,7 @@ for (const name of ["id", "key_last_characters"]) {
   );
 }
 
-for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo", "metric_route", "route"]) {
+for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo", "metric_route", "route", "dashboard"]) {
   requireAttr(requireResource(tagsResourceName), "tags").list_nested.nested_object.custom_type = {
     import: {path: "terraform-provider-tsuga/internal/resource_team"},
     type: "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
@@ -417,7 +422,7 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["configuration", "aggregate", "functions", "normalizer", "processors", "params"];
+const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params"];
 const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
@@ -494,13 +499,9 @@ function exclusiveBetween(attr, lower, upper) {
   ];
 }
 exclusiveBetween(slo.schema.attributes.find((attr) => attr.name === "target").number, 0, 100);
-exclusiveBetween(
-  requireAttr(slo, "alerts").list_nested.nested_object.attributes.find((attr) => attr.name === "configuration").single_nested
-    .attributes.find((attr) => attr.name === "threshold").single_nested
-    .attributes.find((attr) => attr.name === "threshold").number,
-  0,
-  100,
-);
+const alertConfiguration = requireAttr(slo, "alerts").list_nested.nested_object.attributes.find((attr) => attr.name === "configuration").single_nested;
+alertConfiguration.validators = exactlyOneOf("Invalid configuration", "configuration type");
+exclusiveBetween(alertConfiguration.attributes.find((attr) => attr.name === "threshold").number, 0, 100);
 for (const name of ["good_query", "total_query", "query"]) {
   const formula = requireAttr(slo, name).single_nested.attributes.find((attr) => attr.name === "formula").string;
   formula.description = replaceOrThrow(formula.description, "Defaults to `q1`.", 'Required in Terraform; set `formula = "q1"` for a single query.');
@@ -523,6 +524,55 @@ walkAttrs(slo.schema.attributes, (attr, kind, name) => {
 });
 // Aggregate `field` and query `functions` keep the spec's bounds (empty allowed) for compatibility;
 // flattenAPIValue reads `""` and `[]` back as null, so leave them out instead.
+
+patchUnionResource(requireResource("dashboard"), "Visualization of telemetry data with customizable graphs and filters", ["tags", "time_preset"]);
+// An SLO widget filter object that sets no filter is rejected, as it was when hand-written.
+{
+  const filters = requireAttr(requireResource("dashboard"), "graphs")
+        .list_nested.nested_object.attributes.find((a) => a.name === "visualization")
+        .single_nested.attributes.find((a) => a.name === "slo")
+        .single_nested.attributes.find((a) => a.name === "filters").single_nested;
+  filters.validators = [
+    {
+      custom: {
+        imports: [{path: SHARED_VALIDATORS}],
+        schema_definition: 'validators.AtLeastOneOf("Invalid filters", "filter")',
+      },
+    },
+  ];
+}
+{
+  const dashboard = requireResource("dashboard");
+  const clusterIds = requireAttr(dashboard, "cluster_ids");
+  const body = clusterIds[kindOf(clusterIds)];
+  body.description = replaceOrThrow(body.description, "Mutually exclusive with `clusterId`. Omit both", "Omit it");
+  let visualizationPatched = false;
+  walkAttrs(dashboard.schema.attributes, (attr, kind, name) => {
+    if (!attr.description || !/The `\w+` discriminator selects/.test(attr.description)) return;
+    attr.description = attr.description.replace(/The `\w+` discriminator selects/, "Set exactly one block; it selects");
+    if (name === "visualization") {
+      attr.description += ' Example: `visualization = { note = { note = "Status" } }`.';
+      visualizationPatched = true;
+    }
+  });
+  if (!visualizationPatched) throw new Error("dashboard: `visualization` discriminator description not found");
+}
+// Only the dashboard's own tags are filled by the API, not the tag filters of its SLO widgets.
+walkAttrs(requireAttr(requireResource("dashboard"), "graphs").list_nested.nested_object.attributes, (attr) => {
+  if (attr.computed_optional_required === "computed_optional") attr.computed_optional_required = "optional";
+});
+// `precision` is a number or "max" (anyOf); codegen keeps only the string branch and its enum.
+walkAttrs(requireResource("dashboard").schema.attributes, (attr, kind, name) => {
+  if (name !== "precision") return;
+  attr.validators = [
+    {
+      custom: {
+        imports: [{path: "regexp"}, {path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"}],
+        schema_definition: 'stringvalidator.RegexMatches(regexp.MustCompile("^(0|[1-9][0-9]*|max)$"), "must be a number of decimals or max")',
+      },
+    },
+  ];
+});
 
 const ROUTE_API_FILLED = ["tags", "keep_origin", "override_target", "replace_missing_by_empty", "replace_missing_by0", "samples"];
 patchUnionResource(requireResource("metric_route"), "Metric route allowing to standardize metrics and enrich them with additional data", ROUTE_API_FILLED);
@@ -663,16 +713,22 @@ const KEBAB_CASE = {
   'stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9]+(-[a-z0-9]+)*$"), "must be kebab-case: lowercase letters, digits and single hyphens")',
 };
 
+// String patterns, item bounds and half-open number bounds are only checked for tsuga_dashboard,
+// which the hand-written validators used to cover.
+let withPatterns = false;
+
 function itemRules(items) {
   const rules = [];
   if (items.enum) rules.push(`OneOf(${items.enum.map(literal).join(", ")})`);
   if (items.minLength !== undefined && items.maxLength !== undefined) rules.push(`LengthBetween(${items.minLength}, ${items.maxLength})`);
   else if (items.minLength !== undefined) rules.push(`LengthAtLeast(${items.minLength})`);
   else if (items.maxLength !== undefined) rules.push(`LengthAtMost(${items.maxLength})`);
+  if (withPatterns && items.minimum !== undefined && items.maximum !== undefined) rules.push(`Between(${items.minimum}, ${items.maximum})`);
   const excluded = items.pattern?.match(/^\^\(\?!(.+)\$\)$/);
   if (excluded) rules.push(`NoneOf(${JSON.stringify(excluded[1].replace(/\\(.)/g, "$1"))})`);
   return rules;
 }
+
 
 function addSpecValidators(attributes = [], schema) {
   for (const attr of attributes) {
@@ -712,8 +768,36 @@ function addSpecValidators(attributes = [], schema) {
         ],
       };
       delete attr.number;
+    } else if (kind === "number" && withPatterns && (prop.minimum !== undefined) !== (prop.maximum !== undefined)) {
+      const rule = prop.minimum !== undefined ? `AtLeast(${prop.minimum})` : `AtMost(${prop.maximum})`;
+      attr.float64 = {
+        ...attr.number,
+        validators: [
+          ...(attr.number.validators || []),
+          {
+            custom: {
+              imports: [{path: "github.com/hashicorp/terraform-plugin-framework-validators/float64validator"}],
+              schema_definition: `float64validator.${rule}`,
+            },
+          },
+        ],
+      };
+      delete attr.number;
     } else if (kind === "string" && prop.format === "kebab-case") {
       attr.string.validators = [...(attr.string.validators || []), {custom: KEBAB_CASE}];
+    } else if (kind === "string" && withPatterns && prop.pattern && !/\(\?[!=<]/.test(prop.pattern)) {
+      const compiled = `regexp.MustCompile(${JSON.stringify(prop.pattern)})`;
+      // tfplugingen already emits the pattern for some strings.
+      if ((attr.string.validators || []).some((v) => v.custom?.schema_definition?.includes(compiled))) continue;
+      attr.string.validators = [
+        ...(attr.string.validators || []),
+        {
+          custom: {
+            imports: [{path: "regexp"}, {path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"}],
+            schema_definition: `stringvalidator.RegexMatches(${compiled}, ${JSON.stringify(`must match ${prop.pattern}`)})`,
+          },
+        },
+      ];
     } else if (kind === "single_nested") {
       addSpecValidators(attr.single_nested.attributes, prop);
     } else if (kind === "list_nested") {
@@ -724,20 +808,29 @@ function addSpecValidators(attributes = [], schema) {
 
 for (const [name, apiPath] of Object.entries(createRequestPaths())) {
   const body = apiSpec.paths[apiPath].post.requestBody.content["application/json"].schema;
+  withPatterns = name === "dashboard";
   addSpecValidators(requireResource(name).schema.attributes, body);
 }
+withPatterns = false;
 
 // The API limits these strings in characters; LengthBetween counts bytes.
 tagPolicy.schema = JSON.parse(JSON.stringify(tagPolicy.schema).replaceAll("stringvalidator.LengthBetween(", "stringvalidator.UTF8LengthBetween("));
 
 // The API's numbers are JSON numbers, not arbitrary-precision: the generated schemas use float64.
-for (const name of ["monitor", "slo"]) {
+for (const name of ["monitor", "slo", "dashboard"]) {
   walkAttrs(requireResource(name).schema.attributes, (attr, kind, name, holder) => {
     if (kind === "number") {
       holder.float64 = holder.number;
       delete holder.number;
+    } else if (attr.element_type?.number) {
+      attr.element_type = {float64: attr.element_type.number};
     }
   });
 }
 
-fs.writeFileSync(specPath, JSON.stringify(spec, null, 2) + "\n");
+// gofmt rejects raw non-ASCII such as U+FEFF in generated Go; the spec's patterns put it inside string literals, where \u escapes are equivalent.
+const escapeNonAscii = (key, value) =>
+      key === "schema_definition" && typeof value === "string"
+      ? value.replace(/[^\x00-\x7f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`)
+      : value;
+fs.writeFileSync(specPath, JSON.stringify(spec, escapeNonAscii, 2) + "\n");

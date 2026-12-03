@@ -33,41 +33,21 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 					Attributes: map[string]schema.Attribute{
 						"configuration": schema.SingleNestedAttribute{
 							Attributes: map[string]schema.Attribute{
-								"burn_rate": schema.SingleNestedAttribute{
-									Attributes: map[string]schema.Attribute{
-										"burn_rate": schema.Float64Attribute{
-											Required:            true,
-											Description:         "Burn-rate multiplier that triggers this alert. Required for burn-rate alerts; valid input is 1 through 100. Non-template values are accepted; short and long evaluation windows are derived from the predefined template with the closest burn rate.",
-											MarkdownDescription: "Burn-rate multiplier that triggers this alert. Required for burn-rate alerts; valid input is 1 through 100. Non-template values are accepted; short and long evaluation windows are derived from the predefined template with the closest burn rate.",
-											Validators: []validator.Float64{
-												float64validator.Between(1, 100),
-											},
-										},
+								"burn_rate": schema.Float64Attribute{
+									Optional:            true,
+									Description:         "Burn-rate multiplier that triggers this alert. Required for burn-rate alerts; valid input is 1 through 100. Non-template values are accepted; short and long evaluation windows are derived from the predefined template with the closest burn rate.",
+									MarkdownDescription: "Burn-rate multiplier that triggers this alert. Required for burn-rate alerts; valid input is 1 through 100. Non-template values are accepted; short and long evaluation windows are derived from the predefined template with the closest burn rate.",
+									Validators: []validator.Float64{
+										float64validator.Between(1, 100),
 									},
-									CustomType: BurnRateType{
-										ObjectType: types.ObjectType{
-											AttrTypes: BurnRateValue{}.AttributeTypes(ctx),
-										},
-									},
-									Optional: true,
 								},
-								"threshold": schema.SingleNestedAttribute{
-									Attributes: map[string]schema.Attribute{
-										"threshold": schema.Float64Attribute{
-											Required:            true,
-											Description:         "SLI percentage threshold for this alert. Required for threshold alerts; valid input is greater than 0 and less than 100. The alert passes when SLI is at or above this value and fires when SLI is strictly below it.",
-											MarkdownDescription: "SLI percentage threshold for this alert. Required for threshold alerts; valid input is greater than 0 and less than 100. The alert passes when SLI is at or above this value and fires when SLI is strictly below it.",
-											Validators: []validator.Float64{
-												exclusiveBetween(0, 100),
-											},
-										},
+								"threshold": schema.Float64Attribute{
+									Optional:            true,
+									Description:         "SLI percentage threshold for this alert. Required for threshold alerts; valid input is greater than 0 and less than 100. The alert passes when SLI is at or above this value and fires when SLI is strictly below it.",
+									MarkdownDescription: "SLI percentage threshold for this alert. Required for threshold alerts; valid input is greater than 0 and less than 100. The alert passes when SLI is at or above this value and fires when SLI is strictly below it.",
+									Validators: []validator.Float64{
+										exclusiveBetween(0, 100),
 									},
-									CustomType: AlertsConfigurationThresholdType{
-										ObjectType: types.ObjectType{
-											AttrTypes: AlertsConfigurationThresholdValue{}.AttributeTypes(ctx),
-										},
-									},
-									Optional: true,
 								},
 							},
 							CustomType: AlertsConfigurationType{
@@ -1644,9 +1624,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 										MarkdownDescription: "Threshold value compared against the query signal",
 									},
 								},
-								CustomType: TimeThresholdType{
+								CustomType: ThresholdType{
 									ObjectType: types.ObjectType{
-										AttrTypes: TimeThresholdValue{}.AttributeTypes(ctx),
+										AttrTypes: ThresholdValue{}.AttributeTypes(ctx),
 									},
 								},
 								Required:            true,
@@ -1739,7 +1719,7 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 							MarkdownDescription: "Tag value to attach to the resource. Leading or trailing whitespace is rejected.",
 							Validators: []validator.String{
 								stringvalidator.LengthAtMost(256),
-								stringvalidator.RegexMatches(regexp.MustCompile("^\\S(.*\\S)?$"), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[^\\s\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$"), ""),
 							},
 						},
 					},
@@ -2343,12 +2323,12 @@ func (t AlertsConfigurationType) ValueFromObject(ctx context.Context, in basetyp
 		return nil, diags
 	}
 
-	burnRateVal, ok := burnRateAttribute.(basetypes.ObjectValue)
+	burnRateVal, ok := burnRateAttribute.(basetypes.Float64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`burn_rate expected to be basetypes.ObjectValue, was: %T`, burnRateAttribute))
+			fmt.Sprintf(`burn_rate expected to be basetypes.Float64Value, was: %T`, burnRateAttribute))
 	}
 
 	thresholdAttribute, ok := attributes["threshold"]
@@ -2361,12 +2341,12 @@ func (t AlertsConfigurationType) ValueFromObject(ctx context.Context, in basetyp
 		return nil, diags
 	}
 
-	thresholdVal, ok := thresholdAttribute.(basetypes.ObjectValue)
+	thresholdVal, ok := thresholdAttribute.(basetypes.Float64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`threshold expected to be basetypes.ObjectValue, was: %T`, thresholdAttribute))
+			fmt.Sprintf(`threshold expected to be basetypes.Float64Value, was: %T`, thresholdAttribute))
 	}
 
 	if diags.HasError() {
@@ -2453,12 +2433,12 @@ func NewAlertsConfigurationValue(attributeTypes map[string]attr.Type, attributes
 		return NewAlertsConfigurationValueUnknown(), diags
 	}
 
-	burnRateVal, ok := burnRateAttribute.(basetypes.ObjectValue)
+	burnRateVal, ok := burnRateAttribute.(basetypes.Float64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`burn_rate expected to be basetypes.ObjectValue, was: %T`, burnRateAttribute))
+			fmt.Sprintf(`burn_rate expected to be basetypes.Float64Value, was: %T`, burnRateAttribute))
 	}
 
 	thresholdAttribute, ok := attributes["threshold"]
@@ -2471,12 +2451,12 @@ func NewAlertsConfigurationValue(attributeTypes map[string]attr.Type, attributes
 		return NewAlertsConfigurationValueUnknown(), diags
 	}
 
-	thresholdVal, ok := thresholdAttribute.(basetypes.ObjectValue)
+	thresholdVal, ok := thresholdAttribute.(basetypes.Float64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`threshold expected to be basetypes.ObjectValue, was: %T`, thresholdAttribute))
+			fmt.Sprintf(`threshold expected to be basetypes.Float64Value, was: %T`, thresholdAttribute))
 	}
 
 	if diags.HasError() {
@@ -2558,8 +2538,8 @@ func (t AlertsConfigurationType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = AlertsConfigurationValue{}
 
 type AlertsConfigurationValue struct {
-	BurnRate  basetypes.ObjectValue `tfsdk:"burn_rate"`
-	Threshold basetypes.ObjectValue `tfsdk:"threshold"`
+	BurnRate  basetypes.Float64Value `tfsdk:"burn_rate"`
+	Threshold basetypes.Float64Value `tfsdk:"threshold"`
 	state     attr.ValueState
 }
 
@@ -2569,12 +2549,8 @@ func (v AlertsConfigurationValue) ToTerraformValue(ctx context.Context) (tftypes
 	var val tftypes.Value
 	var err error
 
-	attrTypes["burn_rate"] = basetypes.ObjectType{
-		AttrTypes: BurnRateValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["threshold"] = basetypes.ObjectType{
-		AttrTypes: AlertsConfigurationThresholdValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
+	attrTypes["burn_rate"] = basetypes.Float64Type{}.TerraformType(ctx)
+	attrTypes["threshold"] = basetypes.Float64Type{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
@@ -2627,55 +2603,9 @@ func (v AlertsConfigurationValue) String() string {
 func (v AlertsConfigurationValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var burnRate basetypes.ObjectValue
-
-	if v.BurnRate.IsNull() {
-		burnRate = types.ObjectNull(
-			BurnRateValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.BurnRate.IsUnknown() {
-		burnRate = types.ObjectUnknown(
-			BurnRateValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.BurnRate.IsNull() && !v.BurnRate.IsUnknown() {
-		burnRate = types.ObjectValueMust(
-			BurnRateValue{}.AttributeTypes(ctx),
-			v.BurnRate.Attributes(),
-		)
-	}
-
-	var threshold basetypes.ObjectValue
-
-	if v.Threshold.IsNull() {
-		threshold = types.ObjectNull(
-			AlertsConfigurationThresholdValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.Threshold.IsUnknown() {
-		threshold = types.ObjectUnknown(
-			AlertsConfigurationThresholdValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.Threshold.IsNull() && !v.Threshold.IsUnknown() {
-		threshold = types.ObjectValueMust(
-			AlertsConfigurationThresholdValue{}.AttributeTypes(ctx),
-			v.Threshold.Attributes(),
-		)
-	}
-
 	attributeTypes := map[string]attr.Type{
-		"burn_rate": basetypes.ObjectType{
-			AttrTypes: BurnRateValue{}.AttributeTypes(ctx),
-		},
-		"threshold": basetypes.ObjectType{
-			AttrTypes: AlertsConfigurationThresholdValue{}.AttributeTypes(ctx),
-		},
+		"burn_rate": basetypes.Float64Type{},
+		"threshold": basetypes.Float64Type{},
 	}
 
 	if v.IsNull() {
@@ -2689,8 +2619,8 @@ func (v AlertsConfigurationValue) ToObjectValue(ctx context.Context) (basetypes.
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"burn_rate": burnRate,
-			"threshold": threshold,
+			"burn_rate": v.BurnRate,
+			"threshold": v.Threshold,
 		})
 
 	return objVal, diags
@@ -2732,659 +2662,7 @@ func (v AlertsConfigurationValue) Type(ctx context.Context) attr.Type {
 
 func (v AlertsConfigurationValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"burn_rate": basetypes.ObjectType{
-			AttrTypes: BurnRateValue{}.AttributeTypes(ctx),
-		},
-		"threshold": basetypes.ObjectType{
-			AttrTypes: AlertsConfigurationThresholdValue{}.AttributeTypes(ctx),
-		},
-	}
-}
-
-var _ basetypes.ObjectTypable = BurnRateType{}
-
-type BurnRateType struct {
-	basetypes.ObjectType
-}
-
-func (t BurnRateType) Equal(o attr.Type) bool {
-	other, ok := o.(BurnRateType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t BurnRateType) String() string {
-	return "BurnRateType"
-}
-
-func (t BurnRateType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	burnRateAttribute, ok := attributes["burn_rate"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`burn_rate is missing from object`)
-
-		return nil, diags
-	}
-
-	burnRateVal, ok := burnRateAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`burn_rate expected to be basetypes.Float64Value, was: %T`, burnRateAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return BurnRateValue{
-		BurnRate: burnRateVal,
-		state:    attr.ValueStateKnown,
-	}, diags
-}
-
-func NewBurnRateValueNull() BurnRateValue {
-	return BurnRateValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewBurnRateValueUnknown() BurnRateValue {
-	return BurnRateValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewBurnRateValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (BurnRateValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing BurnRateValue Attribute Value",
-				"While creating a BurnRateValue value, a missing attribute value was detected. "+
-					"A BurnRateValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("BurnRateValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid BurnRateValue Attribute Type",
-				"While creating a BurnRateValue value, an invalid attribute value was detected. "+
-					"A BurnRateValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("BurnRateValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("BurnRateValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra BurnRateValue Attribute Value",
-				"While creating a BurnRateValue value, an extra attribute value was detected. "+
-					"A BurnRateValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra BurnRateValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewBurnRateValueUnknown(), diags
-	}
-
-	burnRateAttribute, ok := attributes["burn_rate"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`burn_rate is missing from object`)
-
-		return NewBurnRateValueUnknown(), diags
-	}
-
-	burnRateVal, ok := burnRateAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`burn_rate expected to be basetypes.Float64Value, was: %T`, burnRateAttribute))
-	}
-
-	if diags.HasError() {
-		return NewBurnRateValueUnknown(), diags
-	}
-
-	return BurnRateValue{
-		BurnRate: burnRateVal,
-		state:    attr.ValueStateKnown,
-	}, diags
-}
-
-func NewBurnRateValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) BurnRateValue {
-	object, diags := NewBurnRateValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewBurnRateValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t BurnRateType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewBurnRateValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewBurnRateValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewBurnRateValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewBurnRateValueMust(BurnRateValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t BurnRateType) ValueType(ctx context.Context) attr.Value {
-	return BurnRateValue{}
-}
-
-var _ basetypes.ObjectValuable = BurnRateValue{}
-
-type BurnRateValue struct {
-	BurnRate basetypes.Float64Value `tfsdk:"burn_rate"`
-	state    attr.ValueState
-}
-
-func (v BurnRateValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 1)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["burn_rate"] = basetypes.Float64Type{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 1)
-
-		val, err = v.BurnRate.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["burn_rate"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v BurnRateValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v BurnRateValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v BurnRateValue) String() string {
-	return "BurnRateValue"
-}
-
-func (v BurnRateValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
 		"burn_rate": basetypes.Float64Type{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"burn_rate": v.BurnRate,
-		})
-
-	return objVal, diags
-}
-
-func (v BurnRateValue) Equal(o attr.Value) bool {
-	other, ok := o.(BurnRateValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.BurnRate.Equal(other.BurnRate) {
-		return false
-	}
-
-	return true
-}
-
-func (v BurnRateValue) Type(ctx context.Context) attr.Type {
-	return BurnRateType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v BurnRateValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"burn_rate": basetypes.Float64Type{},
-	}
-}
-
-var _ basetypes.ObjectTypable = AlertsConfigurationThresholdType{}
-
-type AlertsConfigurationThresholdType struct {
-	basetypes.ObjectType
-}
-
-func (t AlertsConfigurationThresholdType) Equal(o attr.Type) bool {
-	other, ok := o.(AlertsConfigurationThresholdType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t AlertsConfigurationThresholdType) String() string {
-	return "AlertsConfigurationThresholdType"
-}
-
-func (t AlertsConfigurationThresholdType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	thresholdAttribute, ok := attributes["threshold"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`threshold is missing from object`)
-
-		return nil, diags
-	}
-
-	thresholdVal, ok := thresholdAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`threshold expected to be basetypes.Float64Value, was: %T`, thresholdAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return AlertsConfigurationThresholdValue{
-		Threshold: thresholdVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewAlertsConfigurationThresholdValueNull() AlertsConfigurationThresholdValue {
-	return AlertsConfigurationThresholdValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewAlertsConfigurationThresholdValueUnknown() AlertsConfigurationThresholdValue {
-	return AlertsConfigurationThresholdValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewAlertsConfigurationThresholdValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (AlertsConfigurationThresholdValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing AlertsConfigurationThresholdValue Attribute Value",
-				"While creating a AlertsConfigurationThresholdValue value, a missing attribute value was detected. "+
-					"A AlertsConfigurationThresholdValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("AlertsConfigurationThresholdValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid AlertsConfigurationThresholdValue Attribute Type",
-				"While creating a AlertsConfigurationThresholdValue value, an invalid attribute value was detected. "+
-					"A AlertsConfigurationThresholdValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("AlertsConfigurationThresholdValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("AlertsConfigurationThresholdValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra AlertsConfigurationThresholdValue Attribute Value",
-				"While creating a AlertsConfigurationThresholdValue value, an extra attribute value was detected. "+
-					"A AlertsConfigurationThresholdValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra AlertsConfigurationThresholdValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewAlertsConfigurationThresholdValueUnknown(), diags
-	}
-
-	thresholdAttribute, ok := attributes["threshold"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`threshold is missing from object`)
-
-		return NewAlertsConfigurationThresholdValueUnknown(), diags
-	}
-
-	thresholdVal, ok := thresholdAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`threshold expected to be basetypes.Float64Value, was: %T`, thresholdAttribute))
-	}
-
-	if diags.HasError() {
-		return NewAlertsConfigurationThresholdValueUnknown(), diags
-	}
-
-	return AlertsConfigurationThresholdValue{
-		Threshold: thresholdVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewAlertsConfigurationThresholdValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) AlertsConfigurationThresholdValue {
-	object, diags := NewAlertsConfigurationThresholdValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewAlertsConfigurationThresholdValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t AlertsConfigurationThresholdType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewAlertsConfigurationThresholdValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewAlertsConfigurationThresholdValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewAlertsConfigurationThresholdValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewAlertsConfigurationThresholdValueMust(AlertsConfigurationThresholdValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t AlertsConfigurationThresholdType) ValueType(ctx context.Context) attr.Value {
-	return AlertsConfigurationThresholdValue{}
-}
-
-var _ basetypes.ObjectValuable = AlertsConfigurationThresholdValue{}
-
-type AlertsConfigurationThresholdValue struct {
-	Threshold basetypes.Float64Value `tfsdk:"threshold"`
-	state     attr.ValueState
-}
-
-func (v AlertsConfigurationThresholdValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 1)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["threshold"] = basetypes.Float64Type{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 1)
-
-		val, err = v.Threshold.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["threshold"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v AlertsConfigurationThresholdValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v AlertsConfigurationThresholdValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v AlertsConfigurationThresholdValue) String() string {
-	return "AlertsConfigurationThresholdValue"
-}
-
-func (v AlertsConfigurationThresholdValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"threshold": basetypes.Float64Type{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"threshold": v.Threshold,
-		})
-
-	return objVal, diags
-}
-
-func (v AlertsConfigurationThresholdValue) Equal(o attr.Value) bool {
-	other, ok := o.(AlertsConfigurationThresholdValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Threshold.Equal(other.Threshold) {
-		return false
-	}
-
-	return true
-}
-
-func (v AlertsConfigurationThresholdValue) Type(ctx context.Context) attr.Type {
-	return AlertsConfigurationThresholdType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v AlertsConfigurationThresholdValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
 		"threshold": basetypes.Float64Type{},
 	}
 }
@@ -23774,7 +23052,7 @@ func (v TimeValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 	}.TerraformType(ctx)
 	attrTypes["slice_size_minutes"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["threshold"] = basetypes.ObjectType{
-		AttrTypes: TimeThresholdValue{}.AttributeTypes(ctx),
+		AttrTypes: ThresholdValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
@@ -23943,19 +23221,19 @@ func (v TimeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 
 	if v.Threshold.IsNull() {
 		threshold = types.ObjectNull(
-			TimeThresholdValue{}.AttributeTypes(ctx),
+			ThresholdValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Threshold.IsUnknown() {
 		threshold = types.ObjectUnknown(
-			TimeThresholdValue{}.AttributeTypes(ctx),
+			ThresholdValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Threshold.IsNull() && !v.Threshold.IsUnknown() {
 		threshold = types.ObjectValueMust(
-			TimeThresholdValue{}.AttributeTypes(ctx),
+			ThresholdValue{}.AttributeTypes(ctx),
 			v.Threshold.Attributes(),
 		)
 	}
@@ -23974,7 +23252,7 @@ func (v TimeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 		},
 		"slice_size_minutes": basetypes.Int64Type{},
 		"threshold": basetypes.ObjectType{
-			AttrTypes: TimeThresholdValue{}.AttributeTypes(ctx),
+			AttrTypes: ThresholdValue{}.AttributeTypes(ctx),
 		},
 	}
 
@@ -24070,7 +23348,7 @@ func (v TimeValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		},
 		"slice_size_minutes": basetypes.Int64Type{},
 		"threshold": basetypes.ObjectType{
-			AttrTypes: TimeThresholdValue{}.AttributeTypes(ctx),
+			AttrTypes: ThresholdValue{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -37298,14 +36576,14 @@ func (v QueryQueriesFunctionsTimeOffsetValue) AttributeTypes(ctx context.Context
 	}
 }
 
-var _ basetypes.ObjectTypable = TimeThresholdType{}
+var _ basetypes.ObjectTypable = ThresholdType{}
 
-type TimeThresholdType struct {
+type ThresholdType struct {
 	basetypes.ObjectType
 }
 
-func (t TimeThresholdType) Equal(o attr.Type) bool {
-	other, ok := o.(TimeThresholdType)
+func (t ThresholdType) Equal(o attr.Type) bool {
+	other, ok := o.(ThresholdType)
 
 	if !ok {
 		return false
@@ -37314,11 +36592,11 @@ func (t TimeThresholdType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t TimeThresholdType) String() string {
-	return "TimeThresholdType"
+func (t ThresholdType) String() string {
+	return "ThresholdType"
 }
 
-func (t TimeThresholdType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t ThresholdType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -37363,26 +36641,26 @@ func (t TimeThresholdType) ValueFromObject(ctx context.Context, in basetypes.Obj
 		return nil, diags
 	}
 
-	return TimeThresholdValue{
+	return ThresholdValue{
 		Operator: operatorVal,
 		Value:    valueVal,
 		state:    attr.ValueStateKnown,
 	}, diags
 }
 
-func NewTimeThresholdValueNull() TimeThresholdValue {
-	return TimeThresholdValue{
+func NewThresholdValueNull() ThresholdValue {
+	return ThresholdValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewTimeThresholdValueUnknown() TimeThresholdValue {
-	return TimeThresholdValue{
+func NewThresholdValueUnknown() ThresholdValue {
+	return ThresholdValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewTimeThresholdValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (TimeThresholdValue, diag.Diagnostics) {
+func NewThresholdValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ThresholdValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -37393,11 +36671,11 @@ func NewTimeThresholdValue(attributeTypes map[string]attr.Type, attributes map[s
 
 		if !ok {
 			diags.AddError(
-				"Missing TimeThresholdValue Attribute Value",
-				"While creating a TimeThresholdValue value, a missing attribute value was detected. "+
-					"A TimeThresholdValue must contain values for all attributes, even if null or unknown. "+
+				"Missing ThresholdValue Attribute Value",
+				"While creating a ThresholdValue value, a missing attribute value was detected. "+
+					"A ThresholdValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("TimeThresholdValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("ThresholdValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -37405,12 +36683,12 @@ func NewTimeThresholdValue(attributeTypes map[string]attr.Type, attributes map[s
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid TimeThresholdValue Attribute Type",
-				"While creating a TimeThresholdValue value, an invalid attribute value was detected. "+
-					"A TimeThresholdValue must use a matching attribute type for the value. "+
+				"Invalid ThresholdValue Attribute Type",
+				"While creating a ThresholdValue value, an invalid attribute value was detected. "+
+					"A ThresholdValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("TimeThresholdValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("TimeThresholdValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("ThresholdValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("ThresholdValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -37420,17 +36698,17 @@ func NewTimeThresholdValue(attributeTypes map[string]attr.Type, attributes map[s
 
 		if !ok {
 			diags.AddError(
-				"Extra TimeThresholdValue Attribute Value",
-				"While creating a TimeThresholdValue value, an extra attribute value was detected. "+
-					"A TimeThresholdValue must not contain values beyond the expected attribute types. "+
+				"Extra ThresholdValue Attribute Value",
+				"While creating a ThresholdValue value, an extra attribute value was detected. "+
+					"A ThresholdValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra TimeThresholdValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra ThresholdValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewTimeThresholdValueUnknown(), diags
+		return NewThresholdValueUnknown(), diags
 	}
 
 	operatorAttribute, ok := attributes["operator"]
@@ -37440,7 +36718,7 @@ func NewTimeThresholdValue(attributeTypes map[string]attr.Type, attributes map[s
 			"Attribute Missing",
 			`operator is missing from object`)
 
-		return NewTimeThresholdValueUnknown(), diags
+		return NewThresholdValueUnknown(), diags
 	}
 
 	operatorVal, ok := operatorAttribute.(basetypes.StringValue)
@@ -37458,7 +36736,7 @@ func NewTimeThresholdValue(attributeTypes map[string]attr.Type, attributes map[s
 			"Attribute Missing",
 			`value is missing from object`)
 
-		return NewTimeThresholdValueUnknown(), diags
+		return NewThresholdValueUnknown(), diags
 	}
 
 	valueVal, ok := valueAttribute.(basetypes.Float64Value)
@@ -37470,18 +36748,18 @@ func NewTimeThresholdValue(attributeTypes map[string]attr.Type, attributes map[s
 	}
 
 	if diags.HasError() {
-		return NewTimeThresholdValueUnknown(), diags
+		return NewThresholdValueUnknown(), diags
 	}
 
-	return TimeThresholdValue{
+	return ThresholdValue{
 		Operator: operatorVal,
 		Value:    valueVal,
 		state:    attr.ValueStateKnown,
 	}, diags
 }
 
-func NewTimeThresholdValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) TimeThresholdValue {
-	object, diags := NewTimeThresholdValue(attributeTypes, attributes)
+func NewThresholdValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ThresholdValue {
+	object, diags := NewThresholdValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -37495,15 +36773,15 @@ func NewTimeThresholdValueMust(attributeTypes map[string]attr.Type, attributes m
 				diagnostic.Detail()))
 		}
 
-		panic("NewTimeThresholdValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewThresholdValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t TimeThresholdType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t ThresholdType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewTimeThresholdValueNull(), nil
+		return NewThresholdValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -37511,11 +36789,11 @@ func (t TimeThresholdType) ValueFromTerraform(ctx context.Context, in tftypes.Va
 	}
 
 	if !in.IsKnown() {
-		return NewTimeThresholdValueUnknown(), nil
+		return NewThresholdValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewTimeThresholdValueNull(), nil
+		return NewThresholdValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -37538,22 +36816,22 @@ func (t TimeThresholdType) ValueFromTerraform(ctx context.Context, in tftypes.Va
 		attributes[k] = a
 	}
 
-	return NewTimeThresholdValueMust(TimeThresholdValue{}.AttributeTypes(ctx), attributes), nil
+	return NewThresholdValueMust(ThresholdValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t TimeThresholdType) ValueType(ctx context.Context) attr.Value {
-	return TimeThresholdValue{}
+func (t ThresholdType) ValueType(ctx context.Context) attr.Value {
+	return ThresholdValue{}
 }
 
-var _ basetypes.ObjectValuable = TimeThresholdValue{}
+var _ basetypes.ObjectValuable = ThresholdValue{}
 
-type TimeThresholdValue struct {
+type ThresholdValue struct {
 	Operator basetypes.StringValue  `tfsdk:"operator"`
 	Value    basetypes.Float64Value `tfsdk:"value"`
 	state    attr.ValueState
 }
 
-func (v TimeThresholdValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v ThresholdValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -37598,19 +36876,19 @@ func (v TimeThresholdValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 	}
 }
 
-func (v TimeThresholdValue) IsNull() bool {
+func (v ThresholdValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v TimeThresholdValue) IsUnknown() bool {
+func (v ThresholdValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v TimeThresholdValue) String() string {
-	return "TimeThresholdValue"
+func (v ThresholdValue) String() string {
+	return "ThresholdValue"
 }
 
-func (v TimeThresholdValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v ThresholdValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -37636,8 +36914,8 @@ func (v TimeThresholdValue) ToObjectValue(ctx context.Context) (basetypes.Object
 	return objVal, diags
 }
 
-func (v TimeThresholdValue) Equal(o attr.Value) bool {
-	other, ok := o.(TimeThresholdValue)
+func (v ThresholdValue) Equal(o attr.Value) bool {
+	other, ok := o.(ThresholdValue)
 
 	if !ok {
 		return false
@@ -37662,15 +36940,15 @@ func (v TimeThresholdValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v TimeThresholdValue) Type(ctx context.Context) attr.Type {
-	return TimeThresholdType{
+func (v ThresholdValue) Type(ctx context.Context) attr.Type {
+	return ThresholdType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v TimeThresholdValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v ThresholdValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"operator": basetypes.StringType{},
 		"value":    basetypes.Float64Type{},

@@ -675,7 +675,7 @@ resource "tsuga_dashboard" "dashboard" {
         slo = {
           display = ["summary", "table"]
           organize_by = {
-            type = "team"
+            team = {}
           }
           filters = {
             statuses = {

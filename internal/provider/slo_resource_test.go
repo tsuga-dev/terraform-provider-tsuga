@@ -100,7 +100,7 @@ resource "tsuga_slo" "test" {
   }
 
   alerts = [
-    { priority = 1, configuration = { burn_rate = { burn_rate = %s } } },
+    { priority = 1, configuration = { burn_rate = %s } },
   ]
 }
 `, teamName, burnRate)
@@ -113,7 +113,7 @@ resource "tsuga_slo" "test" {
 				Config: cfg("14.4"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "1"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate.burn_rate", "14.4"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate", "14.4"),
 					sloCaptureAlertID("tsuga_slo.test", 0, &alertID),
 				),
 			},
@@ -122,7 +122,7 @@ resource "tsuga_slo" "test" {
 				Config: cfg("6"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "1"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate.burn_rate", "6"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate", "6"),
 					sloAssertAlertIDChanged("tsuga_slo.test", 0, &alertID),
 				),
 			},
@@ -192,17 +192,17 @@ resource "tsuga_slo" "test" {
 	}
 
 	twoIdenticalPlusOne := `[
-    { priority = 3, configuration = { threshold = { threshold = 99 } } },
-    { priority = 3, configuration = { threshold = { threshold = 99 } } },
-    { priority = 1, configuration = { burn_rate = { burn_rate = 14.4 } } },
+    { priority = 3, configuration = { threshold = 99 } },
+    { priority = 3, configuration = { threshold = 99 } },
+    { priority = 1, configuration = { burn_rate = 14.4 } },
   ]`
 	removedDuplicate := `[
-    { priority = 3, configuration = { threshold = { threshold = 99 } } },
-    { priority = 1, configuration = { burn_rate = { burn_rate = 14.4 } } },
+    { priority = 3, configuration = { threshold = 99 } },
+    { priority = 1, configuration = { burn_rate = 14.4 } },
   ]`
 	reordered := `[
-    { priority = 1, configuration = { burn_rate = { burn_rate = 14.4 } } },
-    { priority = 3, configuration = { threshold = { threshold = 99 } } },
+    { priority = 1, configuration = { burn_rate = 14.4 } },
+    { priority = 3, configuration = { threshold = 99 } },
   ]`
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -231,8 +231,8 @@ resource "tsuga_slo" "test" {
 				Config: cfg("99.5", removedDuplicate),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "2"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.threshold.threshold", "99"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.burn_rate.burn_rate", "14.4"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.threshold", "99"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.burn_rate", "14.4"),
 					resource.TestCheckResourceAttrSet("tsuga_slo.test", "alerts.0.id"),
 				),
 			},
@@ -241,8 +241,8 @@ resource "tsuga_slo" "test" {
 				Config: cfg("99.5", reordered),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "2"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate.burn_rate", "14.4"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.threshold.threshold", "99"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate", "14.4"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.threshold", "99"),
 				),
 			},
 		},
@@ -295,13 +295,13 @@ resource "tsuga_slo" "test" {
     {
       priority = 1
       configuration = {
-        burn_rate = { burn_rate = 14.4 }
+        burn_rate = 14.4
       }
     },
     {
       priority = 3
       configuration = {
-        threshold = { threshold = 99 }
+        threshold = 99
       }
     }
   ]
@@ -317,9 +317,9 @@ resource "tsuga_slo" "test" {
 					resource.TestCheckResourceAttr("tsuga_slo.test", "configuration.event.no_data_behavior", "good"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "2"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.priority", "1"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate.burn_rate", "14.4"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate", "14.4"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.priority", "3"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.threshold.threshold", "99"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.threshold", "99"),
 					resource.TestCheckResourceAttrSet("tsuga_slo.test", "alerts.0.id"),
 				),
 			},
@@ -364,13 +364,13 @@ resource "tsuga_slo" "test" {
     {
       priority = 2
       configuration = {
-        threshold = { threshold = 95 }
+        threshold = 95
       }
     },
     {
       priority = 1
       configuration = {
-        burn_rate = { burn_rate = 6 }
+        burn_rate = 6
       }
     }
   ]
@@ -384,9 +384,9 @@ resource "tsuga_slo" "test" {
 					resource.TestCheckResourceAttr("tsuga_slo.test", "configuration.event.no_data_behavior", "bad"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "2"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.priority", "2"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.threshold.threshold", "95"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.threshold", "95"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.priority", "1"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.burn_rate.burn_rate", "6"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.burn_rate", "6"),
 				),
 			},
 			{
@@ -461,13 +461,13 @@ resource "tsuga_slo" "test" {
     {
       priority = 2
       configuration = {
-        burn_rate = { burn_rate = 6 }
+        burn_rate = 6
       }
     },
     {
       priority = 4
       configuration = {
-        threshold = { threshold = 90 }
+        threshold = 90
       }
     }
   ]
@@ -486,8 +486,8 @@ resource "tsuga_slo" "test" {
 					resource.TestCheckResourceAttr("tsuga_slo.test", "configuration.time.group_by_fields.0.fields.0", "service"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "configuration.time.group_by_fields.1.fields.0", "endpoint"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "2"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate.burn_rate", "6"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.threshold.threshold", "90"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate", "6"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.1.configuration.threshold", "90"),
 				),
 			},
 			{
@@ -533,7 +533,7 @@ resource "tsuga_slo" "test" {
     {
       priority = 1
       configuration = {
-        burn_rate = { burn_rate = 14.4 }
+        burn_rate = 14.4
       }
     }
   ]
@@ -548,7 +548,7 @@ resource "tsuga_slo" "test" {
 					resource.TestCheckResourceAttr("tsuga_slo.test", "configuration.time.threshold.value", "500"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "configuration.time.no_data_behavior", "bad"),
 					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.#", "1"),
-					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate.burn_rate", "14.4"),
+					resource.TestCheckResourceAttr("tsuga_slo.test", "alerts.0.configuration.burn_rate", "14.4"),
 				),
 			},
 			{
@@ -610,7 +610,7 @@ resource "tsuga_slo" "test" {
     {
       priority = 1
       configuration = {
-        burn_rate = { burn_rate = 14.4 }
+        burn_rate = 14.4
       }
     }
   ]
@@ -662,7 +662,7 @@ resource "tsuga_slo" "test" {
     {
       priority = 1
       configuration = {
-        burn_rate = { burn_rate = 14.4 }
+        burn_rate = 14.4
       }
     }
   ]

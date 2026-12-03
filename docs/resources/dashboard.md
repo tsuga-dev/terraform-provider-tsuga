@@ -690,7 +690,7 @@ resource "tsuga_dashboard" "dashboard" {
         slo = {
           display = ["summary", "table"]
           organize_by = {
-            type = "team"
+            team = {}
           }
           filters = {
             statuses = {
@@ -716,35 +716,38 @@ resource "tsuga_dashboard" "dashboard" {
 ### Required
 
 - `graphs` (Attributes List) Ordered widgets that compose the dashboard (see [below for nested schema](#nestedatt--graphs))
-- `name` (String) Display name of the dashboard
-- `owner` (String) Team ID that owns and manages the dashboard
+- `name` (String) Display name of the dashboard.
+- `owner` (String) ID of the team that owns the dashboard. Required and used for dashboard access control.
 
 ### Optional
 
-- `filters` (Attributes List) Filters applied to every widget on the dashboard (see [below for nested schema](#nestedatt--filters))
-- `folder_id` (String) ID of the dashboard folder holding the dashboard. Omit to leave the dashboard outside any folder.
-- `tags` (Attributes List) List of key/value tags applied to the resource (see [below for nested schema](#nestedatt--tags))
-- `time_preset` (String) Preset time range for dashboard queries
+- `cluster_ids` (List of String) IDs of the clusters to query, without duplicates. Omit it to use the default cluster.
+- `filters` (Attributes List) Dashboard-wide filters applied to every widget on the dashboard. (see [below for nested schema](#nestedatt--filters))
+- `folder_id` (String) Folder that contains the dashboard. Set from the dashboard's saved folder relationship. Returned when the dashboard is in a folder; omitted when it is not.
+- `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--tags))
+- `time_preset` (String) Relative time preset used when opening the dashboard. Optional; create defaults to `past-30-minutes` when omitted, and update omission preserves the current value.
 
 ### Read-Only
 
-- `id` (String) Identifier of the dashboard
+- `id` (String) Tsuga-generated dashboard ID assigned when the dashboard is created.
 
 <a id="nestedatt--graphs"></a>
 ### Nested Schema for `graphs`
 
 Required:
 
-- `id` (String) Identifier of the graph widget
-- `visualization` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization))
+- `id` (String) Unique identifier of the graph widget inside the dashboard. Assign it when the graph is created; use it to target the graph in later update requests.
+- `visualization` (Attributes) Widget visualization configuration. Set exactly one block; it selects the widget kind and its required fields. Example: `visualization = { note = { note = "Status" } }`. (see [below for nested schema](#nestedatt--graphs--visualization))
 
 Optional:
 
-- `description` (String) Description of the graph widget
+- `description` (String) Text shown with the graph widget.
 - `description_align` (String) Flex alignment keyword used for widget layout
 - `description_justify_content` (String) Flex alignment keyword used for widget layout
-- `layout` (Attributes) Grid layout coordinates for this widget (see [below for nested schema](#nestedatt--graphs--layout))
-- `name` (String) Display name of the graph widget
+- `group_id` (String) ID of the group widget the widget belongs to. The group must be in the same tab, and cannot itself belong to a group.
+- `layout` (Attributes) Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns. (see [below for nested schema](#nestedatt--graphs--layout))
+- `name` (String) Display name of the graph widget.
+- `tab_id` (String) ID of the dashboard tab that shows the widget. Widgets without a tab, or whose tab no longer exists, are shown in the first tab.
 
 <a id="nestedatt--graphs--visualization"></a>
 ### Nested Schema for `graphs.visualization`
@@ -752,75 +755,77 @@ Optional:
 Optional:
 
 - `bar` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar))
-- `bar_connection` (Attributes) Displays the database rows-based aggregation as a bar chart (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection))
-- `bar_promql` (Attributes) Displays PromQL metrics query-based aggregation as a bar chart (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql))
-- `distribution` (Attributes) Displays the aggregation as a distribution chart (see [below for nested schema](#nestedatt--graphs--visualization--distribution))
-- `gauge` (Attributes) Displays the aggregation as a gauge (see [below for nested schema](#nestedatt--graphs--visualization--gauge))
-- `heatmap` (Attributes) Displays the aggregation as a heatmap chart (see [below for nested schema](#nestedatt--graphs--visualization--heatmap))
+- `bar_connection` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection))
+- `bar_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql))
+- `distribution` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--distribution))
+- `distribution_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--distribution_promql))
+- `gauge` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--gauge))
+- `gauge_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--gauge_promql))
+- `group` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--group))
+- `heatmap` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap))
+- `heatmap_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap_promql))
 - `list` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list))
-- `list_connection` (Attributes) Displays database rows as a tabular list (see [below for nested schema](#nestedatt--graphs--visualization--list_connection))
-- `list_log_patterns` (Attributes) Displays log patterns clustered from logs matching the query (see [below for nested schema](#nestedatt--graphs--visualization--list_log_patterns))
-- `list_rum` (Attributes) Displays matching RUM events in a tabular list (see [below for nested schema](#nestedatt--graphs--visualization--list_rum))
-- `list_spans` (Attributes) Displays individual spans as a tabular list (see [below for nested schema](#nestedatt--graphs--visualization--list_spans))
+- `list_connection` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list_connection))
+- `list_log_patterns` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list_log_patterns))
+- `list_rum` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list_rum))
+- `list_spans` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list_spans))
 - `note` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--note))
 - `pie` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie))
-- `pie_connection` (Attributes) Displays the database rows-based aggregation as a pie chart (see [below for nested schema](#nestedatt--graphs--visualization--pie_connection))
-- `pie_promql` (Attributes) Displays PromQL metrics query-based aggregation as a pie chart (see [below for nested schema](#nestedatt--graphs--visualization--pie_promql))
+- `pie_connection` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie_connection))
+- `pie_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie_promql))
 - `query_value` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value))
-- `query_value_connection` (Attributes) Displays a single value computed by a SQL query against a database connection (see [below for nested schema](#nestedatt--graphs--visualization--query_value_connection))
-- `query_value_promql` (Attributes) Displays a single value computed by PromQL metrics queries (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql))
-- `slo` (Attributes) Displays the latest status of SLOs as summary cards with the result count per status, a table of results, or both. Status is not recomputed over the dashboard time range. (see [below for nested schema](#nestedatt--graphs--visualization--slo))
+- `query_value_connection` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_connection))
+- `query_value_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql))
+- `slo` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--slo))
 - `slo_over_time` (Attributes) Displays the good and bad events, or the per-slice status, of an SLO over the dashboard time range. Experimental. (see [below for nested schema](#nestedatt--graphs--visualization--slo_over_time))
 - `slo_uptime` (Attributes) Displays the SLI percentage of an SLO computed over the dashboard time range, colored against the SLO target. Experimental. (see [below for nested schema](#nestedatt--graphs--visualization--slo_uptime))
 - `table` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--table))
+- `timeline` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline))
 - `timeseries` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries))
-- `timeseries_connection` (Attributes) Displays database rows-based aggregation as a time series chart (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection))
-- `timeseries_promql` (Attributes) Displays PromQL metrics query-based aggregation as a time series chart (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql))
+- `timeseries_connection` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection))
+- `timeseries_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql))
 - `top_list` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list))
-- `top_list_connection` (Attributes) Displays the database rows-based aggregation as a ranked top list (see [below for nested schema](#nestedatt--graphs--visualization--top_list_connection))
-- `top_list_promql` (Attributes) Displays PromQL metrics query-based aggregation as a ranked top list (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql))
+- `top_list_connection` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list_connection))
+- `top_list_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql))
 
 <a id="nestedatt--graphs--visualization--bar"></a>
 ### Nested Schema for `graphs.visualization.bar`
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--aliases))
-- `custom_link` (Attributes) Custom link added to the widget context menu (see [below for nested schema](#nestedatt--graphs--visualization--bar--custom_link))
-- `formula` (String)
-- `group_by` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--bar--group_by))
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--bar--aliases))
+- `custom_link` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--custom_link))
+- `events_overlay` (Attributes) Events displayed on top of the chart, over its time axis, so they can be correlated with the plotted data. A widget carries at most one overlay, and each kind of overlay carries its own settings. (see [below for nested schema](#nestedatt--graphs--visualization--bar--events_overlay))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--bar--group_by))
 - `group_by_mode` (String) `absolute` keeps each group at its own value; `relative` shows it as a percentage of the ungrouped total (defaults to absolute)
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--bar--normalizer))
+- `precision` (String)
 - `thresholds` (Attributes List) Threshold markers displayed on the chart (see [below for nested schema](#nestedatt--graphs--visualization--bar--thresholds))
-- `time_bucket` (Attributes) Groups time-series data into fixed-size time buckets (see [below for nested schema](#nestedatt--graphs--visualization--bar--time_bucket))
-- `visible_series` (List of Boolean)
-- `y_axis_settings` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings))
-
-Read-Only:
-
-- `type` (String)
+- `time_bucket` (Attributes) Time bucket width for time-based chart widgets. Optional; when present, `time` and `metric` together define the bucket width. (see [below for nested schema](#nestedatt--graphs--visualization--bar--time_bucket))
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings))
 
 <a id="nestedatt--graphs--visualization--bar--queries"></a>
 ### Nested Schema for `graphs.visualization.bar.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--bar--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--bar--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.bar.queries.aggregate`
@@ -840,7 +845,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--bar--queries--aggregate--count"></a>
@@ -848,7 +853,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--bar--queries--aggregate--max"></a>
@@ -856,7 +861,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--bar--queries--aggregate--min"></a>
@@ -864,7 +869,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--bar--queries--aggregate--percentile"></a>
@@ -872,8 +877,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--bar--queries--aggregate--sum"></a>
@@ -881,7 +886,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--bar--queries--aggregate--unique_count"></a>
@@ -889,7 +894,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -918,9 +923,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -929,8 +934,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--bar--custom_link"></a>
@@ -945,18 +950,67 @@ Optional:
 - `label` (String) Text of the entry added to the widget context menu. Defaults to "Open custom link" when omitted.
 
 
+<a id="nestedatt--graphs--visualization--bar--events_overlay"></a>
+### Nested Schema for `graphs.visualization.bar.events_overlay`
+
+Optional:
+
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--events_overlay--logs))
+- `ongoing_alerts` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--events_overlay--ongoing_alerts))
+- `service_deployments` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--events_overlay--service_deployments))
+
+<a id="nestedatt--graphs--visualization--bar--events_overlay--logs"></a>
+### Nested Schema for `graphs.visualization.bar.events_overlay.logs`
+
+Optional:
+
+- `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
+
+
+<a id="nestedatt--graphs--visualization--bar--events_overlay--ongoing_alerts"></a>
+### Nested Schema for `graphs.visualization.bar.events_overlay.ongoing_alerts`
+
+Optional:
+
+- `alert_types` (List of String) Kinds of alert drawn over the chart. Both monitor and SLO alerts are drawn when omitted. On its own, it does not make the overlay draw: set `query` or a filter too.
+- `filters` (Attributes) Narrows the drawn alerts. An alert must match every listed filter, and a filter matches when the alert has any of its values. (see [below for nested schema](#nestedatt--graphs--visualization--bar--events_overlay--ongoing_alerts--filters))
+- `query` (String) Case-insensitive substring matched against the alert, the same way the Ongoing alerts page matches its search box. An empty string matches every alert. Nothing is drawn unless `query` or at least one filter is set.
+
+<a id="nestedatt--graphs--visualization--bar--events_overlay--ongoing_alerts--filters"></a>
+### Nested Schema for `graphs.visualization.bar.events_overlay.ongoing_alerts.filters`
+
+Optional:
+
+- `cluster` (List of String) IDs of the clusters the alert was raised on. Alerts raised on no cluster are always drawn.
+- `priority` (List of Number) Priorities the alert was raised at. A monitor alert takes its priority from the monitor, an SLO alert from the SLO alert that fired.
+- `team` (List of String) Names of the teams owning the monitor, or the SLO for an SLO alert. Names rather than IDs, matching how the Ongoing alerts page filters by owner.
+- `triggered_by` (List of String) Group-by dimensions that raised the alert, each formatted as `key:value`. An alert matches when any of its triggering dimensions is listed.
+
+
+
+<a id="nestedatt--graphs--visualization--bar--events_overlay--service_deployments"></a>
+### Nested Schema for `graphs.visualization.bar.events_overlay.service_deployments`
+
+Optional:
+
+- `env` (String) Environment whose deployments are drawn. Deployments from every environment are drawn when omitted.
+- `services` (List of String) OpenTelemetry service names whose deployments are drawn. Nothing is drawn until at least one service is set.
+- `teams` (List of String) IDs of the teams whose services the app offers in its Services picker. It does not select what is drawn: the overlay draws only the services listed in `services`.
+
+
+
 <a id="nestedatt--graphs--visualization--bar--group_by"></a>
 ### Nested Schema for `graphs.visualization.bar.group_by`
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
 
 
 <a id="nestedatt--graphs--visualization--bar--normalizer"></a>
@@ -968,7 +1022,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 <a id="nestedatt--graphs--visualization--bar--thresholds"></a>
@@ -977,7 +1031,13 @@ Optional:
 Required:
 
 - `level` (String) Level applied to the threshold marker
-- `value` (Number) Y-axis value where the threshold marker is placed
+
+Optional:
+
+- `max` (Number) Range markers: y-axis value where the range ends. Omitted, the range has no upper bound.
+- `min` (Number) Range markers: y-axis value where the range starts. Omitted, the range has no lower bound.
+- `type` (String) Kind of marker. Markers without a type are lines.
+- `value` (Number) Line markers: y-axis value where the line is drawn
 
 
 <a id="nestedatt--graphs--visualization--bar--time_bucket"></a>
@@ -985,8 +1045,8 @@ Required:
 
 Required:
 
-- `metric` (String)
-- `time` (Number)
+- `metric` (String) Unit used to measure the bucket width
+- `time` (Number) Numeric count of `metric` units in each bucket. Required when `timeBucket` is present.
 
 
 <a id="nestedatt--graphs--visualization--bar--y_axis_settings"></a>
@@ -994,10 +1054,10 @@ Required:
 
 Required:
 
-- `always_include_zero` (Boolean)
-- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings--min))
-- `scale` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings--scale))
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--bar--y_axis_settings--scale))
 
 <a id="nestedatt--graphs--visualization--bar--y_axis_settings--max"></a>
 ### Nested Schema for `graphs.visualization.bar.y_axis_settings.max`
@@ -1008,7 +1068,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--bar--y_axis_settings--min"></a>
@@ -1020,7 +1080,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--bar--y_axis_settings--scale"></a>
@@ -1032,7 +1092,7 @@ Required:
 
 Optional:
 
-- `exponent` (Number)
+- `exponent` (Number) Exponent used by the power scale
 
 
 
@@ -1042,18 +1102,77 @@ Optional:
 
 Required:
 
-- `connection_id` (String) The ID of the connection to use to query the datastore
-- `queries` (List of String) Read-only SQL queries to execute against the connection
+- `connection_id` (String) The ID of the connection to use to query the datastore.
+- `queries` (List of String)
 
 Optional:
 
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
+- `events_overlay` (Attributes) Events displayed on top of the chart, over its time axis, so they can be correlated with the plotted data. A widget carries at most one overlay, and each kind of overlay carries its own settings. (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--events_overlay))
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--normalizer))
 - `thresholds` (Attributes List) Threshold markers displayed on the chart (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--thresholds))
-- `y_axis_settings` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings))
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings))
 
-Read-Only:
+<a id="nestedatt--graphs--visualization--bar_connection--events_overlay"></a>
+### Nested Schema for `graphs.visualization.bar_connection.events_overlay`
+
+Optional:
+
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--events_overlay--logs))
+- `ongoing_alerts` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--events_overlay--ongoing_alerts))
+- `service_deployments` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--events_overlay--service_deployments))
+
+<a id="nestedatt--graphs--visualization--bar_connection--events_overlay--logs"></a>
+### Nested Schema for `graphs.visualization.bar_connection.events_overlay.logs`
+
+Optional:
+
+- `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
+
+
+<a id="nestedatt--graphs--visualization--bar_connection--events_overlay--ongoing_alerts"></a>
+### Nested Schema for `graphs.visualization.bar_connection.events_overlay.ongoing_alerts`
+
+Optional:
+
+- `alert_types` (List of String) Kinds of alert drawn over the chart. Both monitor and SLO alerts are drawn when omitted. On its own, it does not make the overlay draw: set `query` or a filter too.
+- `filters` (Attributes) Narrows the drawn alerts. An alert must match every listed filter, and a filter matches when the alert has any of its values. (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--events_overlay--ongoing_alerts--filters))
+- `query` (String) Case-insensitive substring matched against the alert, the same way the Ongoing alerts page matches its search box. An empty string matches every alert. Nothing is drawn unless `query` or at least one filter is set.
+
+<a id="nestedatt--graphs--visualization--bar_connection--events_overlay--ongoing_alerts--filters"></a>
+### Nested Schema for `graphs.visualization.bar_connection.events_overlay.ongoing_alerts.filters`
+
+Optional:
+
+- `cluster` (List of String) IDs of the clusters the alert was raised on. Alerts raised on no cluster are always drawn.
+- `priority` (List of Number) Priorities the alert was raised at. A monitor alert takes its priority from the monitor, an SLO alert from the SLO alert that fired.
+- `team` (List of String) Names of the teams owning the monitor, or the SLO for an SLO alert. Names rather than IDs, matching how the Ongoing alerts page filters by owner.
+- `triggered_by` (List of String) Group-by dimensions that raised the alert, each formatted as `key:value`. An alert matches when any of its triggering dimensions is listed.
+
+
+
+<a id="nestedatt--graphs--visualization--bar_connection--events_overlay--service_deployments"></a>
+### Nested Schema for `graphs.visualization.bar_connection.events_overlay.service_deployments`
+
+Optional:
+
+- `env` (String) Environment whose deployments are drawn. Deployments from every environment are drawn when omitted.
+- `services` (List of String) OpenTelemetry service names whose deployments are drawn. Nothing is drawn until at least one service is set.
+- `teams` (List of String) IDs of the teams whose services the app offers in its Services picker. It does not select what is drawn: the overlay draws only the services listed in `services`.
+
+
+
+<a id="nestedatt--graphs--visualization--bar_connection--normalizer"></a>
+### Nested Schema for `graphs.visualization.bar_connection.normalizer`
+
+Required:
 
 - `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
 
 <a id="nestedatt--graphs--visualization--bar_connection--thresholds"></a>
 ### Nested Schema for `graphs.visualization.bar_connection.thresholds`
@@ -1061,7 +1180,13 @@ Read-Only:
 Required:
 
 - `level` (String) Level applied to the threshold marker
-- `value` (Number) Y-axis value where the threshold marker is placed
+
+Optional:
+
+- `max` (Number) Range markers: y-axis value where the range ends. Omitted, the range has no upper bound.
+- `min` (Number) Range markers: y-axis value where the range starts. Omitted, the range has no lower bound.
+- `type` (String) Kind of marker. Markers without a type are lines.
+- `value` (Number) Line markers: y-axis value where the line is drawn
 
 
 <a id="nestedatt--graphs--visualization--bar_connection--y_axis_settings"></a>
@@ -1069,10 +1194,10 @@ Required:
 
 Required:
 
-- `always_include_zero` (Boolean)
-- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings--min))
-- `scale` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings--scale))
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--bar_connection--y_axis_settings--scale))
 
 <a id="nestedatt--graphs--visualization--bar_connection--y_axis_settings--max"></a>
 ### Nested Schema for `graphs.visualization.bar_connection.y_axis_settings.max`
@@ -1083,7 +1208,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--bar_connection--y_axis_settings--min"></a>
@@ -1095,7 +1220,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--bar_connection--y_axis_settings--scale"></a>
@@ -1107,7 +1232,7 @@ Required:
 
 Optional:
 
-- `exponent` (Number)
+- `exponent` (Number) Exponent used by the power scale
 
 
 
@@ -1117,29 +1242,75 @@ Optional:
 
 Required:
 
-- `queries` (List of String) PromQL expressions configured for this widget
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--aliases))
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--aliases))
+- `events_overlay` (Attributes) Events displayed on top of the chart, over its time axis, so they can be correlated with the plotted data. A widget carries at most one overlay, and each kind of overlay carries its own settings. (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--events_overlay))
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--normalizer))
+- `precision` (String)
 - `thresholds` (Attributes List) Threshold markers displayed on the chart (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--thresholds))
-- `time_bucket` (Attributes) Groups time-series data into fixed-size time buckets (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--time_bucket))
-- `y_axis_settings` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings))
-
-Read-Only:
-
-- `type` (String)
+- `time_bucket` (Attributes) Time bucket width for time-based chart widgets. Optional; when present, `time` and `metric` together define the bucket width. (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--time_bucket))
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings))
 
 <a id="nestedatt--graphs--visualization--bar_promql--aliases"></a>
 ### Nested Schema for `graphs.visualization.bar_promql.aliases`
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
+
+
+<a id="nestedatt--graphs--visualization--bar_promql--events_overlay"></a>
+### Nested Schema for `graphs.visualization.bar_promql.events_overlay`
+
+Optional:
+
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--events_overlay--logs))
+- `ongoing_alerts` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--events_overlay--ongoing_alerts))
+- `service_deployments` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--events_overlay--service_deployments))
+
+<a id="nestedatt--graphs--visualization--bar_promql--events_overlay--logs"></a>
+### Nested Schema for `graphs.visualization.bar_promql.events_overlay.logs`
+
+Optional:
+
+- `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
+
+
+<a id="nestedatt--graphs--visualization--bar_promql--events_overlay--ongoing_alerts"></a>
+### Nested Schema for `graphs.visualization.bar_promql.events_overlay.ongoing_alerts`
+
+Optional:
+
+- `alert_types` (List of String) Kinds of alert drawn over the chart. Both monitor and SLO alerts are drawn when omitted. On its own, it does not make the overlay draw: set `query` or a filter too.
+- `filters` (Attributes) Narrows the drawn alerts. An alert must match every listed filter, and a filter matches when the alert has any of its values. (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--events_overlay--ongoing_alerts--filters))
+- `query` (String) Case-insensitive substring matched against the alert, the same way the Ongoing alerts page matches its search box. An empty string matches every alert. Nothing is drawn unless `query` or at least one filter is set.
+
+<a id="nestedatt--graphs--visualization--bar_promql--events_overlay--ongoing_alerts--filters"></a>
+### Nested Schema for `graphs.visualization.bar_promql.events_overlay.ongoing_alerts.filters`
+
+Optional:
+
+- `cluster` (List of String) IDs of the clusters the alert was raised on. Alerts raised on no cluster are always drawn.
+- `priority` (List of Number) Priorities the alert was raised at. A monitor alert takes its priority from the monitor, an SLO alert from the SLO alert that fired.
+- `team` (List of String) Names of the teams owning the monitor, or the SLO for an SLO alert. Names rather than IDs, matching how the Ongoing alerts page filters by owner.
+- `triggered_by` (List of String) Group-by dimensions that raised the alert, each formatted as `key:value`. An alert matches when any of its triggering dimensions is listed.
+
+
+
+<a id="nestedatt--graphs--visualization--bar_promql--events_overlay--service_deployments"></a>
+### Nested Schema for `graphs.visualization.bar_promql.events_overlay.service_deployments`
+
+Optional:
+
+- `env` (String) Environment whose deployments are drawn. Deployments from every environment are drawn when omitted.
+- `services` (List of String) OpenTelemetry service names whose deployments are drawn. Nothing is drawn until at least one service is set.
+- `teams` (List of String) IDs of the teams whose services the app offers in its Services picker. It does not select what is drawn: the overlay draws only the services listed in `services`.
+
 
 
 <a id="nestedatt--graphs--visualization--bar_promql--normalizer"></a>
@@ -1151,7 +1322,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 <a id="nestedatt--graphs--visualization--bar_promql--thresholds"></a>
@@ -1160,7 +1331,13 @@ Optional:
 Required:
 
 - `level` (String) Level applied to the threshold marker
-- `value` (Number) Y-axis value where the threshold marker is placed
+
+Optional:
+
+- `max` (Number) Range markers: y-axis value where the range ends. Omitted, the range has no upper bound.
+- `min` (Number) Range markers: y-axis value where the range starts. Omitted, the range has no lower bound.
+- `type` (String) Kind of marker. Markers without a type are lines.
+- `value` (Number) Line markers: y-axis value where the line is drawn
 
 
 <a id="nestedatt--graphs--visualization--bar_promql--time_bucket"></a>
@@ -1168,8 +1345,8 @@ Required:
 
 Required:
 
-- `metric` (String)
-- `time` (Number)
+- `metric` (String) Unit used to measure the bucket width
+- `time` (Number) Numeric count of `metric` units in each bucket. Required when `timeBucket` is present.
 
 
 <a id="nestedatt--graphs--visualization--bar_promql--y_axis_settings"></a>
@@ -1177,10 +1354,10 @@ Required:
 
 Required:
 
-- `always_include_zero` (Boolean)
-- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings--min))
-- `scale` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings--scale))
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--bar_promql--y_axis_settings--scale))
 
 <a id="nestedatt--graphs--visualization--bar_promql--y_axis_settings--max"></a>
 ### Nested Schema for `graphs.visualization.bar_promql.y_axis_settings.max`
@@ -1191,7 +1368,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--bar_promql--y_axis_settings--min"></a>
@@ -1203,7 +1380,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--bar_promql--y_axis_settings--scale"></a>
@@ -1215,7 +1392,7 @@ Required:
 
 Optional:
 
-- `exponent` (Number)
+- `exponent` (Number) Exponent used by the power scale
 
 
 
@@ -1225,39 +1402,35 @@ Optional:
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--distribution--aliases))
-- `bounds_scale` (String)
-- `formula` (String)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--distribution--aliases))
+- `bounds_scale` (String) Spacing of the bucket boundaries across the distribution range. `linear` splits the range into equal-width buckets; `log` widens each bucket logarithmically, giving finer resolution near the lower bound.
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
 - `group` (String) Attribute that switches the count to "Groups" mode: records are grouped by this attribute, the aggregation produces one value per group, and the chart buckets those per-group values. When omitted, individual records are bucketed.
-- `group_by` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--distribution--group_by))
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--distribution--normalizer))
-- `percentile_markers` (List of Number) Percentile markers (0-100) displayed on top of the distribution chart
-- `precision` (Number) Number of decimal places to display in the value
-- `visible_series` (List of Boolean)
-
-Read-Only:
-
-- `type` (String)
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--distribution--group_by))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--distribution--normalizer))
+- `percentile_markers` (List of Number) Percentile markers displayed on top of the distribution chart
+- `precision` (String)
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
 
 <a id="nestedatt--graphs--visualization--distribution--queries"></a>
 ### Nested Schema for `graphs.visualization.distribution.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--distribution--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--distribution--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.distribution.queries.aggregate`
@@ -1277,7 +1450,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--distribution--queries--aggregate--count"></a>
@@ -1285,7 +1458,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--distribution--queries--aggregate--max"></a>
@@ -1293,7 +1466,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--distribution--queries--aggregate--min"></a>
@@ -1301,7 +1474,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--distribution--queries--aggregate--percentile"></a>
@@ -1309,8 +1482,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--distribution--queries--aggregate--sum"></a>
@@ -1318,7 +1491,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--distribution--queries--aggregate--unique_count"></a>
@@ -1326,7 +1499,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -1355,9 +1528,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -1366,8 +1539,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--distribution--group_by"></a>
@@ -1375,13 +1548,13 @@ Optional:
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
 
 
 <a id="nestedatt--graphs--visualization--distribution--normalizer"></a>
@@ -1393,7 +1566,33 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
+
+
+<a id="nestedatt--graphs--visualization--distribution_promql"></a>
+### Nested Schema for `graphs.visualization.distribution_promql`
+
+Required:
+
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
+
+Optional:
+
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--distribution_promql--normalizer))
+- `percentile_markers` (List of Number) Percentile markers displayed on top of the distribution chart
+- `precision` (String)
+
+<a id="nestedatt--graphs--visualization--distribution_promql--normalizer"></a>
+### Nested Schema for `graphs.visualization.distribution_promql.normalizer`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -1402,37 +1601,33 @@ Optional:
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--gauge--aliases))
-- `color_thresholds` (Attributes List) Color thresholds inside the gauge range (see [below for nested schema](#nestedatt--graphs--visualization--gauge--color_thresholds))
-- `formula` (String)
-- `max` (Number) Gauge maximum value
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--gauge--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-- `visible_series` (List of Boolean)
-
-Read-Only:
-
-- `type` (String)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--gauge--aliases))
+- `color_thresholds` (Attributes List) Color thresholds inside the gauge range, on the raw query value before the unit is applied (see [below for nested schema](#nestedatt--graphs--visualization--gauge--color_thresholds))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `max` (Number) Gauge maximum value, on the raw query value before the unit is applied. Defaults to 100 when omitted.
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--gauge--normalizer))
+- `precision` (String)
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
 
 <a id="nestedatt--graphs--visualization--gauge--queries"></a>
 ### Nested Schema for `graphs.visualization.gauge.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--gauge--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--gauge--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.gauge.queries.aggregate`
@@ -1452,7 +1647,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--gauge--queries--aggregate--count"></a>
@@ -1460,7 +1655,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--gauge--queries--aggregate--max"></a>
@@ -1468,7 +1663,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--gauge--queries--aggregate--min"></a>
@@ -1476,7 +1671,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--gauge--queries--aggregate--percentile"></a>
@@ -1484,8 +1679,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--gauge--queries--aggregate--sum"></a>
@@ -1493,7 +1688,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--gauge--queries--aggregate--unique_count"></a>
@@ -1501,7 +1696,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -1530,9 +1725,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -1541,8 +1736,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--gauge--color_thresholds"></a>
@@ -1551,7 +1746,7 @@ Optional:
 Required:
 
 - `color` (String) Color applied to the band starting at this value
-- `from` (Number) Lower bound of the gauge color threshold; runs up to the next threshold or the max
+- `from` (Number) Lower bound of the Gauge color threshold; runs up to the next threshold or the max
 
 
 <a id="nestedatt--graphs--visualization--gauge--normalizer"></a>
@@ -1563,8 +1758,58 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
+
+
+<a id="nestedatt--graphs--visualization--gauge_promql"></a>
+### Nested Schema for `graphs.visualization.gauge_promql`
+
+Required:
+
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
+
+Optional:
+
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--gauge_promql--aliases))
+- `color_thresholds` (Attributes List) Color thresholds inside the gauge range, on the raw query value before the unit is applied (see [below for nested schema](#nestedatt--graphs--visualization--gauge_promql--color_thresholds))
+- `max` (Number) Gauge maximum value, on the raw query value before the unit is applied
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--gauge_promql--normalizer))
+- `precision` (String)
+
+<a id="nestedatt--graphs--visualization--gauge_promql--aliases"></a>
+### Nested Schema for `graphs.visualization.gauge_promql.aliases`
+
+Optional:
+
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
+
+
+<a id="nestedatt--graphs--visualization--gauge_promql--color_thresholds"></a>
+### Nested Schema for `graphs.visualization.gauge_promql.color_thresholds`
+
+Required:
+
+- `color` (String) Color applied to the band starting at this value
+- `from` (Number) Lower bound of the Gauge color threshold; runs up to the next threshold or the max
+
+
+<a id="nestedatt--graphs--visualization--gauge_promql--normalizer"></a>
+### Nested Schema for `graphs.visualization.gauge_promql.normalizer`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
+
+
+<a id="nestedatt--graphs--visualization--group"></a>
+### Nested Schema for `graphs.visualization.group`
 
 
 <a id="nestedatt--graphs--visualization--heatmap"></a>
@@ -1572,39 +1817,36 @@ Optional:
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--aliases))
-- `formula` (String)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--aliases))
+- `events_overlay` (Attributes) Events displayed on top of the chart, over its time axis, so they can be correlated with the plotted data. A widget carries at most one overlay, and each kind of overlay carries its own settings. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--events_overlay))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
 - `group` (String) Attribute that switches the count to "Groups" mode: records are grouped by this attribute, the aggregation produces one value per group, and the chart buckets those per-group values. When omitted, individual records are bucketed.
-- `group_by` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--group_by))
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--normalizer))
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--group_by))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--normalizer))
 - `palette` (String) Color palette used to render the heatmap intensity gradient
-- `precision` (Number) Number of decimal places to display in the value
-- `visible_series` (List of Boolean)
-- `y_axis_settings` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings))
-
-Read-Only:
-
-- `type` (String)
+- `precision` (String)
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings))
 
 <a id="nestedatt--graphs--visualization--heatmap--queries"></a>
 ### Nested Schema for `graphs.visualization.heatmap.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--heatmap--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.heatmap.queries.aggregate`
@@ -1624,7 +1866,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--heatmap--queries--aggregate--count"></a>
@@ -1632,7 +1874,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--heatmap--queries--aggregate--max"></a>
@@ -1640,7 +1882,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--heatmap--queries--aggregate--min"></a>
@@ -1648,7 +1890,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--heatmap--queries--aggregate--percentile"></a>
@@ -1656,8 +1898,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--heatmap--queries--aggregate--sum"></a>
@@ -1665,7 +1907,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--heatmap--queries--aggregate--unique_count"></a>
@@ -1673,7 +1915,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -1702,9 +1944,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -1713,8 +1955,57 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
+
+
+<a id="nestedatt--graphs--visualization--heatmap--events_overlay"></a>
+### Nested Schema for `graphs.visualization.heatmap.events_overlay`
+
+Optional:
+
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--events_overlay--logs))
+- `ongoing_alerts` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--events_overlay--ongoing_alerts))
+- `service_deployments` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--events_overlay--service_deployments))
+
+<a id="nestedatt--graphs--visualization--heatmap--events_overlay--logs"></a>
+### Nested Schema for `graphs.visualization.heatmap.events_overlay.logs`
+
+Optional:
+
+- `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
+
+
+<a id="nestedatt--graphs--visualization--heatmap--events_overlay--ongoing_alerts"></a>
+### Nested Schema for `graphs.visualization.heatmap.events_overlay.ongoing_alerts`
+
+Optional:
+
+- `alert_types` (List of String) Kinds of alert drawn over the chart. Both monitor and SLO alerts are drawn when omitted. On its own, it does not make the overlay draw: set `query` or a filter too.
+- `filters` (Attributes) Narrows the drawn alerts. An alert must match every listed filter, and a filter matches when the alert has any of its values. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--events_overlay--ongoing_alerts--filters))
+- `query` (String) Case-insensitive substring matched against the alert, the same way the Ongoing alerts page matches its search box. An empty string matches every alert. Nothing is drawn unless `query` or at least one filter is set.
+
+<a id="nestedatt--graphs--visualization--heatmap--events_overlay--ongoing_alerts--filters"></a>
+### Nested Schema for `graphs.visualization.heatmap.events_overlay.ongoing_alerts.filters`
+
+Optional:
+
+- `cluster` (List of String) IDs of the clusters the alert was raised on. Alerts raised on no cluster are always drawn.
+- `priority` (List of Number) Priorities the alert was raised at. A monitor alert takes its priority from the monitor, an SLO alert from the SLO alert that fired.
+- `team` (List of String) Names of the teams owning the monitor, or the SLO for an SLO alert. Names rather than IDs, matching how the Ongoing alerts page filters by owner.
+- `triggered_by` (List of String) Group-by dimensions that raised the alert, each formatted as `key:value`. An alert matches when any of its triggering dimensions is listed.
+
+
+
+<a id="nestedatt--graphs--visualization--heatmap--events_overlay--service_deployments"></a>
+### Nested Schema for `graphs.visualization.heatmap.events_overlay.service_deployments`
+
+Optional:
+
+- `env` (String) Environment whose deployments are drawn. Deployments from every environment are drawn when omitted.
+- `services` (List of String) OpenTelemetry service names whose deployments are drawn. Nothing is drawn until at least one service is set.
+- `teams` (List of String) IDs of the teams whose services the app offers in its Services picker. It does not select what is drawn: the overlay draws only the services listed in `services`.
+
 
 
 <a id="nestedatt--graphs--visualization--heatmap--group_by"></a>
@@ -1722,13 +2013,13 @@ Optional:
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
 
 
 <a id="nestedatt--graphs--visualization--heatmap--normalizer"></a>
@@ -1740,7 +2031,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 <a id="nestedatt--graphs--visualization--heatmap--y_axis_settings"></a>
@@ -1748,10 +2039,10 @@ Optional:
 
 Required:
 
-- `always_include_zero` (Boolean)
-- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings--min))
-- `scale` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings--scale))
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--heatmap--y_axis_settings--scale))
 
 <a id="nestedatt--graphs--visualization--heatmap--y_axis_settings--max"></a>
 ### Nested Schema for `graphs.visualization.heatmap.y_axis_settings.max`
@@ -1762,7 +2053,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--heatmap--y_axis_settings--min"></a>
@@ -1774,7 +2065,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--heatmap--y_axis_settings--scale"></a>
@@ -1786,7 +2077,81 @@ Required:
 
 Optional:
 
-- `exponent` (Number)
+- `exponent` (Number) Exponent used by the power scale
+
+
+
+
+<a id="nestedatt--graphs--visualization--heatmap_promql"></a>
+### Nested Schema for `graphs.visualization.heatmap_promql`
+
+Required:
+
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
+
+Optional:
+
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap_promql--normalizer))
+- `palette` (String) Color palette used to render the heatmap intensity gradient
+- `precision` (String)
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--heatmap_promql--y_axis_settings))
+
+<a id="nestedatt--graphs--visualization--heatmap_promql--normalizer"></a>
+### Nested Schema for `graphs.visualization.heatmap_promql.normalizer`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
+
+<a id="nestedatt--graphs--visualization--heatmap_promql--y_axis_settings"></a>
+### Nested Schema for `graphs.visualization.heatmap_promql.y_axis_settings`
+
+Required:
+
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--heatmap_promql--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--heatmap_promql--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--heatmap_promql--y_axis_settings--scale))
+
+<a id="nestedatt--graphs--visualization--heatmap_promql--y_axis_settings--max"></a>
+### Nested Schema for `graphs.visualization.heatmap_promql.y_axis_settings.max`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `value` (Number) Fixed numeric axis bound value
+
+
+<a id="nestedatt--graphs--visualization--heatmap_promql--y_axis_settings--min"></a>
+### Nested Schema for `graphs.visualization.heatmap_promql.y_axis_settings.min`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `value` (Number) Fixed numeric axis bound value
+
+
+<a id="nestedatt--graphs--visualization--heatmap_promql--y_axis_settings--scale"></a>
+### Nested Schema for `graphs.visualization.heatmap_promql.y_axis_settings.scale`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `exponent` (Number) Exponent used by the power scale
 
 
 
@@ -1796,26 +2161,23 @@ Optional:
 
 Required:
 
-- `query` (String)
+- `query` (String) Query that selects logs for the list
 
 Optional:
 
-- `default_sorting` (Attributes List) Default sorting applied to the list widget (see [below for nested schema](#nestedatt--graphs--visualization--list--default_sorting))
-- `is_cell_wrapped` (Boolean) Whether cell contents wrap instead of being truncated
-- `list_columns` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--list--list_columns))
-- `list_columns_size` (Map of Number) Column widths keyed by column id
-
-Read-Only:
-
-- `type` (String)
+- `default_sorting` (Attributes List) Default sorting applied to a list widget. Optional on create or update for log, span, RUM event, or connection list widgets. Users can still change sorting by selecting columns in the rendered list. (see [below for nested schema](#nestedatt--graphs--visualization--list--default_sorting))
+- `is_cell_wrapped` (Boolean) Whether list widget cell text wraps instead of truncating. Applies to list widgets. Optional; omit or set false to use truncated cells.
+- `list_columns` (Attributes List) Custom columns to display for each log. Omit it and the list renders no columns: there is no default set. (see [below for nested schema](#nestedatt--graphs--visualization--list--list_columns))
+- `list_columns_aliases` (Map of String) Column headers, keyed by the `attribute` of the matching `listColumns` entry. A column without an entry shows its attribute; an empty string shows an empty header. An entry whose key matches no column has no effect.
+- `list_columns_size` (Map of Number) List column widths in pixels, keyed by the `attribute` of the matching `listColumns` entry. Columns without an entry keep their default width.
 
 <a id="nestedatt--graphs--visualization--list--default_sorting"></a>
 ### Nested Schema for `graphs.visualization.list.default_sorting`
 
 Required:
 
-- `desc` (Boolean) Sort direction: true for descending order, false for ascending
-- `id` (String) Column attribute used for the default list sort
+- `desc` (Boolean) Sort direction for the default list sort. Set `true` for descending order or `false` for ascending order.
+- `id` (String) Column attribute used for the default list sort. Set this to an attribute in `listColumns` or a built-in list column for the selected list source.
 
 
 <a id="nestedatt--graphs--visualization--list--list_columns"></a>
@@ -1823,11 +2185,11 @@ Required:
 
 Required:
 
-- `attribute` (String)
+- `attribute` (String) Attribute (log field or database row column) displayed as a column in the list
 
 Optional:
 
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list--list_columns--normalizer))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--list--list_columns--normalizer))
 
 <a id="nestedatt--graphs--visualization--list--list_columns--normalizer"></a>
 ### Nested Schema for `graphs.visualization.list.list_columns.normalizer`
@@ -1838,7 +2200,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -1848,27 +2210,24 @@ Optional:
 
 Required:
 
-- `connection_id` (String) The ID of the connection to use to query the datastore
-- `query` (String) Read-only SQL query to execute against the connection
+- `connection_id` (String) The ID of the connection to use to query the datastore.
+- `query` (String) The read-only SQL query to execute against the connection.
 
 Optional:
 
-- `default_sorting` (Attributes List) Default sorting applied to the list widget (see [below for nested schema](#nestedatt--graphs--visualization--list_connection--default_sorting))
-- `is_cell_wrapped` (Boolean) Whether cell contents wrap instead of being truncated
-- `list_columns` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--list_connection--list_columns))
-- `list_columns_size` (Map of Number) Column widths keyed by column id
-
-Read-Only:
-
-- `type` (String)
+- `default_sorting` (Attributes List) Default sorting applied to a list widget. Optional on create or update for log, span, RUM event, or connection list widgets. Users can still change sorting by selecting columns in the rendered list. (see [below for nested schema](#nestedatt--graphs--visualization--list_connection--default_sorting))
+- `is_cell_wrapped` (Boolean) Whether list widget cell text wraps instead of truncating. Applies to connection list widgets. Optional; omit or set false to use truncated cells.
+- `list_columns` (Attributes List) Custom columns to display for each database row. Omit it and the list renders no columns: there is no default set. (see [below for nested schema](#nestedatt--graphs--visualization--list_connection--list_columns))
+- `list_columns_aliases` (Map of String) Column headers, keyed by the `attribute` of the matching `listColumns` entry. A column without an entry shows its attribute; an empty string shows an empty header. An entry whose key matches no column has no effect.
+- `list_columns_size` (Map of Number) List column widths in pixels, keyed by the `attribute` of the matching `listColumns` entry. Columns without an entry keep their default width.
 
 <a id="nestedatt--graphs--visualization--list_connection--default_sorting"></a>
 ### Nested Schema for `graphs.visualization.list_connection.default_sorting`
 
 Required:
 
-- `desc` (Boolean) Sort direction: true for descending order, false for ascending
-- `id` (String) Column attribute used for the default list sort
+- `desc` (Boolean) Sort direction for the default list sort. Set `true` for descending order or `false` for ascending order.
+- `id` (String) Column attribute used for the default list sort. Set this to an attribute in `listColumns` or a built-in list column for the selected list source.
 
 
 <a id="nestedatt--graphs--visualization--list_connection--list_columns"></a>
@@ -1876,11 +2235,11 @@ Required:
 
 Required:
 
-- `attribute` (String)
+- `attribute` (String) Attribute (log field or database row column) displayed as a column in the list
 
 Optional:
 
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list_connection--list_columns--normalizer))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--list_connection--list_columns--normalizer))
 
 <a id="nestedatt--graphs--visualization--list_connection--list_columns--normalizer"></a>
 ### Nested Schema for `graphs.visualization.list_connection.list_columns.normalizer`
@@ -1891,7 +2250,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -1907,10 +2266,6 @@ Optional:
 
 - `layout` (String) Layout used to render log patterns
 
-Read-Only:
-
-- `type` (String)
-
 
 <a id="nestedatt--graphs--visualization--list_rum"></a>
 ### Nested Schema for `graphs.visualization.list_rum`
@@ -1921,22 +2276,19 @@ Required:
 
 Optional:
 
-- `default_sorting` (Attributes List) Default sorting applied to the list widget (see [below for nested schema](#nestedatt--graphs--visualization--list_rum--default_sorting))
-- `is_cell_wrapped` (Boolean) Whether cell contents wrap instead of being truncated
-- `list_columns` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--list_rum--list_columns))
-- `list_columns_size` (Map of Number) Column widths keyed by column id
-
-Read-Only:
-
-- `type` (String)
+- `default_sorting` (Attributes List) Default sorting applied to a list widget. Optional on create or update for log, span, RUM event, or connection list widgets. Users can still change sorting by selecting columns in the rendered list. (see [below for nested schema](#nestedatt--graphs--visualization--list_rum--default_sorting))
+- `is_cell_wrapped` (Boolean) Whether list widget cell text wraps instead of truncating. Applies to RUM event list widgets. Optional; omit or set false to use truncated cells.
+- `list_columns` (Attributes List) Custom columns to display for each RUM event. Set attributes without their stream prefix, e.g. `view.name` rather than `events.view.name`. Omit it and the list renders no columns: there is no default set. (see [below for nested schema](#nestedatt--graphs--visualization--list_rum--list_columns))
+- `list_columns_aliases` (Map of String) Column headers, keyed by the `attribute` of the matching `listColumns` entry. A column without an entry shows its attribute; an empty string shows an empty header. An entry whose key matches no column has no effect.
+- `list_columns_size` (Map of Number) List column widths in pixels, keyed by the `attribute` of the matching `listColumns` entry. Columns without an entry keep their default width.
 
 <a id="nestedatt--graphs--visualization--list_rum--default_sorting"></a>
 ### Nested Schema for `graphs.visualization.list_rum.default_sorting`
 
 Required:
 
-- `desc` (Boolean) Sort direction: true for descending order, false for ascending
-- `id` (String) Column attribute used for the default list sort
+- `desc` (Boolean) Sort direction for the default list sort. Set `true` for descending order or `false` for ascending order.
+- `id` (String) Column attribute used for the default list sort. Set this to an attribute in `listColumns` or a built-in list column for the selected list source.
 
 
 <a id="nestedatt--graphs--visualization--list_rum--list_columns"></a>
@@ -1944,11 +2296,11 @@ Required:
 
 Required:
 
-- `attribute` (String)
+- `attribute` (String) Attribute (log field or database row column) displayed as a column in the list
 
 Optional:
 
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list_rum--list_columns--normalizer))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--list_rum--list_columns--normalizer))
 
 <a id="nestedatt--graphs--visualization--list_rum--list_columns--normalizer"></a>
 ### Nested Schema for `graphs.visualization.list_rum.list_columns.normalizer`
@@ -1959,7 +2311,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -1969,26 +2321,23 @@ Optional:
 
 Required:
 
-- `query` (String)
+- `query` (String) Query that selects trace spans for the list
 
 Optional:
 
-- `default_sorting` (Attributes List) Default sorting applied to the list widget (see [below for nested schema](#nestedatt--graphs--visualization--list_spans--default_sorting))
-- `is_cell_wrapped` (Boolean) Whether cell contents wrap instead of being truncated
-- `list_columns` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--list_spans--list_columns))
-- `list_columns_size` (Map of Number) Column widths keyed by column id
-
-Read-Only:
-
-- `type` (String)
+- `default_sorting` (Attributes List) Default sorting applied to a list widget. Optional on create or update for log, span, RUM event, or connection list widgets. Users can still change sorting by selecting columns in the rendered list. (see [below for nested schema](#nestedatt--graphs--visualization--list_spans--default_sorting))
+- `is_cell_wrapped` (Boolean) Whether list widget cell text wraps instead of truncating. Applies to span list widgets. Optional; omit or set false to use truncated cells.
+- `list_columns` (Attributes List) Custom columns to display for each span. Omit it and the list renders no columns: there is no default set. (see [below for nested schema](#nestedatt--graphs--visualization--list_spans--list_columns))
+- `list_columns_aliases` (Map of String) Column headers, keyed by the `attribute` of the matching `listColumns` entry. A column without an entry shows its attribute; an empty string shows an empty header. An entry whose key matches no column has no effect.
+- `list_columns_size` (Map of Number) List column widths in pixels, keyed by the `attribute` of the matching `listColumns` entry. Columns without an entry keep their default width.
 
 <a id="nestedatt--graphs--visualization--list_spans--default_sorting"></a>
 ### Nested Schema for `graphs.visualization.list_spans.default_sorting`
 
 Required:
 
-- `desc` (Boolean) Sort direction: true for descending order, false for ascending
-- `id` (String) Column attribute used for the default list sort
+- `desc` (Boolean) Sort direction for the default list sort. Set `true` for descending order or `false` for ascending order.
+- `id` (String) Column attribute used for the default list sort. Set this to an attribute in `listColumns` or a built-in list column for the selected list source.
 
 
 <a id="nestedatt--graphs--visualization--list_spans--list_columns"></a>
@@ -1996,11 +2345,11 @@ Required:
 
 Required:
 
-- `attribute` (String)
+- `attribute` (String) Attribute (log field or database row column) displayed as a column in the list
 
 Optional:
 
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--list_spans--list_columns--normalizer))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--list_spans--list_columns--normalizer))
 
 <a id="nestedatt--graphs--visualization--list_spans--list_columns--normalizer"></a>
 ### Nested Schema for `graphs.visualization.list_spans.list_columns.normalizer`
@@ -2011,7 +2360,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -2019,19 +2368,12 @@ Optional:
 <a id="nestedatt--graphs--visualization--note"></a>
 ### Nested Schema for `graphs.visualization.note`
 
-Required:
-
-- `note` (String)
-
 Optional:
 
-- `note_align` (String)
-- `note_color` (String)
-- `note_justify_content` (String)
-
-Read-Only:
-
-- `type` (String)
+- `note` (String) Markdown-compatible text shown in the note
+- `note_align` (String) Flex alignment keyword used for widget layout
+- `note_color` (String) Background color used to render the note
+- `note_justify_content` (String) Flex alignment keyword used for widget layout
 
 
 <a id="nestedatt--graphs--visualization--pie"></a>
@@ -2039,39 +2381,35 @@ Read-Only:
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie--aliases))
-- `custom_link` (Attributes) Custom link added to the widget context menu (see [below for nested schema](#nestedatt--graphs--visualization--pie--custom_link))
-- `formula` (String)
-- `group_by` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--pie--group_by))
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--pie--aliases))
+- `custom_link` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie--custom_link))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--pie--group_by))
 - `group_by_mode` (String) `absolute` keeps each group at its own value; `relative` shows it as a percentage of the ungrouped total (defaults to absolute)
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-- `visible_series` (List of Boolean)
-
-Read-Only:
-
-- `type` (String)
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--pie--normalizer))
+- `precision` (String)
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
 
 <a id="nestedatt--graphs--visualization--pie--queries"></a>
 ### Nested Schema for `graphs.visualization.pie.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--pie--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--pie--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.pie.queries.aggregate`
@@ -2091,7 +2429,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--pie--queries--aggregate--count"></a>
@@ -2099,7 +2437,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--pie--queries--aggregate--max"></a>
@@ -2107,7 +2445,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--pie--queries--aggregate--min"></a>
@@ -2115,7 +2453,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--pie--queries--aggregate--percentile"></a>
@@ -2123,8 +2461,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--pie--queries--aggregate--sum"></a>
@@ -2132,7 +2470,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--pie--queries--aggregate--unique_count"></a>
@@ -2140,7 +2478,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -2169,9 +2507,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -2180,8 +2518,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--pie--custom_link"></a>
@@ -2201,13 +2539,13 @@ Optional:
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
 
 
 <a id="nestedatt--graphs--visualization--pie--normalizer"></a>
@@ -2219,7 +2557,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -2228,16 +2566,25 @@ Optional:
 
 Required:
 
-- `connection_id` (String) The ID of the connection to use to query the datastore
-- `queries` (List of String) Read-only SQL queries to execute against the connection
+- `connection_id` (String) The ID of the connection to use to query the datastore.
+- `queries` (List of String)
 
 Optional:
 
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--pie_connection--normalizer))
 
-Read-Only:
+<a id="nestedatt--graphs--visualization--pie_connection--normalizer"></a>
+### Nested Schema for `graphs.visualization.pie_connection.normalizer`
+
+Required:
 
 - `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
 
 
 <a id="nestedatt--graphs--visualization--pie_promql"></a>
@@ -2245,26 +2592,22 @@ Read-Only:
 
 Required:
 
-- `queries` (List of String) PromQL expressions configured for this widget
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie_promql--aliases))
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--pie_promql--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-
-Read-Only:
-
-- `type` (String)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--pie_promql--aliases))
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--pie_promql--normalizer))
+- `precision` (String)
 
 <a id="nestedatt--graphs--visualization--pie_promql--aliases"></a>
 ### Nested Schema for `graphs.visualization.pie_promql.aliases`
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--pie_promql--normalizer"></a>
@@ -2276,7 +2619,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -2285,38 +2628,33 @@ Optional:
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value--aliases))
-- `background_mode` (String)
-- `conditions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--query_value--conditions))
-- `formula` (String)
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-- `visible_series` (List of Boolean)
-
-Read-Only:
-
-- `type` (String)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--query_value--aliases))
+- `background_mode` (String) Controls whether the widget uses a solid or transparent background
+- `conditions` (Attributes List) Conditional formatting rules applied to the raw query value, before the unit is applied (see [below for nested schema](#nestedatt--graphs--visualization--query_value--conditions))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--query_value--normalizer))
+- `precision` (String)
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
 
 <a id="nestedatt--graphs--visualization--query_value--queries"></a>
 ### Nested Schema for `graphs.visualization.query_value.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--query_value--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--query_value--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.query_value.queries.aggregate`
@@ -2336,7 +2674,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--query_value--queries--aggregate--count"></a>
@@ -2344,7 +2682,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--query_value--queries--aggregate--max"></a>
@@ -2352,7 +2690,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--query_value--queries--aggregate--min"></a>
@@ -2360,7 +2698,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--query_value--queries--aggregate--percentile"></a>
@@ -2368,8 +2706,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--query_value--queries--aggregate--sum"></a>
@@ -2377,7 +2715,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--query_value--queries--aggregate--unique_count"></a>
@@ -2385,7 +2723,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -2414,9 +2752,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -2425,8 +2763,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--query_value--conditions"></a>
@@ -2434,9 +2772,9 @@ Optional:
 
 Required:
 
-- `color` (String)
-- `operator` (String)
-- `value` (Number)
+- `color` (String) Color applied when the condition is met
+- `operator` (String) Comparator used to evaluate the metric value
+- `value` (Number) Threshold value used when evaluating the operator
 
 
 <a id="nestedatt--graphs--visualization--query_value--normalizer"></a>
@@ -2448,7 +2786,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -2457,29 +2795,24 @@ Optional:
 
 Required:
 
-- `connection_id` (String) The ID of the connection to use to query the datastore
-- `queries` (List of String) Read-only SQL queries to execute against the connection
+- `connection_id` (String) The ID of the connection to use to query the datastore.
+- `queries` (List of String)
 
 Optional:
 
-- `background_mode` (String)
-- `conditions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_connection--conditions))
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_connection--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-
-Read-Only:
-
-- `type` (String)
+- `background_mode` (String) Controls whether the widget uses a solid or transparent background
+- `conditions` (Attributes List) Conditional formatting rules applied to the raw query value, before the unit is applied (see [below for nested schema](#nestedatt--graphs--visualization--query_value_connection--conditions))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--query_value_connection--normalizer))
+- `precision` (String)
 
 <a id="nestedatt--graphs--visualization--query_value_connection--conditions"></a>
 ### Nested Schema for `graphs.visualization.query_value_connection.conditions`
 
 Required:
 
-- `color` (String)
-- `operator` (String)
-- `value` (Number)
+- `color` (String) Color applied when the condition is met
+- `operator` (String) Comparator used to evaluate the metric value
+- `value` (Number) Threshold value used when evaluating the operator
 
 
 <a id="nestedatt--graphs--visualization--query_value_connection--normalizer"></a>
@@ -2491,7 +2824,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -2500,28 +2833,23 @@ Optional:
 
 Required:
 
-- `queries` (List of String) PromQL expressions configured for this widget
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql--aliases))
-- `background_mode` (String)
-- `conditions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql--conditions))
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-
-Read-Only:
-
-- `type` (String)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql--aliases))
+- `background_mode` (String) Controls whether the widget uses a solid or transparent background
+- `conditions` (Attributes List) Conditional formatting rules applied to the raw query value, before the unit is applied (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql--conditions))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql--normalizer))
+- `precision` (String)
 
 <a id="nestedatt--graphs--visualization--query_value_promql--aliases"></a>
 ### Nested Schema for `graphs.visualization.query_value_promql.aliases`
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--query_value_promql--conditions"></a>
@@ -2529,9 +2857,9 @@ Optional:
 
 Required:
 
-- `color` (String)
-- `operator` (String)
-- `value` (Number)
+- `color` (String) Color applied when the condition is met
+- `operator` (String) Comparator used to evaluate the metric value
+- `value` (Number) Threshold value used when evaluating the operator
 
 
 <a id="nestedatt--graphs--visualization--query_value_promql--normalizer"></a>
@@ -2543,7 +2871,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -2557,21 +2885,31 @@ Required:
 Optional:
 
 - `filters` (Attributes) Narrows the SLOs the widget covers. Omit it, or any of its fields, to apply no filter. (see [below for nested schema](#nestedatt--graphs--visualization--slo--filters))
-- `organize_by` (Attributes) Groups the results by owning team, or by the value of a tag key or group-by field. Omit it to list results ungrouped. (see [below for nested schema](#nestedatt--graphs--visualization--slo--organize_by))
+- `organize_by` (Attributes) Groups the results by SLO, by owning team, or by the value of a tag key or group-by field. Omit it to list results ungrouped. Only the `table` section is grouped, so include `table` in `display`. (see [below for nested schema](#nestedatt--graphs--visualization--slo--organize_by))
 - `slo_id` (String) Id of the SLO to display. Omit it to cover every SLO that matches `filters`.
-
-Read-Only:
-
-- `type` (String)
 
 <a id="nestedatt--graphs--visualization--slo--filters"></a>
 ### Nested Schema for `graphs.visualization.slo.filters`
 
 Optional:
 
+- `keys` (Attributes List) Keep only the results matching every key filter. A result's values for a key are its group-by value when its SLO groups by that field, and its SLO's tag values for that key. A result matches when one of its values is in `values`, or, with `exclude: true`, when none is; a result with no value for the key only matches an exclusion. (see [below for nested schema](#nestedatt--graphs--visualization--slo--filters--keys))
 - `owners` (Attributes) Restrict results to SLOs owned by any of these team IDs (see [below for nested schema](#nestedatt--graphs--visualization--slo--filters--owners))
 - `statuses` (Attributes) Keep only the results whose status is one of these values. A result is one cluster of an ungrouped SLO, or one group of a grouped SLO. (see [below for nested schema](#nestedatt--graphs--visualization--slo--filters--statuses))
 - `tags` (Attributes) Restrict results to SLOs that have at least one of the listed key/value tags (see [below for nested schema](#nestedatt--graphs--visualization--slo--filters--tags))
+
+<a id="nestedatt--graphs--visualization--slo--filters--keys"></a>
+### Nested Schema for `graphs.visualization.slo.filters.keys`
+
+Required:
+
+- `key` (String) Group-by field or tag key to filter on, such as `context.team`
+- `values` (List of String) Values compared with the result's group-by value and its SLO's tag values for `key`
+
+Optional:
+
+- `exclude` (Boolean) If true, keep the results with none of these values instead of those with at least one
+
 
 <a id="nestedatt--graphs--visualization--slo--filters--owners"></a>
 ### Nested Schema for `graphs.visualization.slo.filters.owners`
@@ -2590,7 +2928,7 @@ Optional:
 
 Required:
 
-- `values` (List of String) Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed. Statuses: healthy (meeting the target), breached (breaching it), or no_data (not evaluated yet).
+- `values` (List of String) Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed.
 
 Optional:
 
@@ -2613,8 +2951,8 @@ Optional:
 
 Required:
 
-- `key` (String) Tag key
-- `value` (String) Tag value. Leading or trailing whitespace is rejected.
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.
 
 
 
@@ -2622,13 +2960,27 @@ Required:
 <a id="nestedatt--graphs--visualization--slo--organize_by"></a>
 ### Nested Schema for `graphs.visualization.slo.organize_by`
 
-Required:
-
-- `type` (String) `team` groups the results by the team owning their SLO. `key` groups them by the value of `key`.
-
 Optional:
 
-- `key` (String) Tag key or group-by field to group by, such as `env` or `context.team`. Required when `type` is `key`, and not allowed otherwise. A result falls under each value it has for this key: its group-by value when its SLO groups by this field, and its SLO's tag values for this key. Results with no value for the key are not shown.
+- `key` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--slo--organize_by--key))
+- `slo` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--slo--organize_by--slo))
+- `team` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--slo--organize_by--team))
+
+<a id="nestedatt--graphs--visualization--slo--organize_by--key"></a>
+### Nested Schema for `graphs.visualization.slo.organize_by.key`
+
+Required:
+
+- `key` (String) Tag key or group-by field to group by, such as `env` or `context.team`. A result falls under each value it has for this key: its group-by value when its SLO groups by this field, and its SLO's tag values for this key. Results with no value for the key are not shown.
+
+
+<a id="nestedatt--graphs--visualization--slo--organize_by--slo"></a>
+### Nested Schema for `graphs.visualization.slo.organize_by.slo`
+
+
+<a id="nestedatt--graphs--visualization--slo--organize_by--team"></a>
+### Nested Schema for `graphs.visualization.slo.organize_by.team`
+
 
 
 
@@ -2639,10 +2991,6 @@ Required:
 
 - `slo_id` (String) Id of the SLO to display
 
-Read-Only:
-
-- `type` (String)
-
 
 <a id="nestedatt--graphs--visualization--slo_uptime"></a>
 ### Nested Schema for `graphs.visualization.slo_uptime`
@@ -2651,61 +2999,53 @@ Required:
 
 - `slo_id` (String) Id of the SLO to display
 
-Read-Only:
-
-- `type` (String)
-
 
 <a id="nestedatt--graphs--visualization--table"></a>
 ### Nested Schema for `graphs.visualization.table`
 
 Required:
 
-- `columns` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--table--columns))
+- `columns` (Attributes List) Each column defines an independent aggregation displayed as a table column (see [below for nested schema](#nestedatt--graphs--visualization--table--columns))
 
 Optional:
 
-- `column_sizes` (Map of Number) Table column widths in pixels, keyed by column id: `label` for the grouping column and `col-<index>` for each entry in `columns`. Columns without an entry keep their default width.
-- `custom_link` (Attributes) Custom link added to the widget context menu (see [below for nested schema](#nestedatt--graphs--visualization--table--custom_link))
+- `column_sizes` (Map of Number) Table column widths in pixels, keyed by column id: `label` for the grouping column and `col-<index>` for each entry in `columns`, counting from 0. Columns without an entry keep their default width.
+- `custom_link` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--table--custom_link))
 - `default_sorting` (Attributes List) Default sorting applied to a table widget. Column IDs are `label` for the grouping column and `col-<index>` for each entry in `columns`. Users can still change sorting by selecting columns in the rendered table. (see [below for nested schema](#nestedatt--graphs--visualization--table--default_sorting))
-- `group_by` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--table--group_by))
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--table--group_by))
 - `group_by_mode` (String) `absolute` keeps each group at its own value; `relative` shows it as a percentage of the ungrouped total (defaults to absolute)
-
-Read-Only:
-
-- `type` (String)
 
 <a id="nestedatt--graphs--visualization--table--columns"></a>
 ### Nested Schema for `graphs.visualization.table.columns`
 
 Required:
 
-- `name` (String)
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries))
-- `source` (String)
+- `name` (String) Display name of the table column
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--aliases))
-- `formula` (String)
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--normalizer))
-- `precision` (Number)
-- `visible_series` (List of Boolean)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--aliases))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--normalizer))
+- `precision` (String)
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
 
 <a id="nestedatt--graphs--visualization--table--columns--queries"></a>
 ### Nested Schema for `graphs.visualization.table.columns.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--table--columns--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--table--columns--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.table.columns.queries.aggregate`
@@ -2725,7 +3065,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--table--columns--queries--aggregate--count"></a>
@@ -2733,7 +3073,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--table--columns--queries--aggregate--max"></a>
@@ -2741,7 +3081,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--table--columns--queries--aggregate--min"></a>
@@ -2749,7 +3089,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--table--columns--queries--aggregate--percentile"></a>
@@ -2757,8 +3097,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--table--columns--queries--aggregate--sum"></a>
@@ -2766,7 +3106,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--table--columns--queries--aggregate--unique_count"></a>
@@ -2774,7 +3114,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -2803,9 +3143,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -2814,8 +3154,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--table--columns--normalizer"></a>
@@ -2827,7 +3167,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -2849,7 +3189,7 @@ Optional:
 Required:
 
 - `desc` (Boolean) Whether the sort is descending
-- `id` (String) ID of the column to sort by
+- `id` (String) ID of the column to sort by: `label` for the grouping column, or `col-<index>` with the zero-based position of the entry in `columns`.
 
 
 <a id="nestedatt--graphs--visualization--table--group_by"></a>
@@ -2857,13 +3197,211 @@ Required:
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
+
+
+
+<a id="nestedatt--graphs--visualization--timeline"></a>
+### Nested Schema for `graphs.visualization.timeline`
+
+Required:
+
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries))
+- `sections` (Attributes List) Rules that assign each time bucket to a state. Among the sections whose condition the value matches, the one whose `value` is closest to it applies, so `> 5` overrides `> 0` above 5 regardless of order. `not_equal` sections apply only when nothing else matches, and ties go to the earlier section. Buckets that match no section are shown in a neutral color. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--sections))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
+
+Optional:
+
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--aliases))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--group_by))
+- `group_by_mode` (String) `absolute` keeps each group at its own value; `relative` shows it as a percentage of the ungrouped total (defaults to absolute)
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--normalizer))
+- `precision` (String)
+- `should_fill_empty_buckets` (Boolean) When true, shows each time bucket without a value in the state of the closest earlier bucket that has one, up to the end of the time range. Buckets before the first value stay empty. Defaults to `false`. While it is on, a source that stops reporting keeps showing its last state.
+- `time_bucket` (Attributes) Time bucket width for time-based chart widgets. Optional; when present, `time` and `metric` together define the bucket width. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--time_bucket))
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
+
+<a id="nestedatt--graphs--visualization--timeline--queries"></a>
+### Nested Schema for `graphs.visualization.timeline.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--aggregate--unique_count))
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate--average"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate--count"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate--max"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate--min"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate--percentile"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate--sum"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--aggregate--unique_count"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--fill"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--graphs--visualization--timeline--queries--fill--mode))
+
+<a id="nestedatt--graphs--visualization--timeline--queries--fill--mode"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--graphs--visualization--timeline--queries--functions"></a>
+### Nested Schema for `graphs.visualization.timeline.queries.functions`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
+
+
+
+<a id="nestedatt--graphs--visualization--timeline--sections"></a>
+### Nested Schema for `graphs.visualization.timeline.sections`
+
+Required:
+
+- `color` (String) Color of the time buckets in this section
+- `operator` (String) Comparator used to evaluate each time bucket value against `value`
+- `value` (Number) Bound of the section, compared with `operator`
+
+Optional:
+
+- `name` (String) Name of the state, shown in the legend
+
+
+<a id="nestedatt--graphs--visualization--timeline--aliases"></a>
+### Nested Schema for `graphs.visualization.timeline.aliases`
+
+Optional:
+
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
+
+
+<a id="nestedatt--graphs--visualization--timeline--group_by"></a>
+### Nested Schema for `graphs.visualization.timeline.group_by`
+
+Required:
+
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
+
+Optional:
+
+- `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
+- `sort_order` (String) Sort direction: ascending or descending.
+
+
+<a id="nestedatt--graphs--visualization--timeline--normalizer"></a>
+### Nested Schema for `graphs.visualization.timeline.normalizer`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
+
+<a id="nestedatt--graphs--visualization--timeline--time_bucket"></a>
+### Nested Schema for `graphs.visualization.timeline.time_bucket`
+
+Required:
+
+- `metric` (String) Unit used to measure the bucket width
+- `time` (Number) Numeric count of `metric` units in each bucket. Required when `timeBucket` is present.
 
 
 
@@ -2872,44 +3410,41 @@ Optional:
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--aliases))
-- `custom_link` (Attributes) Custom link added to the widget context menu (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--custom_link))
-- `formula` (String)
-- `group_by` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--group_by))
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--aliases))
+- `custom_link` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--custom_link))
+- `events_overlay` (Attributes) Events displayed on top of the chart, over its time axis, so they can be correlated with the plotted data. A widget carries at most one overlay, and each kind of overlay carries its own settings. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--events_overlay))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--group_by))
 - `group_by_mode` (String) `absolute` keeps each group at its own value; `relative` shows it as a percentage of the ungrouped total (defaults to absolute)
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `line_style_options` (Attributes Map) Line style of each series, keyed by 1-based query index. The last index is the formula when there is one. For widgets with a single query, only the `1` entry is read and it applies to every series. Defaults to regular. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--line_style_options))
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `line_style_options` (Attributes Map) Line style of each series, keyed by 1-based query index. The last index is the formula when there is one. Each entry is `{groupId, lineStyle}`, where `groupId` is `_q<n>` for query n or `_value` for the formula. For widgets with a single query, only the `1` entry is read and it applies to every series. Defaults to regular. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--line_style_options))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--normalizer))
+- `precision` (String)
 - `smoothing` (Boolean) Whether to apply automatic smoothing to the rendered timeseries
 - `thresholds` (Attributes List) Threshold markers displayed on the chart (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--thresholds))
-- `time_bucket` (Attributes) Groups time-series data into fixed-size time buckets (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--time_bucket))
-- `visible_series` (List of Boolean)
-- `y_axis_settings` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings))
-
-Read-Only:
-
-- `type` (String)
+- `time_bucket` (Attributes) Time bucket width for time-based chart widgets. Optional; when present, `time` and `metric` together define the bucket width. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--time_bucket))
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings))
 
 <a id="nestedatt--graphs--visualization--timeseries--queries"></a>
 ### Nested Schema for `graphs.visualization.timeseries.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--timeseries--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.timeseries.queries.aggregate`
@@ -2929,7 +3464,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--timeseries--queries--aggregate--count"></a>
@@ -2937,7 +3472,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--timeseries--queries--aggregate--max"></a>
@@ -2945,7 +3480,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--timeseries--queries--aggregate--min"></a>
@@ -2953,7 +3488,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--timeseries--queries--aggregate--percentile"></a>
@@ -2961,8 +3496,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--timeseries--queries--aggregate--sum"></a>
@@ -2970,7 +3505,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--timeseries--queries--aggregate--unique_count"></a>
@@ -2978,7 +3513,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -3007,9 +3542,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -3018,8 +3553,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--timeseries--custom_link"></a>
@@ -3034,18 +3569,67 @@ Optional:
 - `label` (String) Text of the entry added to the widget context menu. Defaults to "Open custom link" when omitted.
 
 
+<a id="nestedatt--graphs--visualization--timeseries--events_overlay"></a>
+### Nested Schema for `graphs.visualization.timeseries.events_overlay`
+
+Optional:
+
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--events_overlay--logs))
+- `ongoing_alerts` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--events_overlay--ongoing_alerts))
+- `service_deployments` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--events_overlay--service_deployments))
+
+<a id="nestedatt--graphs--visualization--timeseries--events_overlay--logs"></a>
+### Nested Schema for `graphs.visualization.timeseries.events_overlay.logs`
+
+Optional:
+
+- `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
+
+
+<a id="nestedatt--graphs--visualization--timeseries--events_overlay--ongoing_alerts"></a>
+### Nested Schema for `graphs.visualization.timeseries.events_overlay.ongoing_alerts`
+
+Optional:
+
+- `alert_types` (List of String) Kinds of alert drawn over the chart. Both monitor and SLO alerts are drawn when omitted. On its own, it does not make the overlay draw: set `query` or a filter too.
+- `filters` (Attributes) Narrows the drawn alerts. An alert must match every listed filter, and a filter matches when the alert has any of its values. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--events_overlay--ongoing_alerts--filters))
+- `query` (String) Case-insensitive substring matched against the alert, the same way the Ongoing alerts page matches its search box. An empty string matches every alert. Nothing is drawn unless `query` or at least one filter is set.
+
+<a id="nestedatt--graphs--visualization--timeseries--events_overlay--ongoing_alerts--filters"></a>
+### Nested Schema for `graphs.visualization.timeseries.events_overlay.ongoing_alerts.filters`
+
+Optional:
+
+- `cluster` (List of String) IDs of the clusters the alert was raised on. Alerts raised on no cluster are always drawn.
+- `priority` (List of Number) Priorities the alert was raised at. A monitor alert takes its priority from the monitor, an SLO alert from the SLO alert that fired.
+- `team` (List of String) Names of the teams owning the monitor, or the SLO for an SLO alert. Names rather than IDs, matching how the Ongoing alerts page filters by owner.
+- `triggered_by` (List of String) Group-by dimensions that raised the alert, each formatted as `key:value`. An alert matches when any of its triggering dimensions is listed.
+
+
+
+<a id="nestedatt--graphs--visualization--timeseries--events_overlay--service_deployments"></a>
+### Nested Schema for `graphs.visualization.timeseries.events_overlay.service_deployments`
+
+Optional:
+
+- `env` (String) Environment whose deployments are drawn. Deployments from every environment are drawn when omitted.
+- `services` (List of String) OpenTelemetry service names whose deployments are drawn. Nothing is drawn until at least one service is set.
+- `teams` (List of String) IDs of the teams whose services the app offers in its Services picker. It does not select what is drawn: the overlay draws only the services listed in `services`.
+
+
+
 <a id="nestedatt--graphs--visualization--timeseries--group_by"></a>
 ### Nested Schema for `graphs.visualization.timeseries.group_by`
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
 
 
 <a id="nestedatt--graphs--visualization--timeseries--line_style_options"></a>
@@ -3066,7 +3650,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 <a id="nestedatt--graphs--visualization--timeseries--thresholds"></a>
@@ -3075,7 +3659,13 @@ Optional:
 Required:
 
 - `level` (String) Level applied to the threshold marker
-- `value` (Number) Y-axis value where the threshold marker is placed
+
+Optional:
+
+- `max` (Number) Range markers: y-axis value where the range ends. Omitted, the range has no upper bound.
+- `min` (Number) Range markers: y-axis value where the range starts. Omitted, the range has no lower bound.
+- `type` (String) Kind of marker. Markers without a type are lines.
+- `value` (Number) Line markers: y-axis value where the line is drawn
 
 
 <a id="nestedatt--graphs--visualization--timeseries--time_bucket"></a>
@@ -3083,8 +3673,8 @@ Required:
 
 Required:
 
-- `metric` (String)
-- `time` (Number)
+- `metric` (String) Unit used to measure the bucket width
+- `time` (Number) Numeric count of `metric` units in each bucket. Required when `timeBucket` is present.
 
 
 <a id="nestedatt--graphs--visualization--timeseries--y_axis_settings"></a>
@@ -3092,10 +3682,10 @@ Required:
 
 Required:
 
-- `always_include_zero` (Boolean)
-- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings--min))
-- `scale` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings--scale))
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--timeseries--y_axis_settings--scale))
 
 <a id="nestedatt--graphs--visualization--timeseries--y_axis_settings--max"></a>
 ### Nested Schema for `graphs.visualization.timeseries.y_axis_settings.max`
@@ -3106,7 +3696,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--timeseries--y_axis_settings--min"></a>
@@ -3118,7 +3708,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--timeseries--y_axis_settings--scale"></a>
@@ -3130,7 +3720,7 @@ Required:
 
 Optional:
 
-- `exponent` (Number)
+- `exponent` (Number) Exponent used by the power scale
 
 
 
@@ -3140,19 +3730,66 @@ Optional:
 
 Required:
 
-- `connection_id` (String) The ID of the connection to use to query the datastore
-- `queries` (List of String) Read-only SQL queries to execute against the connection
+- `connection_id` (String) The ID of the connection to use to query the datastore.
+- `queries` (List of String)
 
 Optional:
 
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `line_style_options` (Attributes Map) Line style of each series, keyed by 1-based query index. The last index is the formula when there is one. For widgets with a single query, only the `1` entry is read and it applies to every series. Defaults to regular. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--line_style_options))
+- `events_overlay` (Attributes) Events displayed on top of the chart, over its time axis, so they can be correlated with the plotted data. A widget carries at most one overlay, and each kind of overlay carries its own settings. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--events_overlay))
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `line_style_options` (Attributes Map) Line style of each series, keyed by 1-based query index. The last index is the formula when there is one. Each entry is `{groupId, lineStyle}`, where `groupId` is `_q<n>` for query n or `_value` for the formula. For widgets with a single query, only the `1` entry is read and it applies to every series. Defaults to regular. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--line_style_options))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--normalizer))
 - `thresholds` (Attributes List) Threshold markers displayed on the chart (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--thresholds))
-- `y_axis_settings` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings))
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings))
 
-Read-Only:
+<a id="nestedatt--graphs--visualization--timeseries_connection--events_overlay"></a>
+### Nested Schema for `graphs.visualization.timeseries_connection.events_overlay`
 
-- `type` (String)
+Optional:
+
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--events_overlay--logs))
+- `ongoing_alerts` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--events_overlay--ongoing_alerts))
+- `service_deployments` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--events_overlay--service_deployments))
+
+<a id="nestedatt--graphs--visualization--timeseries_connection--events_overlay--logs"></a>
+### Nested Schema for `graphs.visualization.timeseries_connection.events_overlay.logs`
+
+Optional:
+
+- `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
+
+
+<a id="nestedatt--graphs--visualization--timeseries_connection--events_overlay--ongoing_alerts"></a>
+### Nested Schema for `graphs.visualization.timeseries_connection.events_overlay.ongoing_alerts`
+
+Optional:
+
+- `alert_types` (List of String) Kinds of alert drawn over the chart. Both monitor and SLO alerts are drawn when omitted. On its own, it does not make the overlay draw: set `query` or a filter too.
+- `filters` (Attributes) Narrows the drawn alerts. An alert must match every listed filter, and a filter matches when the alert has any of its values. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--events_overlay--ongoing_alerts--filters))
+- `query` (String) Case-insensitive substring matched against the alert, the same way the Ongoing alerts page matches its search box. An empty string matches every alert. Nothing is drawn unless `query` or at least one filter is set.
+
+<a id="nestedatt--graphs--visualization--timeseries_connection--events_overlay--ongoing_alerts--filters"></a>
+### Nested Schema for `graphs.visualization.timeseries_connection.events_overlay.ongoing_alerts.filters`
+
+Optional:
+
+- `cluster` (List of String) IDs of the clusters the alert was raised on. Alerts raised on no cluster are always drawn.
+- `priority` (List of Number) Priorities the alert was raised at. A monitor alert takes its priority from the monitor, an SLO alert from the SLO alert that fired.
+- `team` (List of String) Names of the teams owning the monitor, or the SLO for an SLO alert. Names rather than IDs, matching how the Ongoing alerts page filters by owner.
+- `triggered_by` (List of String) Group-by dimensions that raised the alert, each formatted as `key:value`. An alert matches when any of its triggering dimensions is listed.
+
+
+
+<a id="nestedatt--graphs--visualization--timeseries_connection--events_overlay--service_deployments"></a>
+### Nested Schema for `graphs.visualization.timeseries_connection.events_overlay.service_deployments`
+
+Optional:
+
+- `env` (String) Environment whose deployments are drawn. Deployments from every environment are drawn when omitted.
+- `services` (List of String) OpenTelemetry service names whose deployments are drawn. Nothing is drawn until at least one service is set.
+- `teams` (List of String) IDs of the teams whose services the app offers in its Services picker. It does not select what is drawn: the overlay draws only the services listed in `services`.
+
+
 
 <a id="nestedatt--graphs--visualization--timeseries_connection--line_style_options"></a>
 ### Nested Schema for `graphs.visualization.timeseries_connection.line_style_options`
@@ -3163,13 +3800,31 @@ Required:
 - `line_style` (String)
 
 
+<a id="nestedatt--graphs--visualization--timeseries_connection--normalizer"></a>
+### Nested Schema for `graphs.visualization.timeseries_connection.normalizer`
+
+Required:
+
+- `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
+
 <a id="nestedatt--graphs--visualization--timeseries_connection--thresholds"></a>
 ### Nested Schema for `graphs.visualization.timeseries_connection.thresholds`
 
 Required:
 
 - `level` (String) Level applied to the threshold marker
-- `value` (Number) Y-axis value where the threshold marker is placed
+
+Optional:
+
+- `max` (Number) Range markers: y-axis value where the range ends. Omitted, the range has no upper bound.
+- `min` (Number) Range markers: y-axis value where the range starts. Omitted, the range has no lower bound.
+- `type` (String) Kind of marker. Markers without a type are lines.
+- `value` (Number) Line markers: y-axis value where the line is drawn
 
 
 <a id="nestedatt--graphs--visualization--timeseries_connection--y_axis_settings"></a>
@@ -3177,10 +3832,10 @@ Required:
 
 Required:
 
-- `always_include_zero` (Boolean)
-- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--min))
-- `scale` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--scale))
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--scale))
 
 <a id="nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--max"></a>
 ### Nested Schema for `graphs.visualization.timeseries_connection.y_axis_settings.max`
@@ -3191,7 +3846,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--min"></a>
@@ -3203,7 +3858,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--timeseries_connection--y_axis_settings--scale"></a>
@@ -3215,7 +3870,7 @@ Required:
 
 Optional:
 
-- `exponent` (Number)
+- `exponent` (Number) Exponent used by the power scale
 
 
 
@@ -3225,31 +3880,77 @@ Optional:
 
 Required:
 
-- `queries` (List of String) PromQL expressions configured for this widget
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--aliases))
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `line_style_options` (Attributes Map) Line style of each series, keyed by 1-based query index. The last index is the formula when there is one. For widgets with a single query, only the `1` entry is read and it applies to every series. Defaults to regular. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--line_style_options))
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--aliases))
+- `events_overlay` (Attributes) Events displayed on top of the chart, over its time axis, so they can be correlated with the plotted data. A widget carries at most one overlay, and each kind of overlay carries its own settings. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--events_overlay))
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `line_style_options` (Attributes Map) Line style of each series, keyed by 1-based query index. The last index is the formula when there is one. Each entry is `{groupId, lineStyle}`, where `groupId` is `_q<n>` for query n or `_value` for the formula. For widgets with a single query, only the `1` entry is read and it applies to every series. Defaults to regular. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--line_style_options))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--normalizer))
+- `precision` (String)
 - `smoothing` (Boolean) Whether to apply automatic smoothing to the rendered timeseries
 - `thresholds` (Attributes List) Threshold markers displayed on the chart (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--thresholds))
-- `time_bucket` (Attributes) Groups time-series data into fixed-size time buckets (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--time_bucket))
-- `y_axis_settings` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings))
-
-Read-Only:
-
-- `type` (String)
+- `time_bucket` (Attributes) Time bucket width for time-based chart widgets. Optional; when present, `time` and `metric` together define the bucket width. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--time_bucket))
+- `y_axis_settings` (Attributes) Y-axis bounds and scale configuration for chart widgets. Optional on create or update. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings))
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--aliases"></a>
 ### Nested Schema for `graphs.visualization.timeseries_promql.aliases`
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
+
+
+<a id="nestedatt--graphs--visualization--timeseries_promql--events_overlay"></a>
+### Nested Schema for `graphs.visualization.timeseries_promql.events_overlay`
+
+Optional:
+
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--events_overlay--logs))
+- `ongoing_alerts` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--events_overlay--ongoing_alerts))
+- `service_deployments` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--events_overlay--service_deployments))
+
+<a id="nestedatt--graphs--visualization--timeseries_promql--events_overlay--logs"></a>
+### Nested Schema for `graphs.visualization.timeseries_promql.events_overlay.logs`
+
+Optional:
+
+- `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
+
+
+<a id="nestedatt--graphs--visualization--timeseries_promql--events_overlay--ongoing_alerts"></a>
+### Nested Schema for `graphs.visualization.timeseries_promql.events_overlay.ongoing_alerts`
+
+Optional:
+
+- `alert_types` (List of String) Kinds of alert drawn over the chart. Both monitor and SLO alerts are drawn when omitted. On its own, it does not make the overlay draw: set `query` or a filter too.
+- `filters` (Attributes) Narrows the drawn alerts. An alert must match every listed filter, and a filter matches when the alert has any of its values. (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--events_overlay--ongoing_alerts--filters))
+- `query` (String) Case-insensitive substring matched against the alert, the same way the Ongoing alerts page matches its search box. An empty string matches every alert. Nothing is drawn unless `query` or at least one filter is set.
+
+<a id="nestedatt--graphs--visualization--timeseries_promql--events_overlay--ongoing_alerts--filters"></a>
+### Nested Schema for `graphs.visualization.timeseries_promql.events_overlay.ongoing_alerts.filters`
+
+Optional:
+
+- `cluster` (List of String) IDs of the clusters the alert was raised on. Alerts raised on no cluster are always drawn.
+- `priority` (List of Number) Priorities the alert was raised at. A monitor alert takes its priority from the monitor, an SLO alert from the SLO alert that fired.
+- `team` (List of String) Names of the teams owning the monitor, or the SLO for an SLO alert. Names rather than IDs, matching how the Ongoing alerts page filters by owner.
+- `triggered_by` (List of String) Group-by dimensions that raised the alert, each formatted as `key:value`. An alert matches when any of its triggering dimensions is listed.
+
+
+
+<a id="nestedatt--graphs--visualization--timeseries_promql--events_overlay--service_deployments"></a>
+### Nested Schema for `graphs.visualization.timeseries_promql.events_overlay.service_deployments`
+
+Optional:
+
+- `env` (String) Environment whose deployments are drawn. Deployments from every environment are drawn when omitted.
+- `services` (List of String) OpenTelemetry service names whose deployments are drawn. Nothing is drawn until at least one service is set.
+- `teams` (List of String) IDs of the teams whose services the app offers in its Services picker. It does not select what is drawn: the overlay draws only the services listed in `services`.
+
 
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--line_style_options"></a>
@@ -3270,7 +3971,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--thresholds"></a>
@@ -3279,7 +3980,13 @@ Optional:
 Required:
 
 - `level` (String) Level applied to the threshold marker
-- `value` (Number) Y-axis value where the threshold marker is placed
+
+Optional:
+
+- `max` (Number) Range markers: y-axis value where the range ends. Omitted, the range has no upper bound.
+- `min` (Number) Range markers: y-axis value where the range starts. Omitted, the range has no lower bound.
+- `type` (String) Kind of marker. Markers without a type are lines.
+- `value` (Number) Line markers: y-axis value where the line is drawn
 
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--time_bucket"></a>
@@ -3287,8 +3994,8 @@ Required:
 
 Required:
 
-- `metric` (String)
-- `time` (Number)
+- `metric` (String) Unit used to measure the bucket width
+- `time` (Number) Numeric count of `metric` units in each bucket. Required when `timeBucket` is present.
 
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--y_axis_settings"></a>
@@ -3296,10 +4003,10 @@ Required:
 
 Required:
 
-- `always_include_zero` (Boolean)
-- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--min))
-- `scale` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--scale))
+- `always_include_zero` (Boolean) Whether the rendered Y axis should always include zero
+- `max` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--max))
+- `min` (Attributes) Axis bound mode: automatic or fixed numeric value (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--min))
+- `scale` (Attributes) Y-axis scale mode (see [below for nested schema](#nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--scale))
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--max"></a>
 ### Nested Schema for `graphs.visualization.timeseries_promql.y_axis_settings.max`
@@ -3310,7 +4017,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--min"></a>
@@ -3322,7 +4029,7 @@ Required:
 
 Optional:
 
-- `value` (Number)
+- `value` (Number) Fixed numeric axis bound value
 
 
 <a id="nestedatt--graphs--visualization--timeseries_promql--y_axis_settings--scale"></a>
@@ -3334,7 +4041,7 @@ Required:
 
 Optional:
 
-- `exponent` (Number)
+- `exponent` (Number) Exponent used by the power scale
 
 
 
@@ -3344,41 +4051,37 @@ Optional:
 
 Required:
 
-- `queries` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries))
-- `source` (String)
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries))
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--aliases))
-- `conditions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--conditions))
-- `custom_link` (Attributes) Custom link added to the widget context menu (see [below for nested schema](#nestedatt--graphs--visualization--top_list--custom_link))
-- `formula` (String)
-- `group_by` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--group_by))
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--top_list--aliases))
+- `conditions` (Attributes List) Conditional formatting rules applied to the raw query value, before the unit is applied (see [below for nested schema](#nestedatt--graphs--visualization--top_list--conditions))
+- `custom_link` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--custom_link))
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+- `group_by` (Attributes List) Nested grouping levels applied to aggregation results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values instead of one aggregated total. Defaults to an empty array (one ungrouped result) when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--top_list--group_by))
 - `group_by_mode` (String) `absolute` keeps each group at its own value; `relative` shows it as a percentage of the ungrouped total (defaults to absolute)
 - `is_stacked` (Boolean) Requests stacked rendering for a top-list widget. Tsuga renders stacked rows only for one count or sum query with exactly two grouped fields, no formula, non-negative values, and a single-cluster context; otherwise the widget renders as a normal top list.
-- `legend_mode` (String) Controls whether and how the widget displays legend or series details; must be table, legend-only, or no-legend
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-- `visible_series` (List of Boolean)
-
-Read-Only:
-
-- `type` (String)
+- `legend_mode` (String) Controls whether and how the widget displays legend or series details (e.g. table, legend-only, or no legend)
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--top_list--normalizer))
+- `precision` (String)
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
 
 <a id="nestedatt--graphs--visualization--top_list--queries"></a>
 ### Nested Schema for `graphs.visualization.top_list.queries`
 
 Required:
 
-- `aggregate` (Attributes) Aggregate (count, unique_count, average, max, min, sum, or percentile) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries--aggregate))
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries--fill))
-- `filter` (String)
-- `functions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries--functions))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--graphs--visualization--top_list--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
-- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. When omitted, a default is derived from the metric type.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
 
 <a id="nestedatt--graphs--visualization--top_list--queries--aggregate"></a>
 ### Nested Schema for `graphs.visualization.top_list.queries.aggregate`
@@ -3398,7 +4101,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--top_list--queries--aggregate--count"></a>
@@ -3406,7 +4109,7 @@ Required:
 
 Optional:
 
-- `field` (String)
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
 
 
 <a id="nestedatt--graphs--visualization--top_list--queries--aggregate--max"></a>
@@ -3414,7 +4117,7 @@ Optional:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--top_list--queries--aggregate--min"></a>
@@ -3422,7 +4125,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--top_list--queries--aggregate--percentile"></a>
@@ -3430,8 +4133,8 @@ Required:
 
 Required:
 
-- `field` (String)
-- `percentile` (Number)
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--graphs--visualization--top_list--queries--aggregate--sum"></a>
@@ -3439,7 +4142,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 <a id="nestedatt--graphs--visualization--top_list--queries--aggregate--unique_count"></a>
@@ -3447,7 +4150,7 @@ Required:
 
 Required:
 
-- `field` (String)
+- `field` (String) Attribute containing the values to aggregate
 
 
 
@@ -3476,9 +4179,9 @@ Required:
 
 Optional:
 
-- `base` (Number) Base of the logarithm for the log function
-- `exponent` (Number) Exponent to raise values to for the power function
-- `seconds` (Number) Number of seconds to offset for the time-offset function
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
 
 
 
@@ -3487,8 +4190,8 @@ Optional:
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--top_list--conditions"></a>
@@ -3496,9 +4199,9 @@ Optional:
 
 Required:
 
-- `color` (String)
-- `operator` (String)
-- `value` (Number)
+- `color` (String) Color applied when the condition is met
+- `operator` (String) Comparator used to evaluate the metric value
+- `value` (Number) Threshold value used when evaluating the operator
 
 
 <a id="nestedatt--graphs--visualization--top_list--custom_link"></a>
@@ -3518,13 +4221,13 @@ Optional:
 
 Required:
 
-- `fields` (List of String)
-- `limit` (Number)
+- `fields` (List of String) Telemetry attribute name to group aggregation results by at this grouping level. To group by several attributes, send one `groupBy` entry per attribute: entries nest, outermost first.
+- `limit` (Number) Maximum number of distinct values of `fields` to return for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated from the response, not merged into an "other" group.
 
 Optional:
 
 - `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
-- `sort_order` (String) Sort direction applied to groups: 'asc' or 'desc'.
+- `sort_order` (String) Sort direction: ascending or descending.
 
 
 <a id="nestedatt--graphs--visualization--top_list--normalizer"></a>
@@ -3536,7 +4239,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -3545,12 +4248,24 @@ Optional:
 
 Required:
 
-- `connection_id` (String) The ID of the connection to use to query the datastore
-- `queries` (List of String) Read-only SQL queries to execute against the connection
+- `connection_id` (String) The ID of the connection to use to query the datastore.
+- `queries` (List of String)
 
-Read-Only:
+Optional:
+
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--top_list_connection--normalizer))
+
+<a id="nestedatt--graphs--visualization--top_list_connection--normalizer"></a>
+### Nested Schema for `graphs.visualization.top_list_connection.normalizer`
+
+Required:
 
 - `type` (String)
+
+Optional:
+
+- `unit` (String) Text label describing the custom unit. Must not be empty.
+
 
 
 <a id="nestedatt--graphs--visualization--top_list_promql"></a>
@@ -3558,26 +4273,22 @@ Read-Only:
 
 Required:
 
-- `queries` (List of String) PromQL expressions configured for this widget
+- `queries` (List of String) PromQL expressions configured for this widget. Only the first expression is rendered; later entries are stored and ignored.
 
 Optional:
 
-- `aliases` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql--aliases))
-- `conditions` (Attributes List) (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql--conditions))
-- `normalizer` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql--normalizer))
-- `precision` (Number) Number of decimal places to display in the value
-
-Read-Only:
-
-- `type` (String)
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql--aliases))
+- `conditions` (Attributes List) Conditional formatting rules applied to the raw query value, before the unit is applied (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql--conditions))
+- `normalizer` (Attributes) Display-value formatter for widget values or list/table columns. (see [below for nested schema](#nestedatt--graphs--visualization--top_list_promql--normalizer))
+- `precision` (String)
 
 <a id="nestedatt--graphs--visualization--top_list_promql--aliases"></a>
 ### Nested Schema for `graphs.visualization.top_list_promql.aliases`
 
 Optional:
 
-- `formula` (String)
-- `queries` (Map of String)
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
 
 
 <a id="nestedatt--graphs--visualization--top_list_promql--conditions"></a>
@@ -3585,9 +4296,9 @@ Optional:
 
 Required:
 
-- `color` (String)
-- `operator` (String)
-- `value` (Number)
+- `color` (String) Color applied when the condition is met
+- `operator` (String) Comparator used to evaluate the metric value
+- `value` (Number) Threshold value used when evaluating the operator
 
 
 <a id="nestedatt--graphs--visualization--top_list_promql--normalizer"></a>
@@ -3599,7 +4310,7 @@ Required:
 
 Optional:
 
-- `unit` (String) Unit label. Required for duration (one of ns, us, ms, s, m, h, days), data (one of B, KB, MB, GB, TB, PB, bit, Kibit, Mibit, Gibit, Tibit, Pibit) and custom (1-20 characters) normalizers; unset otherwise.
+- `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
 
@@ -3609,10 +4320,10 @@ Optional:
 
 Required:
 
-- `h` (Number) Height of the widget in grid units
-- `w` (Number) Width of the widget in grid units
-- `x` (Number) Horizontal grid position of the widget
-- `y` (Number) Vertical grid position of the widget
+- `h` (Number) Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum.
+- `w` (Number) Width of the widget in grid columns, out of the 12-column grid. Dashboard validation uses this with `h` and the widget type to reject layouts below the widget minimum.
+- `x` (Number) Column position of the widget on the 12-column dashboard grid. 0 is the leftmost column; increasing values move right.
+- `y` (Number) Row position of the widget on the dashboard grid, in row units of 50 pixels each. 0 is the topmost row; increasing values move down.
 
 
 
@@ -3621,12 +4332,12 @@ Required:
 
 Required:
 
-- `key` (String) Filter key
-- `values` (List of String) Filter values
+- `key` (String) Dashboard-wide filter key, usually a telemetry attribute name.
+- `values` (List of String) Allowed values for this dashboard-wide filter.
 
 Optional:
 
-- `exclude` (Boolean) If true, widgets exclude telemetry matching this filter instead of including it
+- `exclude` (Boolean) If true, widgets exclude telemetry whose value matches this filter instead of including it (is-not).
 
 
 <a id="nestedatt--tags"></a>
@@ -3634,5 +4345,5 @@ Optional:
 
 Required:
 
-- `key` (String)
-- `value` (String)
+- `key` (String) Tag key to attach to the resource.
+- `value` (String) Tag value to attach to the resource. Leading or trailing whitespace is rejected.

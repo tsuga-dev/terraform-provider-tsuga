@@ -237,7 +237,7 @@ Optional:
 
 Required:
 
-- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_log--condition))
+- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_log--condition))
 - `group_by_fields` (Attributes List) Monitor group by configuration. (see [below for nested schema](#nestedatt--configuration--anomaly_log--group_by_fields))
 - `no_data_behavior` (String) How the anomaly monitor updates state when no data is returned. `alert` enters no-data alert state, `resolve` resolves, and `keep_last_status` preserves the previous state.
 - `queries` (Attributes List) Aggregation queries used by alerting. Each query is referenced from formulas as q1, q2, and so on. (see [below for nested schema](#nestedatt--configuration--anomaly_log--queries))
@@ -245,7 +245,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_log--condition"></a>
@@ -255,9 +255,9 @@ Required:
 
 - `formula` (String) Formula result analyzed for anomalous behavior, usually `q1` or a formula alias.
 
-Optional:
+Read-Only:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
+- `condition_type` (String) Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.
 
 
 <a id="nestedatt--configuration--anomaly_log--group_by_fields"></a>
@@ -284,7 +284,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_log--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--anomaly_log--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_log--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -457,7 +457,7 @@ Required:
 
 Required:
 
-- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--condition))
+- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--condition))
 - `group_by_fields` (Attributes List) Monitor group by configuration. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--group_by_fields))
 - `no_data_behavior` (String) How the anomaly monitor updates state when no data is returned. `alert` enters no-data alert state, `resolve` resolves, and `keep_last_status` preserves the previous state.
 - `queries` (Attributes List) Aggregation queries used by alerting. Each query is referenced from formulas as q1, q2, and so on. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--queries))
@@ -465,7 +465,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_metric--condition"></a>
@@ -475,9 +475,9 @@ Required:
 
 - `formula` (String) Formula result analyzed for anomalous behavior, usually `q1` or a formula alias.
 
-Optional:
+Read-Only:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
+- `condition_type` (String) Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.
 
 
 <a id="nestedatt--configuration--anomaly_metric--group_by_fields"></a>
@@ -504,7 +504,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -677,7 +677,7 @@ Required:
 
 Required:
 
-- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--condition))
+- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--condition))
 - `group_by_fields` (Attributes List) Monitor group by configuration. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--group_by_fields))
 - `no_data_behavior` (String) How the anomaly monitor updates state when no data is returned. `alert` enters no-data alert state, `resolve` resolves, and `keep_last_status` preserves the previous state.
 - `queries` (Attributes List) Aggregation queries used by alerting. Each query is referenced from formulas as q1, q2, and so on. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--queries))
@@ -685,7 +685,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_rum--condition"></a>
@@ -695,9 +695,9 @@ Required:
 
 - `formula` (String) Formula result analyzed for anomalous behavior, usually `q1` or a formula alias.
 
-Optional:
+Read-Only:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
+- `condition_type` (String) Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.
 
 
 <a id="nestedatt--configuration--anomaly_rum--group_by_fields"></a>
@@ -724,7 +724,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -897,7 +897,7 @@ Required:
 
 Required:
 
-- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--condition))
+- `condition` (Attributes) Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--condition))
 - `group_by_fields` (Attributes List) Monitor group by configuration. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--group_by_fields))
 - `no_data_behavior` (String) How the anomaly monitor updates state when no data is returned. `alert` enters no-data alert state, `resolve` resolves, and `keep_last_status` preserves the previous state.
 - `queries` (Attributes List) Aggregation queries used by alerting. Each query is referenced from formulas as q1, q2, and so on. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--queries))
@@ -905,7 +905,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_trace--condition"></a>
@@ -915,9 +915,9 @@ Required:
 
 - `formula` (String) Formula result analyzed for anomalous behavior, usually `q1` or a formula alias.
 
-Optional:
+Read-Only:
 
-- `condition_type` (String) Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.
+- `condition_type` (String) Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.
 
 
 <a id="nestedatt--configuration--anomaly_trace--group_by_fields"></a>
@@ -944,7 +944,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -1177,7 +1177,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -1215,7 +1215,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--log--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--log--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--log--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -1446,7 +1446,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -1484,7 +1484,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--metric--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--metric--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--metric--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -1693,7 +1693,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -1731,7 +1731,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--rum--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--rum--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--rum--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -1912,7 +1912,7 @@ Required:
 
 Optional:
 
-- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.
+- `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -1950,7 +1950,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--trace--queries--fill))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null. (see [below for nested schema](#nestedatt--configuration--trace--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--trace--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.

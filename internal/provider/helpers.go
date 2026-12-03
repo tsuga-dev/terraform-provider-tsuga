@@ -7,15 +7,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// stringValue converts a types.String to a Go string.
-// Returns empty string if the value is null or unknown.
-func stringValue(v types.String) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return v.ValueString()
-}
-
 // stringValueOrNull converts a Go string to types.String.
 // Returns types.StringNull() if the string is empty, otherwise types.StringValue().
 func stringValueOrNull(v string) types.String {
@@ -61,16 +52,4 @@ func expandIntList(ctx context.Context, value types.List) ([]int64, diag.Diagnos
 	var result []int64
 	diags.Append(value.ElementsAs(ctx, &result, false)...)
 	return result, diags
-}
-
-// expandBoolList converts a types.List to a []bool.
-// Returns nil (not an empty slice) if the list is null or unknown.
-func expandBoolList(ctx context.Context, list types.List) ([]bool, diag.Diagnostics) {
-	var diags diag.Diagnostics
-	if list.IsNull() || list.IsUnknown() {
-		return nil, diags
-	}
-	var vals []bool
-	diags.Append(list.ElementsAs(ctx, &vals, false)...)
-	return vals, diags
 }

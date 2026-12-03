@@ -42,6 +42,7 @@ resource "tsuga_dashboard" "dashboard" {
   }]
   name        = "Example"
   owner       = "team-123"
+  tags        = []
   time_preset = "past-1-hour"
 }
 

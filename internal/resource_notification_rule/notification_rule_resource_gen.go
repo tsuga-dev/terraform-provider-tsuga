@@ -98,7 +98,7 @@ func NotificationRuleResourceSchema(ctx context.Context) schema.Schema {
 							MarkdownDescription: "Tag value to attach to the resource. Leading or trailing whitespace is rejected.",
 							Validators: []validator.String{
 								stringvalidator.LengthAtMost(256),
-								stringvalidator.RegexMatches(regexp.MustCompile("^\\S(.*\\S)?$"), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[^\\s\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$"), ""),
 							},
 						},
 					},

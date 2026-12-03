@@ -70,29 +70,57 @@ const MAX_REF_NESTING = 5;
 // through properties, items and anyOf, becomes an object of optional variant blocks; the
 // discriminator is dropped. Refs are inlined. Past MAX_REF_NESTING, a schema is cut, and so is
 // whatever requires it (a union drops the variant).
-function expandDeep(schema, refs = []) {
+function expandDeep(schema, refs = [], unionPattern = null) {
   if (schema.$ref) {
     refs = [...refs, schema.$ref];
     if (refs.filter((ref) => ref === schema.$ref).length > MAX_REF_NESTING) return null;
   }
   const node = structuredClone(deref(schema));
+  if (node.oneOf && node.discriminator && unionPattern && node.oneOf.every((raw) => unionPattern.test(raw.$ref || ""))) {
+    return unionDeep(node, refs, unionPattern);
+  }
   if (node.oneOf && node.discriminator) {
     const properties = {};
     for (const [key, variant, discriminator] of variants(node)) {
-      const expanded = expandDeep(deleteKeys(variant, discriminator), refs);
+      const expanded = expandDeep(deleteKeys(variant, discriminator), refs, unionPattern);
       if (expanded) properties[snake(key)] = expanded;
     }
     return {type: "object", ...(node.description && {description: node.description}), properties};
   }
+  // An undiscriminated oneOf that only constrains declared properties (threshold markers) adds nothing to the schema.
+  if (node.oneOf && node.properties) delete node.oneOf;
   for (const [name, property] of Object.entries(node.properties || {})) {
-    const expanded = expandDeep(property, refs);
+    const expanded = expandDeep(property, refs, unionPattern);
     if (expanded) node.properties[name] = expanded;
     else if ((node.required || []).includes(name)) return null;
     else delete node.properties[name];
   }
-  if (node.items && !(node.items = expandDeep(node.items, refs))) return null;
-  if (node.anyOf) node.anyOf = node.anyOf.map((s) => expandDeep(s, refs)).filter(Boolean);
+  if (node.items && !(node.items = expandDeep(node.items, refs, unionPattern))) return null;
+  if (node.anyOf) node.anyOf = node.anyOf.map((s) => expandDeep(s, refs, unionPattern)).filter(Boolean);
   return node;
+}
+
+// unionOneOf for a union nested in expandDeep: the enum lists every discriminator value the variants
+// accept (a variant may serve several), and variant properties are expanded; those required by all
+// variants stay required.
+function unionDeep(node, refs, unionPattern) {
+  const {propertyName} = node.discriminator;
+  const values = [];
+  const properties = {};
+  let description;
+  for (const [, variant] of variants(node)) {
+    const discriminator = variant.properties[propertyName];
+    values.push(...discriminator.enum);
+    description ||= discriminator.description;
+    const expanded = expandDeep(deleteKeys(variant, propertyName), refs, unionPattern);
+    if (expanded) Object.assign(properties, expanded.properties);
+  }
+  return {
+    type: "object",
+    ...(node.description && {description: node.description}),
+    required: [propertyName],
+    properties: {[propertyName]: {type: "string", enum: [...new Set(values)]}, ...properties},
+  };
 }
 
 // One object with the discriminator as a required enum and the union of the variants' properties.
@@ -283,6 +311,39 @@ const RULES = [
     responses: [["/v1/slos/{id}", "get"]],
     apply(slo) {
       slo.properties = expandDeep(slo).properties;
+      // An alert's burn-rate and threshold variants each hold one number: they become that number.
+      const {properties} = slo.properties.alerts.items.properties.configuration;
+      for (const [name, variant] of Object.entries(properties)) {
+        properties[name] = variant.properties[name.replace(/_(.)/g, (_, c) => c.toUpperCase())];
+      }
+    },
+  },
+
+  // tsuga_dashboard: every discriminated union below the body gets one block per type (the
+  // visualization, its queries' aggregates...), except the normalizers, axis bounds and scales and
+  // query functions, which are one object with a `type` enum and the union of the variants' properties.
+  // The two SLO widgets the public spec leaves out are added to the visualization.
+  {
+    requests: [
+      ["/v1/dashboards", "post"],
+      ["/v1/dashboards/{id}", "put"],
+    ],
+    responses: [["/v1/dashboards/{id}", "get"]],
+    apply(dashboard) {
+      dashboard.properties = expandDeep(dashboard, [], /(DataNormalizer|Function|AxisBound|AxisScale)/).properties;
+      // The API also serves two experimental SLO widgets that its public spec does not declare.
+      const {visualization} = dashboard.properties.graphs.items.properties;
+      for (const [name, description] of [
+        ["slo_over_time", "Displays the good and bad events, or the per-slice status, of an SLO over the dashboard time range. Experimental."],
+        ["slo_uptime", "Displays the SLI percentage of an SLO computed over the dashboard time range, colored against the SLO target. Experimental."],
+      ]) {
+        visualization.properties[name] = {
+          type: "object",
+          description,
+          required: ["sloId"],
+          properties: {sloId: {type: "string", minLength: 1, maxLength: 250, description: "Id of the SLO to display"}},
+        };
+      }
     },
   },
 ];

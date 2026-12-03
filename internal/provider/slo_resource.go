@@ -56,16 +56,16 @@ func (r *sloResource) Metadata(_ context.Context, req resource.MetadataRequest, 
 
 func (r *sloResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	s := resource_slo.SloResourceSchema(ctx)
-	s.Version = 1
+	s.Version = 2
 	resp.Schema = schematype.Cache(s)
 }
 
 func (r *sloResource) UpgradeState(context.Context) map[int64]resource.StateUpgrader {
-	return map[int64]resource.StateUpgrader{0: {StateUpgrader: upgradeSloStateV0}}
+	return map[int64]resource.StateUpgrader{0: {StateUpgrader: upgradeSloState}, 1: {StateUpgrader: upgradeSloState}}
 }
 
-// v0 stored an alert's burn_rate and threshold as plain numbers; v1 nests each in an object.
-func upgradeSloStateV0(_ context.Context, req resource.UpgradeStateRequest, resp *resource.UpgradeStateResponse) {
+// v1 nested an alert's burn_rate and threshold in an object; v0 and v2 store them as plain numbers.
+func upgradeSloState(_ context.Context, req resource.UpgradeStateRequest, resp *resource.UpgradeStateResponse) {
 	if req.RawState == nil || req.RawState.JSON == nil {
 		return
 	}
@@ -79,8 +79,8 @@ func upgradeSloStateV0(_ context.Context, req resource.UpgradeStateRequest, resp
 		alert, _ := a.(map[string]any)
 		configuration, _ := alert["configuration"].(map[string]any)
 		for _, key := range []string{"burn_rate", "threshold"} {
-			if v, ok := configuration[key].(float64); ok {
-				configuration[key] = map[string]any{key: v}
+			if nested, ok := configuration[key].(map[string]any); ok {
+				configuration[key] = nested[key]
 			}
 		}
 	}
@@ -255,7 +255,24 @@ func expandSloAlerts(ctx context.Context, alerts types.List) ([]any, diag.Diagno
 	if !ok {
 		return nil, diags
 	}
-	return value.([]any), diags
+	list := value.([]any)
+	setSloAlertTypes(list)
+	return list, diags
+}
+
+// setSloAlertTypes adds the API's type discriminator, which the flat burn_rate and threshold attributes lack.
+func setSloAlertTypes(alerts []any) {
+	for _, a := range alerts {
+		configuration, _ := a.(map[string]any)["configuration"].(map[string]any)
+		if configuration == nil {
+			continue
+		}
+		if _, ok := configuration["burnRate"]; ok {
+			configuration["type"] = "burn-rate"
+		} else {
+			configuration["type"] = "threshold"
+		}
+	}
 }
 
 // buildSloRequestBody turns the planned SLO into the API request body. The API reconciles alerts by id,
@@ -273,6 +290,7 @@ func buildSloRequestBody(ctx context.Context, plan attr.Value, prior []any) (map
 	if alerts == nil {
 		alerts = []any{}
 	}
+	setSloAlertTypes(alerts)
 	claimed := make([]bool, len(prior))
 	for _, alert := range alerts {
 		planned := alert.(map[string]any)
@@ -383,5 +401,5 @@ func flattenSlo(ctx context.Context, data map[string]any, ref []any) (attr.Value
 	}
 
 	s := resource_slo.SloResourceSchema(ctx)
-	return flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false)
+	return flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, nil)
 }

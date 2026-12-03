@@ -31,6 +31,10 @@ go tool -modfile=tools/go.mod tfplugingen-framework generate resources \
 	--input ./provider-code-spec.json \
 	--output ./internal
 
+# tsuga_dashboard repeats nested shapes in every visualization: keep one Go type per shape.
+node ./tools/dedupe-generated-types.js ./internal/resource_dashboard/dashboard_resource_gen.go
+gofmt -w ./internal/resource_dashboard/dashboard_resource_gen.go
+
 # Generate the data sources code
 go tool -modfile=tools/go.mod tfplugingen-framework generate data-sources \
 	--input ./provider-code-spec.json \
@@ -40,7 +44,7 @@ go tool -modfile=tools/go.mod tfplugingen-framework generate data-sources \
 # target configs) from the spec without the flatten/expand rewrites, see oapi-codegen.yml.
 go tool -modfile=tools/go.mod oapi-codegen --config ./oapi-codegen.yml ./public-open-api.json
 
-# tsuga_dashboard is hand-written (absent from generator_config.yml), so it gets
-# no spec-derived validators from tfplugingen: generate them from the spec here.
-node ./tools/gen-dashboard-validators.js ./public-open-api.json
-gofmt -w ./internal/resource_dashboard/validators_gen.go ./internal/normalizer/units_gen.go
+# The normalizer unit allow-lists (a cross-field rule of the tsuga_dashboard normalizers, which
+# tfplugingen cannot express) come from the spec.
+node ./tools/gen-normalizer-units.js ./public-open-api.json
+gofmt -w ./internal/normalizer/units_gen.go

@@ -85,23 +85,29 @@ func TestSloBuildBodyOmitsUnknownClusterIds(t *testing.T) {
 	}
 }
 
-func TestSloUpgradeStateV0(t *testing.T) {
-	raw := `{"alerts": [{"priority": 1, "configuration": {"burn_rate": 14.4}}, {"priority": 2, "configuration": {"threshold": 99}}]}`
-	resp := &resource.UpgradeStateResponse{}
-	upgradeSloStateV0(context.Background(), resource.UpgradeStateRequest{RawState: &tfprotov6.RawState{JSON: []byte(raw)}}, resp)
-	if resp.Diagnostics.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
-	}
-	var got map[string]any
-	if err := json.Unmarshal(resp.DynamicValue.JSON, &got); err != nil {
-		t.Fatal(err)
-	}
+func TestSloUpgradeState(t *testing.T) {
 	want := map[string]any{"alerts": []any{
-		map[string]any{"priority": 1.0, "configuration": map[string]any{"burn_rate": map[string]any{"burn_rate": 14.4}}},
-		map[string]any{"priority": 2.0, "configuration": map[string]any{"threshold": map[string]any{"threshold": 99.0}}},
+		map[string]any{"priority": 1.0, "configuration": map[string]any{"burn_rate": 14.4}},
+		map[string]any{"priority": 2.0, "configuration": map[string]any{"threshold": 99.0}},
 	}}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %#v, want %#v", got, want)
+	for name, raw := range map[string]string{
+		"v0": `{"alerts": [{"priority": 1, "configuration": {"burn_rate": 14.4}}, {"priority": 2, "configuration": {"threshold": 99}}]}`,
+		"v1": `{"alerts": [{"priority": 1, "configuration": {"burn_rate": {"burn_rate": 14.4}}}, {"priority": 2, "configuration": {"threshold": {"threshold": 99}}}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			resp := &resource.UpgradeStateResponse{}
+			upgradeSloState(context.Background(), resource.UpgradeStateRequest{RawState: &tfprotov6.RawState{JSON: []byte(raw)}}, resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+			}
+			var got map[string]any
+			if err := json.Unmarshal(resp.DynamicValue.JSON, &got); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("got %#v, want %#v", got, want)
+			}
+		})
 	}
 }
 
@@ -163,7 +169,7 @@ func TestSloAlertIdentityFollowsContent(t *testing.T) {
 	}
 }
 
-func TestSloAlertConfigurationKeepsVariantObjects(t *testing.T) {
+func TestSloAlertConfigurationIsFlat(t *testing.T) {
 	configuration := fmt.Sprintf(`{"type": "time", "dataSource": "logs", "query": %s, "sliceSizeMinutes": 60,
 	  "threshold": {"operator": "less_than", "value": 1}, "noDataBehavior": "good"}`, fmt.Sprintf(sloQuery, "count"))
 	state := flattenSloJSON(t, sloJSON(configuration, `[{"id": "a1", "sloId": "slo-1", "priority": 1, "configuration": {"type": "burn-rate", "burnRate": 14}}]`), nil)
@@ -174,7 +180,7 @@ func TestSloAlertConfigurationKeepsVariantObjects(t *testing.T) {
 		return o.Attributes()
 	}
 	alertConfiguration := attrs(attrs(alerts[0])["configuration"])
-	if got := attrs(alertConfiguration["burn_rate"])["burn_rate"].(types.Float64).ValueFloat64(); got != 14 {
+	if got := alertConfiguration["burn_rate"].(types.Float64).ValueFloat64(); got != 14 {
 		t.Fatalf("burn_rate = %v, want 14", got)
 	}
 	if !alertConfiguration["threshold"].IsNull() {

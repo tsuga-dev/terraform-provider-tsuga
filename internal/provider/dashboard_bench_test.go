@@ -28,22 +28,22 @@ func BenchmarkDashboardPlan(b *testing.B) {
 
 	graphs := make([]tftypes.Value, 50)
 	for i := range graphs {
-		note := nullObjectValue(noteObjType, map[string]tftypes.Value{
+		note := withAttrs(noteObjType, map[string]tftypes.Value{
 			"note": tftypes.NewValue(tftypes.String, "hello"),
 		})
-		layout := nullObjectValue(layoutObjType, map[string]tftypes.Value{
+		layout := withAttrs(layoutObjType, map[string]tftypes.Value{
 			"x": tftypes.NewValue(tftypes.Number, 0),
 			"y": tftypes.NewValue(tftypes.Number, i),
 			"w": tftypes.NewValue(tftypes.Number, 4),
 			"h": tftypes.NewValue(tftypes.Number, 2),
 		})
-		graphs[i] = nullObjectValue(graphObjType, map[string]tftypes.Value{
+		graphs[i] = withAttrs(graphObjType, map[string]tftypes.Value{
 			"id":            tftypes.NewValue(tftypes.String, "g"+strconv.Itoa(i)),
 			"layout":        layout,
-			"visualization": nullObjectValue(visObjType, map[string]tftypes.Value{"note": note}),
+			"visualization": withAttrs(visObjType, map[string]tftypes.Value{"note": note}),
 		})
 	}
-	config := nullObjectValue(objectType, map[string]tftypes.Value{
+	config := withAttrs(objectType, map[string]tftypes.Value{
 		"name":   tftypes.NewValue(tftypes.String, "dash"),
 		"owner":  tftypes.NewValue(tftypes.String, "team-1"),
 		"graphs": tftypes.NewValue(graphsListType, graphs),

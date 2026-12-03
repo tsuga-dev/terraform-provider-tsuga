@@ -194,6 +194,6 @@ func parseMetricRouteResponse(ctx context.Context, body io.Reader) (attr.Value, 
 	}
 
 	s := resource_metric_route.MetricRouteResourceSchema(ctx)
-	state, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false)
+	state, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, nil)
 	return state, append(diags, d...)
 }

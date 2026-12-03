@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -23,7 +24,12 @@ import (
 var apiUnions = map[string]string{
 	"configuration": "type", "aggregate": "type", "functions": "type", "normalizer": "type",
 	"processors": "type", "params": "subtype",
+	"visualization": "type", "events_overlay": "type", "organize_by": "type",
 }
+
+// apiNumberStrings names the attributes the API types as a number or a keyword (`precision`: a
+// number of decimals or `max`), which the schema carries as a string.
+var apiNumberStrings = map[string]bool{"precision": true}
 
 func camelCase(name string) string {
 	parts := strings.Split(name, "_")
@@ -63,6 +69,18 @@ func expandAPIValue(ctx context.Context, v attr.Value, union string) (value any,
 		s, d := t.ToSetValue(ctx)
 		diags.Append(d...)
 		return expandAPIElements(ctx, s.Elements(), union, diags)
+	case basetypes.MapValuable:
+		m, d := t.ToMapValue(ctx)
+		diags.Append(d...)
+		result := map[string]any{}
+		for key, element := range m.Elements() {
+			value, ok, d := expandAPIValue(ctx, element, union)
+			diags.Append(d...)
+			if ok {
+				result[key] = value
+			}
+		}
+		return result, true, diags
 	case basetypes.ObjectValuable:
 		obj, d := t.ToObjectValue(ctx)
 		diags.Append(d...)
@@ -101,6 +119,11 @@ func expandAPIValue(ctx context.Context, v attr.Value, union string) (value any,
 		for name, a := range attrs {
 			child, ok, d := expandAPIValue(ctx, a, apiUnions[name])
 			diags.Append(d...)
+			if text, isText := child.(string); isText && apiNumberStrings[name] {
+				if number, err := strconv.ParseFloat(text, 64); err == nil {
+					child = number
+				}
+			}
 			if ok {
 				result[camelCase(name)] = child
 			}
@@ -154,6 +177,8 @@ func nestedAttributes(a schema.Attribute) map[string]schema.Attribute {
 		return v.NestedObject.Attributes
 	case schema.SetNestedAttribute:
 		return v.NestedObject.Attributes
+	case schema.MapNestedAttribute:
+		return v.NestedObject.Attributes
 	}
 	return nil
 }
@@ -166,11 +191,57 @@ func nullOf(ctx context.Context, typ attr.Type) attr.Value {
 	return v
 }
 
+// isKnownEmpty reports whether v is a known, empty string, list or map.
+func isKnownEmpty(ctx context.Context, v attr.Value) bool {
+	if v == nil || v.IsNull() || v.IsUnknown() {
+		return false
+	}
+	switch t := v.(type) {
+	case basetypes.StringValuable:
+		s, _ := t.ToStringValue(ctx)
+		return s.ValueString() == ""
+	case basetypes.ListValuable:
+		l, _ := t.ToListValue(ctx)
+		return len(l.Elements()) == 0
+	case basetypes.MapValuable:
+		m, _ := t.ToMapValue(ctx)
+		return len(m.Elements()) == 0
+	}
+	return false
+}
+
+func priorAttributes(ctx context.Context, prior attr.Value) map[string]attr.Value {
+	if o, ok := prior.(basetypes.ObjectValuable); ok && !prior.IsNull() && !prior.IsUnknown() {
+		obj, _ := o.ToObjectValue(ctx)
+		return obj.Attributes()
+	}
+	return nil
+}
+
+func priorElements(ctx context.Context, prior attr.Value) []attr.Value {
+	if l, ok := prior.(basetypes.ListValuable); ok && !prior.IsNull() && !prior.IsUnknown() {
+		list, _ := l.ToListValue(ctx)
+		return list.Elements()
+	}
+	return nil
+}
+
+func priorMapElements(ctx context.Context, prior attr.Value) map[string]attr.Value {
+	if m, ok := prior.(basetypes.MapValuable); ok && !prior.IsNull() && !prior.IsUnknown() {
+		mv, _ := m.ToMapValue(ctx)
+		return mv.Elements()
+	}
+	return nil
+}
+
 // flattenAPIValue is the reverse of expandAPIValue. children describes the nested attributes
 // of an object (or of the objects of a list). A missing value is null, and so is an empty string or
-// list for an attribute that is optional and not computed, as the API omits what is not set.
-func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[string]schema.Attribute, union string, emptyAsNull bool) (attr.Value, diag.Diagnostics) {
+// list for an attribute that is optional and not computed, as the API omits what is not set, unless
+// prior (the plan or state value at the same position, or nil) is a known empty value: then the
+// empty value is kept, so that `[]` or `""` in the configuration does not become null.
+func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[string]schema.Attribute, union string, emptyAsNull bool, prior attr.Value) (attr.Value, diag.Diagnostics) {
 	var diags diag.Diagnostics
+	emptyAsNull = emptyAsNull && !isKnownEmpty(ctx, prior)
 
 	if raw == nil {
 		return nullOf(ctx, typ), diags
@@ -222,8 +293,13 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 		}
 		elemType := t.(attr.TypeWithElementType).ElementType()
 		elems := make([]attr.Value, 0, len(items))
-		for _, item := range items {
-			elem, d := flattenAPIValue(ctx, item, elemType, children, union, false)
+		priors := priorElements(ctx, prior)
+		for i, item := range items {
+			var elemPrior attr.Value
+			if i < len(priors) {
+				elemPrior = priors[i]
+			}
+			elem, d := flattenAPIValue(ctx, item, elemType, children, union, false, elemPrior)
 			diags.Append(d...)
 			elems = append(elems, elem)
 		}
@@ -234,12 +310,36 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 		}
 		v, d := t.ValueFromList(ctx, list)
 		return v, append(diags, d...)
+	case basetypes.MapTypable:
+		items, ok := raw.(map[string]any)
+		if !ok {
+			return mismatch()
+		}
+		if len(items) == 0 && emptyAsNull {
+			return nullOf(ctx, typ), diags
+		}
+		elemType := t.(attr.TypeWithElementType).ElementType()
+		elems := make(map[string]attr.Value, len(items))
+		priors := priorMapElements(ctx, prior)
+		for key, item := range items {
+			elem, d := flattenAPIValue(ctx, item, elemType, children, union, false, priors[key])
+			diags.Append(d...)
+			elems[key] = elem
+		}
+		m, d := types.MapValue(elemType, elems)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nullOf(ctx, typ), diags
+		}
+		v, d := t.ValueFromMap(ctx, m)
+		return v, append(diags, d...)
 	case basetypes.ObjectTypable:
 		m, ok := raw.(map[string]any)
 		if !ok {
 			return mismatch()
 		}
 		attrTypes := t.(attr.TypeWithAttributeTypes).AttributeTypes()
+		priors := priorAttributes(ctx, prior)
 		attrs := make(map[string]attr.Value, len(attrTypes))
 		for name, attrType := range attrTypes {
 			attrs[name] = nullOf(ctx, attrType)
@@ -253,13 +353,17 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 				diags.AddError("Unknown type", fmt.Sprintf("The API returned %q, which this provider version does not support", kind))
 				return nullOf(ctx, typ), diags
 			}
-			v, d := flattenAPIValue(ctx, m, attrTypes[name], nestedAttributes(variant), "", false)
+			v, d := flattenAPIValue(ctx, m, attrTypes[name], nestedAttributes(variant), "", false, priors[name])
 			diags.Append(d...)
 			attrs[name] = v
 		} else {
 			for name, attrType := range attrTypes {
 				child := children[name]
-				v, d := flattenAPIValue(ctx, m[camelCase(name)], attrType, nestedAttributes(child), apiUnions[name], child.IsOptional() && !child.IsComputed())
+				raw := m[camelCase(name)]
+				if number, isNumber := raw.(float64); isNumber && apiNumberStrings[name] {
+					raw = strconv.FormatFloat(number, 'f', -1, 64)
+				}
+				v, d := flattenAPIValue(ctx, raw, attrType, nestedAttributes(child), apiUnions[name], child.IsOptional() && !child.IsComputed(), priors[name])
 				diags.Append(d...)
 				attrs[name] = v
 			}

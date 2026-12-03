@@ -303,5 +303,5 @@ func buildMonitorRequestBody(ctx context.Context, plan attr.Value) (map[string]a
 // flattenMonitor converts the API monitor to a Terraform value of the resource schema's type.
 func flattenMonitor(ctx context.Context, data map[string]any) (attr.Value, diag.Diagnostics) {
 	s := resource_monitor.MonitorResourceSchema(ctx)
-	return flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false)
+	return flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, nil)
 }

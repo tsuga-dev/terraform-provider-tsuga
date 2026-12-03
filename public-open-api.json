@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261120.14.0+a4a9034",
+    "version": "20261202.57.0+c513054",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -57,7 +57,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -146,7 +146,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -243,7 +243,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -332,7 +332,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -775,7 +775,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -900,7 +900,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -997,7 +997,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1086,7 +1086,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1559,7 +1559,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1684,7 +1684,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1781,7 +1781,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1870,7 +1870,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^\\S(.*\\S)?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -2329,6 +2329,8 @@
               "CLUSTER_AGGREGATION_PROMQL",
               "CLUSTER_AGGREGATION_STRUCTURE",
               "CLUSTER_AGGREGATION_SYNTAX",
+              "CLUSTER_AGGREGATION_TOO_COSTLY",
+              "CLUSTER_AGGREGATION_UNKNOWN_METRIC",
               "ABORT_ERROR",
               "BAD_REQUEST",
               "CUSTOM_ROLE_IN_USE",
@@ -2337,7 +2339,6 @@
               "DATA_DELETION_REQUEST_NOT_ACTIVE",
               "DUPLICATE_KEY_VIOLATION",
               "FOREIGN_KEY_VIOLATION",
-              "FST_ERR_VALIDATION",
               "GROK_RULE_VALIDATION_ERROR",
               "INVALID_INPUT",
               "FORBIDDEN",
@@ -3349,6 +3350,14 @@
                 "description": "Retention policies applied to logs, metrics, and traces.",
                 "type": "string"
               },
+              "cluster-sandbox": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
+                "type": "string"
+              },
               "sandbox-configuration": {
                 "type": "string",
                 "description": "Sandbox agent configurations of the key's teams, and the sandbox agent runs launched with them.",
@@ -3782,6 +3791,14 @@
                       "write"
                     ],
                     "description": "Retention policies applied to logs, metrics, and traces.",
+                    "type": "string"
+                  },
+                  "cluster-sandbox": {
+                    "enum": [
+                      "read",
+                      "write"
+                    ],
+                    "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
                     "type": "string"
                   },
                   "sandbox-configuration": {
@@ -7524,7 +7541,12 @@
                               "type": "string"
                             },
                             "k8sClusterId": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Fully qualified resource ID of the Kubernetes cluster that the machine is a node of."
+                            },
+                            "privateDnsName": {
+                              "type": "string",
+                              "description": "Private DNS name of the machine. On EKS, this is the default Kubernetes node name. EKS Auto Mode is an exception: there, the node name is the EC2 instance ID."
                             }
                           }
                         }
@@ -8852,7 +8874,12 @@
                         "type": "string"
                       },
                       "k8sClusterId": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Fully qualified resource ID of the Kubernetes cluster that the machine is a node of."
+                      },
+                      "privateDnsName": {
+                        "type": "string",
+                        "description": "Private DNS name of the machine. On EKS, this is the default Kubernetes node name. EKS Auto Mode is an exception: there, the node name is the EC2 instance ID."
                       }
                     }
                   }
@@ -10402,9 +10429,24 @@
                 "memoryUsageBytes": {
                   "type": "number",
                   "description": "Recent aggregate memory usage for observed Deployment pods, in bytes. Present when memory usage telemetry is observed."
+                },
+                "latestRevision": {
+                  "type": "integer",
+                  "description": "Highest Deployment revision number among the ReplicaSets observed in the last 72 hours, from ReplicaSet annotations. Present when ReplicaSet object telemetry is observed."
+                },
+                "latestRevisionAt": {
+                  "description": "metadata.creationTimestamp of the ReplicaSet of the latest revision. Present when ReplicaSet object telemetry is observed.",
+                  "type": "string"
+                },
+                "faultyReasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Container status reasons the Kubernetes faulty deployment monitor reported for the latest revision within the last 72 hours. Present only when the latest revision was flagged as faulty."
                 }
               },
-              "description": "A Kubernetes deployment with replica counts and aggregate resource usage.",
+              "description": "A Kubernetes deployment with replica counts, aggregate resource usage, and its latest revision.",
               "examples": [
                 {
                   "deployment": "api-gateway",
@@ -10416,7 +10458,9 @@
                   "availableReplicas": 3,
                   "desiredReplicas": 3,
                   "cpuUsageMilli": 375,
-                  "memoryUsageBytes": 402653184
+                  "memoryUsageBytes": 402653184,
+                  "latestRevision": 14,
+                  "latestRevisionAt": "2024-01-15T12:00:00.000Z"
                 }
               ]
             }
@@ -10476,9 +10520,24 @@
                 "memoryUsageBytes": {
                   "type": "number",
                   "description": "Recent aggregate memory usage for observed StatefulSet pods, in bytes. Present when memory usage telemetry is observed."
+                },
+                "latestRevision": {
+                  "type": "string",
+                  "description": "Most recently observed status.updateRevision in the StatefulSet object telemetry of the last 72 hours. Present when StatefulSet object telemetry is observed."
+                },
+                "latestRevisionAt": {
+                  "description": "When the latest revision went live: its earliest observation in the StatefulSet object telemetry of the last 72 hours, or the last observation of the revision it replaced when a rollback brought it back. Capped to 72 hours ago. Present when StatefulSet object telemetry is observed.",
+                  "type": "string"
+                },
+                "faultyReasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Container status reasons the Kubernetes faulty deployment monitor reported for the latest revision within the last 72 hours. Present only when the latest revision was flagged as faulty."
                 }
               },
-              "description": "A Kubernetes StatefulSet with replica counts and aggregate resource usage.",
+              "description": "A Kubernetes StatefulSet with replica counts, aggregate resource usage, and its latest revision.",
               "examples": [
                 {
                   "statefulSet": "postgres",
@@ -10488,7 +10547,9 @@
                   "env": "production",
                   "pods": 3,
                   "cpuUsageMilli": 900,
-                  "memoryUsageBytes": 2147483648
+                  "memoryUsageBytes": 2147483648,
+                  "latestRevision": "postgres-7c9d8b6f5",
+                  "latestRevisionAt": "2024-01-15T12:00:00.000Z"
                 }
               ]
             }
@@ -10556,9 +10617,24 @@
                 "memoryUsageBytes": {
                   "type": "number",
                   "description": "Recent aggregate memory usage for observed DaemonSet pods, in bytes. Present when memory usage telemetry is observed."
+                },
+                "latestRevision": {
+                  "type": "integer",
+                  "description": "Most recently observed status.observedGeneration in the DaemonSet object telemetry of the last 72 hours. Present when DaemonSet object telemetry is observed."
+                },
+                "latestRevisionAt": {
+                  "description": "Earliest observation of the latest revision in the DaemonSet object telemetry of the last 72 hours, so it is capped to 72 hours ago. Present when DaemonSet object telemetry is observed.",
+                  "type": "string"
+                },
+                "faultyReasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Container status reasons the Kubernetes faulty deployment monitor reported for the latest revision within the last 72 hours. Present only when the latest revision was flagged as faulty."
                 }
               },
-              "description": "A Kubernetes DaemonSet with eligible-node readiness and aggregate resource usage.",
+              "description": "A Kubernetes DaemonSet with eligible-node readiness, aggregate resource usage, and its latest revision.",
               "examples": [
                 {
                   "daemonSet": "otel-collector",
@@ -10570,7 +10646,9 @@
                   "readyNodes": 6,
                   "desiredNodes": 6,
                   "cpuUsageMilli": 300,
-                  "memoryUsageBytes": 805306368
+                  "memoryUsageBytes": 805306368,
+                  "latestRevision": 4,
+                  "latestRevisionAt": "2024-01-15T12:00:00.000Z"
                 }
               ]
             }
@@ -13913,6 +13991,7 @@
               "service-name-present",
               "no-orphan-spans",
               "metric-unit-consistency",
+              "metric-units-ucum",
               "host-name-present",
               "inconsistent-attribute-naming",
               "inconsistent-metric-naming",
@@ -13938,12 +14017,14 @@
               "no-long-alert-monitors",
               "no-redundant-monitors",
               "no-absent-log-fields",
+              "no-absent-metric-fields",
               "k8s-recommended-attributes",
               "k8s-recommended-metrics",
               "k8s-recommended-change-events",
               "otel-collector-self-metrics",
               "histograms-delta-temporality",
               "service-telemetry-coverage",
+              "service-slo-coverage",
               "use-standard-attributes",
               "no-unused-operation-api-keys",
               "no-unused-ingestion-api-keys",
@@ -14008,9 +14089,10 @@
             "enum": [
               "passed",
               "failed",
-              "ignored"
+              "ignored",
+              "pending"
             ],
-            "description": "Evaluation outcome for this rule row. Set by the rule evaluator when the report is generated. Returned on every row. Allowed values are passed, failed, and ignored; ignored means the rule was not applicable to the available data.",
+            "description": "Evaluation outcome for this rule row. Set by the rule evaluator when the report is generated, or when a user re-runs the rule from the quality report page. Allowed values are passed, failed, ignored, and pending; ignored means the rule was not applicable to the available data, and pending means the rule passed a short on-demand evaluation and awaits confirmation by the next scheduled report.",
             "type": "string"
           },
           "score": {
@@ -14080,14 +14162,14 @@
           },
           "evaluatedAt": {
             "type": "string",
-            "description": "ISO timestamp at which the rule evaluator produced this result: the report generation time, or, when evaluation failed then, the time of the last successful result for the same rule and scope, which the row carries instead. Omitted when the rule never evaluated successfully for this scope (`status` is then ignored) and on rows stored before this field existed."
+            "description": "ISO timestamp at which the rule evaluator produced this result: the report generation time or the time a user re-ran the rule, or, when evaluation failed then, the time of the last successful result for the same rule and scope, which the row carries instead. Omitted when the rule never evaluated successfully for this scope (`status` is then ignored) and on rows stored before this field existed."
           },
           "createdAt": {
             "type": "string",
             "description": "ISO timestamp the row was generated at"
           }
         },
-        "description": "Persisted evaluation of one telemetry-quality rule for a team or cluster-wide scope. See [Quality reports](/documentation/account-and-settings/quality-reports).",
+        "description": "Persisted evaluation of one telemetry-quality rule for a team or cluster-wide scope. See [Quality reports](/documentation/account-and-settings/quality-reports/index).",
         "examples": [
           {
             "id": "01j9x3z4vyabcdfghjkmnpqrst",
@@ -14830,7 +14912,7 @@
             "description": "Whether this policy participates in retention resolution."
           }
         },
-        "description": "Retention rule for logs, metrics, or traces. Policies can apply globally, to an environment, or to a team depending on which scope fields are present. See [Retention](/documentation/account-and-settings/retention).",
+        "description": "Retention rule for logs, metrics, or traces. Policies can apply globally, to an environment, or to a team within an environment, depending on which scope fields are present. See [Retention](/documentation/account-and-settings/retention).",
         "examples": [
           {
             "id": "123-456-abc",
@@ -15551,11 +15633,11 @@
               {
                 "results": [
                   {
-                    "sample": "[conn-id:abc pod:tsuga-events/tsuga-events-searcher-0] \"/token\" HTTP/200",
+                    "sample": "[conn-id:abc pod:my-app/my-app-searcher-0] \"/token\" HTTP/200",
                     "matched": true,
                     "extracted": {
-                      "pod_namespace": "tsuga-events",
-                      "pod_name": "tsuga-events-searcher-0",
+                      "pod_namespace": "my-app",
+                      "pod_name": "my-app-searcher-0",
                       "request": "/token",
                       "status": "200"
                     }
@@ -15770,7 +15852,7 @@
           },
           "traceRequestRate": {
             "type": "number",
-            "description": "Requests per second observed for this service over the queried window, counting calls of its primary span kind. The primary span kind is the busiest of `SPAN_KIND_SERVER`, `SPAN_KIND_PRODUCER`, and `SPAN_KIND_CONSUMER` in the service’s busiest env, or `SPAN_KIND_INTERNAL` when the service has none of those; `SPAN_KIND_CLIENT` never counts. Every env of the service uses that same span kind. Omitted when the trace query failed, which is distinct from `0` (the service is quiet)."
+            "description": "Requests per second observed for this service over the queried window, counting calls of its primary span kind. The primary span kind is the busiest of `server`, `producer`, and `consumer` spans in the service’s busiest env, or `internal` when the service has none of those; `client` spans never count. Every env of the service uses that same span kind. Omitted when the trace query failed, which is distinct from `0` (the service is quiet)."
           },
           "traceErrorRate": {
             "type": "number",
@@ -17815,7 +17897,6 @@
                   "type": "object",
                   "required": [
                     "resource_attributes",
-                    "span_attributes",
                     "duration",
                     "duration_ns",
                     "start_time",
@@ -17851,10 +17932,6 @@
                       "type": "string",
                       "description": "`span_id` of this span's parent within the same trace. Empty or absent for a root span."
                     },
-                    "resource_id": {
-                      "type": "string",
-                      "description": "Only on summarized traces: key into the response `resources` map holding the resource context (host, cloud, process, SDK) hoisted off this span. `context` keeps `service` and `env` inline."
-                    },
                     "resource_attributes": {
                       "type": "object",
                       "properties": {},
@@ -17865,7 +17942,7 @@
                       "type": "object",
                       "properties": {},
                       "additionalProperties": true,
-                      "description": "OpenTelemetry span attributes describing this operation (e.g. HTTP method, DB statement), as a flat key-value map set by the instrumented code or auto-instrumentation."
+                      "description": "OpenTelemetry span attributes describing this operation (e.g. HTTP method, DB statement), as a flat key-value map set by the instrumented code or auto-instrumentation. Absent on spans that keep their span attributes at the top level, next to the fields listed here."
                     },
                     "duration": {
                       "type": "number",
@@ -17885,16 +17962,14 @@
                     },
                     "error": {
                       "type": "object",
-                      "required": [
-                        "message"
-                      ],
                       "properties": {
                         "message": {
                           "type": "string",
-                          "description": "OpenTelemetry span status description set by the instrumentation, such as the exception message."
+                          "description": "OpenTelemetry span status description set by the instrumentation, such as the exception message. Absent when the instrumentation recorded no description."
                         }
                       },
-                      "description": "OpenTelemetry span status description. `message` is set only when `status_code` is `error` and the instrumentation recorded a description."
+                      "additionalProperties": true,
+                      "description": "Error details of the span. `message` is set only when `status_code` is `error` and the instrumentation recorded a status description. Other `error.*` span attributes set by the instrumentation, such as the OpenTelemetry `error.type`, appear next to it, so `error` can be present without `message`."
                     },
                     "events": {
                       "type": "array",
@@ -17954,7 +18029,8 @@
                           "description": "Operation name recorded on the span."
                         }
                       },
-                      "description": "Operation identity for the span, combining the recorded operation name and the OpenTelemetry span kind."
+                      "additionalProperties": true,
+                      "description": "Operation identity for the span, combining the recorded operation name and the OpenTelemetry span kind. Other `span.*` span attributes set by the instrumentation appear next to them."
                     },
                     "status_code": {
                       "type": "string",
@@ -18022,7 +18098,6 @@
         "type": "object",
         "required": [
           "resource_attributes",
-          "span_attributes",
           "duration",
           "duration_ns",
           "start_time",
@@ -18058,10 +18133,6 @@
             "type": "string",
             "description": "`span_id` of this span's parent within the same trace. Empty or absent for a root span."
           },
-          "resource_id": {
-            "type": "string",
-            "description": "Only on summarized traces: key into the response `resources` map holding the resource context (host, cloud, process, SDK) hoisted off this span. `context` keeps `service` and `env` inline."
-          },
           "resource_attributes": {
             "type": "object",
             "properties": {},
@@ -18072,7 +18143,7 @@
             "type": "object",
             "properties": {},
             "additionalProperties": true,
-            "description": "OpenTelemetry span attributes describing this operation (e.g. HTTP method, DB statement), as a flat key-value map set by the instrumented code or auto-instrumentation."
+            "description": "OpenTelemetry span attributes describing this operation (e.g. HTTP method, DB statement), as a flat key-value map set by the instrumented code or auto-instrumentation. Absent on spans that keep their span attributes at the top level, next to the fields listed here."
           },
           "duration": {
             "type": "number",
@@ -18092,16 +18163,14 @@
           },
           "error": {
             "type": "object",
-            "required": [
-              "message"
-            ],
             "properties": {
               "message": {
                 "type": "string",
-                "description": "OpenTelemetry span status description set by the instrumentation, such as the exception message."
+                "description": "OpenTelemetry span status description set by the instrumentation, such as the exception message. Absent when the instrumentation recorded no description."
               }
             },
-            "description": "OpenTelemetry span status description. `message` is set only when `status_code` is `error` and the instrumentation recorded a description."
+            "additionalProperties": true,
+            "description": "Error details of the span. `message` is set only when `status_code` is `error` and the instrumentation recorded a status description. Other `error.*` span attributes set by the instrumentation, such as the OpenTelemetry `error.type`, appear next to it, so `error` can be present without `message`."
           },
           "events": {
             "type": "array",
@@ -18161,7 +18230,8 @@
                 "description": "Operation name recorded on the span."
               }
             },
-            "description": "Operation identity for the span, combining the recorded operation name and the OpenTelemetry span kind."
+            "additionalProperties": true,
+            "description": "Operation identity for the span, combining the recorded operation name and the OpenTelemetry span kind. Other `span.*` span attributes set by the instrumentation appear next to them."
           },
           "status_code": {
             "type": "string",
@@ -18252,7 +18322,6 @@
                   "type": "object",
                   "required": [
                     "resource_attributes",
-                    "span_attributes",
                     "duration",
                     "duration_ns",
                     "start_time",
@@ -18288,10 +18357,6 @@
                       "type": "string",
                       "description": "`span_id` of this span's parent within the same trace. Empty or absent for a root span."
                     },
-                    "resource_id": {
-                      "type": "string",
-                      "description": "Only on summarized traces: key into the response `resources` map holding the resource context (host, cloud, process, SDK) hoisted off this span. `context` keeps `service` and `env` inline."
-                    },
                     "resource_attributes": {
                       "type": "object",
                       "properties": {},
@@ -18302,7 +18367,7 @@
                       "type": "object",
                       "properties": {},
                       "additionalProperties": true,
-                      "description": "OpenTelemetry span attributes describing this operation (e.g. HTTP method, DB statement), as a flat key-value map set by the instrumented code or auto-instrumentation."
+                      "description": "OpenTelemetry span attributes describing this operation (e.g. HTTP method, DB statement), as a flat key-value map set by the instrumented code or auto-instrumentation. Absent on spans that keep their span attributes at the top level, next to the fields listed here."
                     },
                     "duration": {
                       "type": "number",
@@ -18322,16 +18387,14 @@
                     },
                     "error": {
                       "type": "object",
-                      "required": [
-                        "message"
-                      ],
                       "properties": {
                         "message": {
                           "type": "string",
-                          "description": "OpenTelemetry span status description set by the instrumentation, such as the exception message."
+                          "description": "OpenTelemetry span status description set by the instrumentation, such as the exception message. Absent when the instrumentation recorded no description."
                         }
                       },
-                      "description": "OpenTelemetry span status description. `message` is set only when `status_code` is `error` and the instrumentation recorded a description."
+                      "additionalProperties": true,
+                      "description": "Error details of the span. `message` is set only when `status_code` is `error` and the instrumentation recorded a status description. Other `error.*` span attributes set by the instrumentation, such as the OpenTelemetry `error.type`, appear next to it, so `error` can be present without `message`."
                     },
                     "events": {
                       "type": "array",
@@ -18391,7 +18454,8 @@
                           "description": "Operation name recorded on the span."
                         }
                       },
-                      "description": "Operation identity for the span, combining the recorded operation name and the OpenTelemetry span kind."
+                      "additionalProperties": true,
+                      "description": "Operation identity for the span, combining the recorded operation name and the OpenTelemetry span kind. Other `span.*` span attributes set by the instrumentation appear next to them."
                     },
                     "status_code": {
                       "type": "string",
@@ -18400,60 +18464,175 @@
                     "trace_id": {
                       "type": "string",
                       "description": "Trace ID shared by all spans in the trace."
+                    },
+                    "resource_id": {
+                      "type": "string",
+                      "description": "Key into the response `resources` map holding the resource context (host, cloud, process, SDK) hoisted off this span. `context` keeps `service` and `env` inline. A span attribute named `resource_id` is replaced by this key."
                     }
                   },
                   "additionalProperties": true,
-                  "description": "Distributed tracing span including timing, identifiers, OpenTelemetry attributes, events, and status metadata.",
-                  "examples": [
-                    {
-                      "context": {
-                        "service": {
-                          "name": "my-service",
-                          "version": "1.0.0"
-                        }
-                      },
-                      "parent_span_id": "187a47da1b2560f8",
-                      "resource_attributes": {},
-                      "span_attributes": {
-                        "busyNs": 374640,
-                        "code": {
-                          "file": {
-                            "path": "src/queue/sqs.rs"
-                          },
-                          "line": {
-                            "number": 162
-                          },
-                          "module": {
-                            "name": "queue::sqs"
-                          }
-                        },
-                        "idleNs": 23621445,
-                        "maxMessages": "1",
-                        "target": "queue::sqs",
-                        "thread": {
-                          "id": 2,
-                          "name": "tokio-runtime-worker"
-                        }
-                      },
-                      "duration": 23,
-                      "duration_ns": "23995900",
-                      "start_time": "1770923469995353600",
-                      "end_time": "1770923470019349500",
-                      "span_id": "3df8cc3449378f66",
-                      "span": {
-                        "kind": "internal",
-                        "name": "receive_messages"
-                      },
-                      "status_code": "ok",
-                      "trace_id": "78c99c5bb1e4a30297fa134b9dbec64f"
-                    }
-                  ]
+                  "description": "Span of a summarized trace: an original span, or a synthetic summary span marked with `aggregation.is_summary`, with its resource context moved to the response `resources` map."
                 },
-                "description": "Summarized trace spans, sorted by start time unless `sortSpans` is false. Aggregated groups are replaced by synthetic summary spans marked with `span_attributes.aggregation.is_summary`."
+                "description": "Summarized trace spans, sorted by start time unless `sortSpans` is false. Aggregated groups are replaced by synthetic summary spans marked with `aggregation.is_summary`, under `span_attributes` or at the top level on spans without it."
               }
             }
           }
         }
+      },
+      "SummarizedSpanEvent": {
+        "type": "object",
+        "required": [
+          "resource_attributes",
+          "duration",
+          "duration_ns",
+          "start_time",
+          "end_time",
+          "span_id",
+          "span",
+          "trace_id"
+        ],
+        "properties": {
+          "context": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Service name associated with the span."
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Service version associated with the span."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "Service identity associated with the span, from OpenTelemetry service resource attributes."
+              }
+            },
+            "additionalProperties": true,
+            "description": "OpenTelemetry resource context resolved for the span, holding the identity of the emitting service."
+          },
+          "parent_span_id": {
+            "type": "string",
+            "description": "`span_id` of this span's parent within the same trace. Empty or absent for a root span."
+          },
+          "resource_attributes": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "OpenTelemetry resource attributes describing the process/host that emitted the span (e.g. `host.name`, `k8s.pod.name`), as a flat key-value map set by the instrumented service or its SDK."
+          },
+          "span_attributes": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "OpenTelemetry span attributes describing this operation (e.g. HTTP method, DB statement), as a flat key-value map set by the instrumented code or auto-instrumentation. Absent on spans that keep their span attributes at the top level, next to the fields listed here."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Span duration in milliseconds, derived from the nanosecond `start_time` and `end_time` values."
+          },
+          "duration_ns": {
+            "type": "string",
+            "description": "Span duration in nanoseconds, encoded as a string to preserve precision."
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Span start time as a Unix epoch timestamp in nanoseconds, encoded as a string to preserve precision."
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Span end time as a Unix epoch timestamp in nanoseconds, encoded as a string to preserve precision."
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "OpenTelemetry span status description set by the instrumentation, such as the exception message. Absent when the instrumentation recorded no description."
+              }
+            },
+            "additionalProperties": true,
+            "description": "Error details of the span. `message` is set only when `status_code` is `error` and the instrumentation recorded a status description. Other `error.*` span attributes set by the instrumentation, such as the OpenTelemetry `error.type`, appear next to it, so `error` can be present without `message`."
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "event_attributes",
+                "event_name",
+                "event_timestamp_nanos"
+              ],
+              "properties": {
+                "event_attributes": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true,
+                  "description": "Key-value attributes recorded with this event, set by the instrumented code when the event was added to the span (e.g. exception details)."
+                },
+                "event_name": {
+                  "type": "string",
+                  "description": "Name of the span event."
+                },
+                "event_timestamp_nanos": {
+                  "type": "string",
+                  "description": "Event timestamp in nanoseconds, transmitted as a string for precision."
+                }
+              },
+              "description": "A single timestamped event recorded on the span, with its name and attributes."
+            },
+            "description": "Events recorded on the span."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "description": "OpenTelemetry span links to related spans, possibly in other traces."
+          },
+          "span_id": {
+            "type": "string",
+            "description": "Unique span ID within the trace."
+          },
+          "span": {
+            "type": "object",
+            "required": [
+              "kind",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "description": "OpenTelemetry span kind describing the relationship to remote calls: `unspecified`, `internal`, `server`, `client`, `producer`, or `consumer`."
+              },
+              "name": {
+                "type": "string",
+                "description": "Operation name recorded on the span."
+              }
+            },
+            "additionalProperties": true,
+            "description": "Operation identity for the span, combining the recorded operation name and the OpenTelemetry span kind. Other `span.*` span attributes set by the instrumentation appear next to them."
+          },
+          "status_code": {
+            "type": "string",
+            "description": "OpenTelemetry span status set by the instrumented code: `unset` (default, no explicit status), `ok`, or `error`. Absent if the source span never set a status."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Trace ID shared by all spans in the trace."
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "Key into the response `resources` map holding the resource context (host, cloud, process, SDK) hoisted off this span. `context` keeps `service` and `env` inline. A span attribute named `resource_id` is replaced by this key."
+          }
+        },
+        "additionalProperties": true,
+        "description": "Span of a summarized trace: an original span, or a synthetic summary span marked with `aggregation.is_summary`, with its resource context moved to the response `resources` map."
       },
       "GetTraceLatencySummaryResponse": {
         "type": "object",
@@ -21423,10 +21602,9 @@
                   "rate",
                   "error",
                   "cpu",
-                  "general",
-                  "to_be_set"
+                  "general"
                 ],
-                "description": "Anomaly model type Tsuga uses to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), `general` flags both directions, and `to_be_set` is a placeholder Tsuga replaces by inferring the model type from the monitor query when the monitor is created or updated.",
+                "description": "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
                 "type": "string"
               }
             },
@@ -21712,10 +21890,9 @@
                   "rate",
                   "error",
                   "cpu",
-                  "general",
-                  "to_be_set"
+                  "general"
                 ],
-                "description": "Anomaly model type Tsuga uses to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), `general` flags both directions, and `to_be_set` is a placeholder Tsuga replaces by inferring the model type from the monitor query when the monitor is created or updated.",
+                "description": "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
                 "type": "string"
               }
             },
@@ -22123,10 +22300,9 @@
                   "rate",
                   "error",
                   "cpu",
-                  "general",
-                  "to_be_set"
+                  "general"
                 ],
-                "description": "Anomaly model type Tsuga uses to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), `general` flags both directions, and `to_be_set` is a placeholder Tsuga replaces by inferring the model type from the monitor query when the monitor is created or updated.",
+                "description": "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
                 "type": "string"
               }
             },
@@ -22412,10 +22588,9 @@
                   "rate",
                   "error",
                   "cpu",
-                  "general",
-                  "to_be_set"
+                  "general"
                 ],
-                "description": "Anomaly model type Tsuga uses to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), `general` flags both directions, and `to_be_set` is a placeholder Tsuga replaces by inferring the model type from the monitor query when the monitor is created or updated.",
+                "description": "Anomaly model type Tsuga uses to classify expected behavior, inferred from the monitor name, configuration and message each time the monitor is created or updated: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions.",
                 "type": "string"
               }
             },
@@ -22943,7 +23118,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -23104,7 +23279,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -23271,7 +23446,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -23432,7 +23607,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -23599,7 +23774,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -23760,7 +23935,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -23927,7 +24102,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -24088,7 +24263,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -24233,8 +24408,7 @@
           "condition": {
             "type": "object",
             "required": [
-              "formula",
-              "conditionType"
+              "formula"
             ],
             "properties": {
               "formula": {
@@ -24246,20 +24420,9 @@
                   "format": "Must be a simple mathematical formula, and all variables in it should refer to queries (q1, q2, etc.). The formula you provided is invalid: ${0}"
                 },
                 "description": "Formula result analyzed for anomalous behavior, usually `q1` or a formula alias."
-              },
-              "conditionType": {
-                "enum": [
-                  "rate",
-                  "error",
-                  "cpu",
-                  "general",
-                  "to_be_set"
-                ],
-                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-                "type": "string"
               }
             },
-            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`."
+            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`."
           },
           "noDataBehavior": {
             "enum": [
@@ -24326,7 +24489,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -24481,7 +24644,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -24544,8 +24707,7 @@
           "condition": {
             "type": "object",
             "required": [
-              "formula",
-              "conditionType"
+              "formula"
             ],
             "properties": {
               "formula": {
@@ -24557,20 +24719,9 @@
                   "format": "Must be a simple mathematical formula, and all variables in it should refer to queries (q1, q2, etc.). The formula you provided is invalid: ${0}"
                 },
                 "description": "Formula result analyzed for anomalous behavior, usually `q1` or a formula alias."
-              },
-              "conditionType": {
-                "enum": [
-                  "rate",
-                  "error",
-                  "cpu",
-                  "general",
-                  "to_be_set"
-                ],
-                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-                "type": "string"
               }
             },
-            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`."
+            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`."
           },
           "noDataBehavior": {
             "enum": [
@@ -24637,7 +24788,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -24792,7 +24943,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -24855,8 +25006,7 @@
           "condition": {
             "type": "object",
             "required": [
-              "formula",
-              "conditionType"
+              "formula"
             ],
             "properties": {
               "formula": {
@@ -24868,20 +25018,9 @@
                   "format": "Must be a simple mathematical formula, and all variables in it should refer to queries (q1, q2, etc.). The formula you provided is invalid: ${0}"
                 },
                 "description": "Formula result analyzed for anomalous behavior, usually `q1` or a formula alias."
-              },
-              "conditionType": {
-                "enum": [
-                  "rate",
-                  "error",
-                  "cpu",
-                  "general",
-                  "to_be_set"
-                ],
-                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-                "type": "string"
               }
             },
-            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`."
+            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`."
           },
           "noDataBehavior": {
             "enum": [
@@ -24948,7 +25087,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -25103,7 +25242,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -25166,8 +25305,7 @@
           "condition": {
             "type": "object",
             "required": [
-              "formula",
-              "conditionType"
+              "formula"
             ],
             "properties": {
               "formula": {
@@ -25179,20 +25317,9 @@
                   "format": "Must be a simple mathematical formula, and all variables in it should refer to queries (q1, q2, etc.). The formula you provided is invalid: ${0}"
                 },
                 "description": "Formula result analyzed for anomalous behavior, usually `q1` or a formula alias."
-              },
-              "conditionType": {
-                "enum": [
-                  "rate",
-                  "error",
-                  "cpu",
-                  "general",
-                  "to_be_set"
-                ],
-                "description": "Anomaly model type used to classify expected behavior: `rate` flags downward anomalies (e.g. count rates), `error` and `cpu` flag upward anomalies (e.g. error counts/rates, CPU usage), and `general` flags both directions. Use `to_be_set` to let Tsuga infer the model type from the monitor query during create or update.",
-                "type": "string"
               }
             },
-            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results, and the monitor alerts on deviations in the direction implied by `conditionType`."
+            "description": "Anomaly detection condition evaluated by this monitor. The `formula` result is compared against behavior learned from historical query results. Tsuga infers which direction of deviation alerts from the monitor name, configuration and message each time the monitor is created or updated, and returns it as `conditionType`."
           },
           "noDataBehavior": {
             "enum": [
@@ -25259,7 +25386,7 @@
               "each",
               "proportion"
             ],
-            "description": "How grouped results are combined into alert state. Use `no_aggregation` only when `groupByFields` is empty; use `all`, `any`, `each`, or `proportion` with non-empty `groupByFields`. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. On create, omitted query-monitor values default to `no_aggregation`; on update, omitted values keep the existing aggregation logic.",
+            "description": "How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.",
             "type": "string"
           },
           "proportionAlertThreshold": {
@@ -25414,7 +25541,7 @@
                       "description": "How missing aggregation points should be filled."
                     }
                   },
-                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                  "description": "Missing-point fill behavior for aggregation results. Optional; when omitted, threshold monitors fill missing points with zero and anomaly monitors keep them null."
                 },
                 "timeAggregate": {
                   "enum": [
@@ -26439,6 +26566,40 @@
           }
         }
       },
+      "RenotifyConfig": {
+        "type": "object",
+        "required": [
+          "mode",
+          "renotificationStates",
+          "renotifyIntervalMinutes"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+            "enum": [
+              "each"
+            ]
+          },
+          "renotificationStates": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "alert",
+                "alert_no_data"
+              ],
+              "type": "string"
+            },
+            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
+          },
+          "renotifyIntervalMinutes": {
+            "type": "integer",
+            "description": "Minimum number of minutes to wait after the previous notification."
+          }
+        },
+        "title": "RenotifyConfig",
+        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition."
+      },
       "RuleTargetConfigIncidentIo": {
         "type": "object",
         "required": [
@@ -26763,6 +26924,41 @@
             "$ref": "#/components/schemas/InputRenotifyConfig"
           }
         }
+      },
+      "InputRenotifyConfig": {
+        "type": "object",
+        "required": [
+          "mode",
+          "renotificationStates",
+          "renotifyIntervalMinutes"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+            "enum": [
+              "each"
+            ]
+          },
+          "renotificationStates": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "alert",
+                "alert_no_data"
+              ],
+              "type": "string"
+            },
+            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
+          },
+          "renotifyIntervalMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minimum number of minutes to wait after the previous notification."
+          }
+        },
+        "title": "RenotifyConfig",
+        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition."
       },
       "RuleTargetInputIncidentIo": {
         "type": "object",
@@ -29344,13 +29540,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -29363,7 +29574,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -29924,13 +30185,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -29943,7 +30219,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -30419,13 +30745,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -30438,7 +30779,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -31312,13 +31703,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -31331,7 +31737,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -32154,13 +32610,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -32173,7 +32644,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -33202,6 +33723,10 @@
               "description": "Range of values shown as one state, evaluated against the raw value of each time bucket, before the unit is applied."
             },
             "description": "Rules that assign each time bucket to a state. Among the sections whose condition the value matches, the one whose `value` is closest to it applies, so `> 5` overrides `> 0` above 5 regardless of order. `not_equal` sections apply only when nothing else matches, and ties go to the earlier section. Buckets that match no section are shown in a neutral color."
+          },
+          "shouldFillEmptyBuckets": {
+            "type": "boolean",
+            "description": "When true, shows each time bucket without a value in the state of the closest earlier bucket that has one, up to the end of the time range. Buckets before the first value stay empty. Defaults to `false`. While it is on, a source that stops reporting keeps showing its last state."
           },
           "legendMode": {
             "enum": [
@@ -34655,13 +35180,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -34674,7 +35214,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -36809,13 +37399,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -36828,7 +37433,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -37428,13 +38083,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -37447,7 +38117,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -37939,13 +38659,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -37958,7 +38693,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -38867,13 +39652,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -38886,7 +39686,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -39742,13 +40592,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -39761,7 +40626,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -40855,6 +41770,10 @@
             },
             "maxItems": 10,
             "description": "Rules that assign each time bucket to a state. Among the sections whose condition the value matches, the one whose `value` is closest to it applies, so `> 5` overrides `> 0` above 5 regardless of order. `not_equal` sections apply only when nothing else matches, and ties go to the earlier section. Buckets that match no section are shown in a neutral color."
+          },
+          "shouldFillEmptyBuckets": {
+            "type": "boolean",
+            "description": "When true, shows each time bucket without a value in the state of the closest earlier bucket that has one, up to the end of the time range. Buckets before the first value stay empty. Defaults to `false`. While it is on, a source that stops reporting keeps showing its last state."
           },
           "legendMode": {
             "enum": [
@@ -42394,13 +43313,28 @@
             "items": {
               "type": "object",
               "required": [
-                "value",
                 "level"
               ],
               "properties": {
+                "type": {
+                  "enum": [
+                    "line",
+                    "range"
+                  ],
+                  "description": "Kind of marker. Markers without a type are lines.",
+                  "type": "string"
+                },
                 "value": {
                   "type": "number",
-                  "description": "Y-axis value where the threshold marker is placed"
+                  "description": "Line markers: y-axis value where the line is drawn"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range starts. Omitted, the range has no lower bound."
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Range markers: y-axis value where the range ends. Omitted, the range has no upper bound."
                 },
                 "level": {
                   "enum": [
@@ -42413,7 +43347,57 @@
                 }
               },
               "title": "ThresholdMarker",
-              "description": "Marker line drawn across the chart at a fixed value, colored by its level."
+              "description": "Threshold marker drawn on the chart: a line at `value`, or a band between `min` and `max` that runs to the edge of the chart on a side without a bound.",
+              "oneOf": [
+                {
+                  "title": "ThresholdLineMarker",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "line"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {},
+                    "min": false,
+                    "max": false,
+                    "level": {}
+                  }
+                },
+                {
+                  "title": "ThresholdRangeMarker",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "range"
+                      ],
+                      "type": "string"
+                    },
+                    "value": false,
+                    "min": {},
+                    "max": {},
+                    "level": {}
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "min"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max"
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             "description": "Threshold markers displayed on the chart"
           },
@@ -44499,7 +45483,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -45494,7 +46478,7 @@
                 "value": {
                   "type": "string",
                   "maxLength": 256,
-                  "pattern": "^\\S(.*\\S)?$",
+                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                 }
               },
@@ -45598,7 +46582,7 @@
                 "value": {
                   "type": "string",
                   "maxLength": 256,
-                  "pattern": "^\\S(.*\\S)?$",
+                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                 }
               },
@@ -48204,6 +49188,14 @@
                 "description": "Retention policies applied to logs, metrics, and traces.",
                 "type": "string"
               },
+              "cluster-sandbox": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
+                "type": "string"
+              },
               "sandbox-configuration": {
                 "type": "string",
                 "description": "Sandbox agent configurations of the key's teams, and the sandbox agent runs launched with them.",
@@ -48907,75 +49899,6 @@
           }
         },
         "description": "SLO alert that is currently open, carrying the breached SLO and the alert configuration that fired."
-      },
-      "RenotifyConfig": {
-        "type": "object",
-        "required": [
-          "mode",
-          "renotificationStates",
-          "renotifyIntervalMinutes"
-        ],
-        "properties": {
-          "mode": {
-            "type": "string",
-            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
-            "enum": [
-              "each"
-            ]
-          },
-          "renotificationStates": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "alert",
-                "alert_no_data"
-              ],
-              "type": "string"
-            },
-            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
-          },
-          "renotifyIntervalMinutes": {
-            "type": "integer",
-            "description": "Minimum number of minutes to wait after the previous notification."
-          }
-        },
-        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.",
-        "title": "RenotifyConfig"
-      },
-      "InputRenotifyConfig": {
-        "type": "object",
-        "required": [
-          "mode",
-          "renotificationStates",
-          "renotifyIntervalMinutes"
-        ],
-        "properties": {
-          "mode": {
-            "type": "string",
-            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
-            "enum": [
-              "each"
-            ]
-          },
-          "renotificationStates": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "alert",
-                "alert_no_data"
-              ],
-              "type": "string"
-            },
-            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
-          },
-          "renotifyIntervalMinutes": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Minimum number of minutes to wait after the previous notification."
-          }
-        },
-        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.",
-        "title": "RenotifyConfig"
       }
     }
   },
@@ -49014,7 +49937,11 @@
                         ],
                         "minimum": 1456444800000,
                         "maximum": 4927737600000,
-                        "format": "int64"
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
                       },
                       "to": {
                         "type": "integer",
@@ -49024,7 +49951,11 @@
                         ],
                         "minimum": 1456444800000,
                         "maximum": 4927737600000,
-                        "format": "int64"
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
                       }
                     },
                     "title": "V2TimeRange",
@@ -49410,7 +50341,11 @@
                         ],
                         "minimum": 1456444800000,
                         "maximum": 4927737600000,
-                        "format": "int64"
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
                       },
                       "to": {
                         "type": "integer",
@@ -49420,7 +50355,11 @@
                         ],
                         "minimum": 1456444800000,
                         "maximum": 4927737600000,
-                        "format": "int64"
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
                       }
                     },
                     "title": "V2TimeRange",
@@ -50127,7 +51066,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -50372,7 +51311,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -50848,7 +51787,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -51108,6 +52047,14 @@
                           "write"
                         ],
                         "description": "Retention policies applied to logs, metrics, and traces.",
+                        "type": "string"
+                      },
+                      "cluster-sandbox": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
                         "type": "string"
                       },
                       "sandbox-configuration": {
@@ -51380,7 +52327,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -51642,6 +52589,14 @@
                         "description": "Retention policies applied to logs, metrics, and traces.",
                         "type": "string"
                       },
+                      "cluster-sandbox": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
+                        "type": "string"
+                      },
                       "sandbox-configuration": {
                         "type": "string",
                         "description": "Sandbox agent configurations of the key's teams, and the sandbox agent runs launched with them.",
@@ -51887,7 +52842,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -51900,7 +52858,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -52154,7 +53115,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -52425,7 +53386,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -54649,7 +55610,10 @@
                     ],
                     "minimum": 1456444800,
                     "maximum": 4927737600,
-                    "format": "int64"
+                    "format": "int64",
+                    "errorMessage": {
+                      "maximum": "must be a Unix timestamp in seconds"
+                    }
                   },
                   "to": {
                     "type": "integer",
@@ -54659,7 +55623,10 @@
                     ],
                     "minimum": 1456444800,
                     "maximum": 4927737600,
-                    "format": "int64"
+                    "format": "int64",
+                    "errorMessage": {
+                      "maximum": "must be a Unix timestamp in seconds"
+                    }
                   },
                   "reason": {
                     "type": "string",
@@ -54938,7 +55905,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^\\S(.*\\S)?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -55478,7 +56445,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -56066,7 +57033,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -56711,7 +57678,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^\\S(.*\\S)?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -56998,7 +57965,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -57233,7 +58200,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -57413,7 +58380,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^\\S(.*\\S)?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -57700,7 +58667,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -57935,7 +58902,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -59187,7 +60154,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^\\S(.*\\S)?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -60390,7 +61357,7 @@
         "tags": [
           "kubernetes-explorer"
         ],
-        "description": "Lists Kubernetes (k8s) deployments with replica counts and resource usage. For rollout history, get the deployment details.",
+        "description": "Lists Kubernetes (k8s) deployments with replica counts, resource usage and latest revision: find faulty rollouts. For rollout history, get the deployment details.",
         "parameters": [
           {
             "schema": {
@@ -60426,7 +61393,8 @@
                 "pods",
                 "availableReplicas",
                 "cpuUsageMilli",
-                "memoryUsageBytes"
+                "memoryUsageBytes",
+                "latestRevisionAt"
               ],
               "type": "string"
             },
@@ -60469,6 +61437,23 @@
             "name": "offset",
             "required": false,
             "description": "Zero-based index of the first matching item to return. Increase it with `limit` to request later pages. If `limit` is provided without `offset`, the offset defaults to 0."
+          },
+          {
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "Faulty",
+                  "Healthy"
+                ],
+                "type": "string"
+              },
+              "maxItems": 2
+            },
+            "in": "query",
+            "name": "rolloutStatus",
+            "required": false,
+            "description": "Restrict results to workloads whose latest revision has any of these rollout statuses: Faulty when the Kubernetes faulty deployment monitor reported it within the last 72 hours, Healthy otherwise. Workloads without an observed revision match neither."
           }
         ],
         "responses": {
@@ -60535,7 +61520,7 @@
         "tags": [
           "kubernetes-explorer"
         ],
-        "description": "Lists Kubernetes (k8s) StatefulSets with replica counts and resource usage.",
+        "description": "Lists Kubernetes (k8s) StatefulSets with replica counts, resource usage and latest revision: find faulty rollouts.",
         "parameters": [
           {
             "schema": {
@@ -60570,7 +61555,8 @@
                 "env",
                 "pods",
                 "cpuUsageMilli",
-                "memoryUsageBytes"
+                "memoryUsageBytes",
+                "latestRevisionAt"
               ],
               "type": "string"
             },
@@ -60613,6 +61599,23 @@
             "name": "offset",
             "required": false,
             "description": "Zero-based index of the first matching item to return. Increase it with `limit` to request later pages. If `limit` is provided without `offset`, the offset defaults to 0."
+          },
+          {
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "Faulty",
+                  "Healthy"
+                ],
+                "type": "string"
+              },
+              "maxItems": 2
+            },
+            "in": "query",
+            "name": "rolloutStatus",
+            "required": false,
+            "description": "Restrict results to workloads whose latest revision has any of these rollout statuses: Faulty when the Kubernetes faulty deployment monitor reported it within the last 72 hours, Healthy otherwise. Workloads without an observed revision match neither."
           }
         ],
         "responses": {
@@ -60679,7 +61682,7 @@
         "tags": [
           "kubernetes-explorer"
         ],
-        "description": "Lists Kubernetes (k8s) DaemonSets with eligible-node readiness and resource usage.",
+        "description": "Lists Kubernetes (k8s) DaemonSets with eligible-node readiness, resource usage and latest revision: find faulty rollouts.",
         "parameters": [
           {
             "schema": {
@@ -60715,7 +61718,8 @@
                 "pods",
                 "readyNodes",
                 "cpuUsageMilli",
-                "memoryUsageBytes"
+                "memoryUsageBytes",
+                "latestRevisionAt"
               ],
               "type": "string"
             },
@@ -60758,6 +61762,23 @@
             "name": "offset",
             "required": false,
             "description": "Zero-based index of the first matching item to return. Increase it with `limit` to request later pages. If `limit` is provided without `offset`, the offset defaults to 0."
+          },
+          {
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "Faulty",
+                  "Healthy"
+                ],
+                "type": "string"
+              },
+              "maxItems": 2
+            },
+            "in": "query",
+            "name": "rolloutStatus",
+            "required": false,
+            "description": "Restrict results to workloads whose latest revision has any of these rollout statuses: Faulty when the Kubernetes faulty deployment monitor reported it within the last 72 hours, Healthy otherwise. Workloads without an observed revision match neither."
           }
         ],
         "responses": {
@@ -61372,7 +62393,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -61385,7 +62409,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -61465,7 +62492,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -61478,7 +62508,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -61581,7 +62614,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -61594,7 +62630,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -61718,7 +62757,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -61731,7 +62773,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -61833,7 +62878,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -61846,7 +62894,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -62037,7 +63088,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -62050,7 +63104,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -62174,7 +63231,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -62187,7 +63247,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -62430,7 +63493,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -62498,7 +63561,7 @@
                                   "value": {
                                     "type": "string",
                                     "maxLength": 256,
-                                    "pattern": "^\\S(.*\\S)?$",
+                                    "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                     "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                   }
                                 },
@@ -62839,7 +63902,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -62907,7 +63970,7 @@
                                   "value": {
                                     "type": "string",
                                     "maxLength": 256,
-                                    "pattern": "^\\S(.*\\S)?$",
+                                    "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                     "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                   }
                                 },
@@ -63301,7 +64364,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^\\S(.*\\S)?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -63684,7 +64747,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -64298,7 +65361,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -64988,7 +66051,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -65425,7 +66488,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -65876,7 +66939,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -66233,7 +67296,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -66740,7 +67803,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -66950,7 +68013,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -67292,7 +68355,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -67700,7 +68763,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -68271,7 +69334,11 @@
                         ],
                         "minimum": 1456444800000,
                         "maximum": 4927737600000,
-                        "format": "int64"
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
                       },
                       "to": {
                         "type": "integer",
@@ -68281,7 +69348,11 @@
                         ],
                         "minimum": 1456444800000,
                         "maximum": 4927737600000,
-                        "format": "int64"
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
                       }
                     },
                     "title": "V2TimeRange",
@@ -68297,7 +69368,7 @@
                 "description": "PromQL range-query request with the time range in milliseconds. Send clusterId as a query parameter, not in this JSON body."
               },
               "example": {
-                "query": "sum by (\"context.service.name\") (sum_over_time({\"traces.span.metrics.calls\", \"span.kind\"=\"SPAN_KIND_SERVER\"}[5m]))",
+                "query": "sum by (\"context.service.name\") (sum_over_time({\"traces.span.metrics.calls\", \"span.kind\"=~\"server|SPAN_KIND_SERVER\"}[5m]))",
                 "timeRange": {
                   "from": 1782201500000,
                   "to": 1782203400000
@@ -68745,7 +69816,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -69009,7 +70080,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -69488,7 +70559,7 @@
         "tags": [
           "retention-policies"
         ],
-        "description": "Creates a retention policy row for a telemetry signal, optionally scoped to an environment or team. Only one policy may exist per combination of data source, environment, and team; creating a duplicate combination fails.",
+        "description": "Creates a retention policy row for a telemetry signal, optionally scoped to an environment or to a team within an environment. Only one policy may exist per combination of data source, environment, and team; creating a duplicate combination fails.",
         "requestBody": {
           "required": true,
           "content": {
@@ -69525,7 +70596,7 @@
                         "maxLength": 250
                       }
                     ],
-                    "description": "Team ID this policy applies to. Omit for a policy that is not team-specific."
+                    "description": "Team ID this policy applies to. Omit for a policy that is not team-specific. When set, env is required: a team policy applies within one environment."
                   },
                   "dataSource": {
                     "enum": [
@@ -69548,7 +70619,7 @@
                     "description": "Set to true for the policy to participate in retention resolution."
                   }
                 },
-                "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope."
+                "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope. A team scope also requires an environment."
               },
               "example": {
                 "env": "production",
@@ -69559,7 +70630,7 @@
               }
             }
           },
-          "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope."
+          "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope. A team scope also requires an environment."
         },
         "responses": {
           "200": {
@@ -69738,7 +70809,7 @@
                         "maxLength": 250
                       }
                     ],
-                    "description": "Team ID this policy applies to. Omit for a policy that is not team-specific."
+                    "description": "Team ID this policy applies to. Omit for a policy that is not team-specific. When set, env is required: a team policy applies within one environment."
                   },
                   "dataSource": {
                     "enum": [
@@ -69761,7 +70832,7 @@
                     "description": "Set to true for the policy to participate in retention resolution."
                   }
                 },
-                "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope."
+                "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope. A team scope also requires an environment."
               },
               "example": {
                 "env": "production",
@@ -69772,7 +70843,7 @@
               }
             }
           },
-          "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope."
+          "description": "Retention policy create or update request. Provide the telemetry signal, retention duration, enabled state, and optional environment or team scope. A team scope also requires an environment."
         },
         "parameters": [
           {
@@ -70076,7 +71147,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -70386,7 +71457,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -70691,7 +71762,7 @@
                   "pod:%{DATA:pod_namespace}/%{DATA:pod_name}\\] \"%{DATA:request}\" HTTP/%{POSINT:status}"
                 ],
                 "samples": [
-                  "[conn-id:abc pod:tsuga-events/tsuga-events-searcher-0] \"/token\" HTTP/200"
+                  "[conn-id:abc pod:my-app/my-app-searcher-0] \"/token\" HTTP/200"
                 ]
               }
             }
@@ -71695,7 +72766,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -71708,7 +72782,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -71971,7 +73048,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^\\S(.*\\S)?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -72306,7 +73383,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -72699,7 +73776,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -73093,7 +74170,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -73357,7 +74434,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -74436,7 +75513,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -74659,7 +75736,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^\\S(.*\\S)?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -75533,7 +76610,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -75546,7 +76626,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -75655,14 +76738,17 @@
         "tags": [
           "traces"
         ],
-        "description": "Returns one trace by trace ID as a compact set of spans: similar spans are merged into summary spans with counts and duration statistics, so large traces fit. Summary spans carry `span_attributes.aggregation.is_summary`. The resource context of each span (host, cloud, process, SDK) is emitted once under `resources`; a span points at its entry with `resource_id` and keeps only `context.service` and `context.env` inline. For where the time went, use the trace latency summary. See [Traces](/documentation/explore/traces).",
+        "description": "Returns one trace by trace ID as a compact set of spans: similar spans are merged into summary spans with counts and duration statistics, so large traces fit. Summary spans carry `aggregation.is_summary` alongside their span attributes: under `span_attributes`, or at the top level on spans without it. The resource context of each span (host, cloud, process, SDK) is emitted once under `resources`; a span points at its entry with `resource_id` and keeps only `context.service` and `context.env` inline. For where the time went, use the trace latency summary. See [Traces](/documentation/explore/traces).",
         "parameters": [
           {
             "schema": {
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -75675,7 +76761,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -75836,7 +76925,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -75849,7 +76941,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -76005,7 +77100,10 @@
                             ],
                             "minimum": 1456444800,
                             "maximum": 4927737600,
-                            "format": "int64"
+                            "format": "int64",
+                            "errorMessage": {
+                              "maximum": "must be a Unix timestamp in seconds"
+                            }
                           },
                           "to": {
                             "type": "integer",
@@ -76015,7 +77113,10 @@
                             ],
                             "minimum": 1456444800,
                             "maximum": 4927737600,
-                            "format": "int64"
+                            "format": "int64",
+                            "errorMessage": {
+                              "maximum": "must be a Unix timestamp in seconds"
+                            }
                           }
                         },
                         "title": "TimeRange",
@@ -76059,7 +77160,10 @@
                             ],
                             "minimum": 1456444800,
                             "maximum": 4927737600,
-                            "format": "int64"
+                            "format": "int64",
+                            "errorMessage": {
+                              "maximum": "must be a Unix timestamp in seconds"
+                            }
                           },
                           "to": {
                             "type": "integer",
@@ -76069,7 +77173,10 @@
                             ],
                             "minimum": 1456444800,
                             "maximum": 4927737600,
-                            "format": "int64"
+                            "format": "int64",
+                            "errorMessage": {
+                              "maximum": "must be a Unix timestamp in seconds"
+                            }
                           }
                         },
                         "title": "TimeRange",
@@ -76218,7 +77325,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704067200,
             "in": "query",
@@ -76231,7 +77341,10 @@
               "type": "integer",
               "minimum": 1456444800,
               "maximum": 4927737600,
-              "format": "int64"
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
             },
             "example": 1704070800,
             "in": "query",
@@ -76641,7 +77754,7 @@
     },
     {
       "name": "quality-reports",
-      "description": "Operations for telemetry quality report rows. Use these endpoints to inspect rule outcomes and recommendations for teams or clusters. See [Quality reports](/documentation/account-and-settings/quality-reports)."
+      "description": "Operations for telemetry quality report rows. Use these endpoints to inspect rule outcomes and recommendations for teams or clusters. See [Quality reports](/documentation/account-and-settings/quality-reports/index)."
     },
     {
       "name": "monitor-folders",

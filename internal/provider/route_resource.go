@@ -194,6 +194,6 @@ func parseRouteResponse(ctx context.Context, body io.Reader) (attr.Value, diag.D
 	}
 
 	s := resource_route.RouteResourceSchema(ctx)
-	state, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false)
+	state, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, nil)
 	return state, append(diags, d...)
 }

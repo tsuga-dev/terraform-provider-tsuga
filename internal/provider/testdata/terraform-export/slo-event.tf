@@ -1,9 +1,7 @@
 resource "tsuga_slo" "slo_event" {
   alerts = [{
     configuration = {
-      burn_rate = {
-        burn_rate = 14.4
-      }
+      burn_rate = 14.4
     }
     priority = 1
   }]

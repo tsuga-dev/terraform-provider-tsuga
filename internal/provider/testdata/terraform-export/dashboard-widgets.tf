@@ -211,7 +211,7 @@ resource "tsuga_dashboard" "dashboard_widgets" {
         normalizer = {
           type = "percent"
         }
-        precision = 2
+        precision = "2"
         queries   = ["sum(rate(http_requests_total[5m]))"]
         smoothing = true
         thresholds = [{
@@ -322,8 +322,9 @@ resource "tsuga_dashboard" "dashboard_widgets" {
           }
         }
         organize_by = {
-          key  = "env"
-          type = "key"
+          key = {
+            key = "env"
+          }
         }
       }
     }
@@ -344,6 +345,7 @@ resource "tsuga_dashboard" "dashboard_widgets" {
   }]
   name        = "Widgets"
   owner       = "team-123"
+  tags        = []
   time_preset = "past-15-days"
 }
 

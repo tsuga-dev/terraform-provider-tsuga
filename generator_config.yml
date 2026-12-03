@@ -269,3 +269,16 @@ resources:
     delete:
       path: /v1/operation-api-keys/{id}
       method: DELETE
+  dashboard:
+    create:
+      path: /v1/dashboards
+      method: POST
+    read:
+      path: /v1/dashboards/{id}
+      method: GET
+    update:
+      path: /v1/dashboards/{id}
+      method: PUT
+    delete:
+      path: /v1/dashboards/{id}
+      method: DELETE

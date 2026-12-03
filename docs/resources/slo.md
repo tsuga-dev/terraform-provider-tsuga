@@ -47,13 +47,13 @@ resource "tsuga_slo" "api_availability" {
     {
       priority = 1
       configuration = {
-        burn_rate = { burn_rate = 14.4 }
+        burn_rate = 14.4
       }
     },
     {
       priority = 3
       configuration = {
-        threshold = { threshold = 99.0 }
+        threshold = 99.0
       }
     }
   ]
@@ -102,7 +102,7 @@ resource "tsuga_slo" "api_latency" {
     {
       priority = 2
       configuration = {
-        burn_rate = { burn_rate = 6 }
+        burn_rate = 6
       }
     }
   ]
@@ -150,24 +150,8 @@ Read-Only:
 
 Optional:
 
-- `burn_rate` (Attributes) (see [below for nested schema](#nestedatt--alerts--configuration--burn_rate))
-- `threshold` (Attributes) (see [below for nested schema](#nestedatt--alerts--configuration--threshold))
-
-<a id="nestedatt--alerts--configuration--burn_rate"></a>
-### Nested Schema for `alerts.configuration.burn_rate`
-
-Required:
-
 - `burn_rate` (Number) Burn-rate multiplier that triggers this alert. Required for burn-rate alerts; valid input is 1 through 100. Non-template values are accepted; short and long evaluation windows are derived from the predefined template with the closest burn rate.
-
-
-<a id="nestedatt--alerts--configuration--threshold"></a>
-### Nested Schema for `alerts.configuration.threshold`
-
-Required:
-
 - `threshold` (Number) SLI percentage threshold for this alert. Required for threshold alerts; valid input is greater than 0 and less than 100. The alert passes when SLI is at or above this value and fires when SLI is strictly below it.
-
 
 
 

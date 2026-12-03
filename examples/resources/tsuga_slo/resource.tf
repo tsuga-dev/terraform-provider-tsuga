@@ -32,13 +32,13 @@ resource "tsuga_slo" "api_availability" {
     {
       priority = 1
       configuration = {
-        burn_rate = { burn_rate = 14.4 }
+        burn_rate = 14.4
       }
     },
     {
       priority = 3
       configuration = {
-        threshold = { threshold = 99.0 }
+        threshold = 99.0
       }
     }
   ]
@@ -87,7 +87,7 @@ resource "tsuga_slo" "api_latency" {
     {
       priority = 2
       configuration = {
-        burn_rate = { burn_rate = 6 }
+        burn_rate = 6
       }
     }
   ]
