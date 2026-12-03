@@ -32,7 +32,7 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
       - name: Tag latest changelog release
         run: |
-          version=$(awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ {match($0, /[0-9]+\.[0-9]+\.[0-9]+/); print substr($0, RSTART, RLENGTH); exit}' CHANGELOG.md)
+          version=$(awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?\]/ {match($0, /[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?/); print substr($0, RSTART, RLENGTH); exit}' CHANGELOG.md)
           test -n "$version"
           git show-ref --tags --verify --quiet "refs/tags/v$version" && exit 0
           git config user.name github-actions[bot]
