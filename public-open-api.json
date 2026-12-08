@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261207.4.0+515791a",
+    "version": "20261207.63.0+ffb134b",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -26254,77 +26254,31 @@
           }
         }
       },
-      "WebhookAuthenticationBearer": {
+      "TeamsFilterSpecificTeams": {
         "type": "object",
         "required": [
           "type",
-          "tokenLastChars"
+          "teams"
         ],
         "properties": {
           "type": {
             "type": "string",
-            "description": "Authenticate with a bearer token in the `Authorization` header.",
+            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
             "enum": [
-              "bearer"
+              "specific-teams"
             ]
           },
-          "tokenLastChars": {
-            "type": "string",
-            "description": "Redacted bearer token: only its last 4 characters, masked as `****1234`."
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Team IDs selected by this filter."
           }
-        }
+        },
+        "title": "SpecificTeams"
       },
-      "WebhookAuthenticationBasic": {
-        "type": "object",
-        "required": [
-          "type",
-          "username",
-          "passwordLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Authenticate with HTTP Basic credentials.",
-            "enum": [
-              "basic"
-            ]
-          },
-          "username": {
-            "type": "string",
-            "description": "Basic authentication username."
-          },
-          "passwordLastChars": {
-            "type": "string",
-            "description": "Redacted Basic authentication password: only its last 4 characters, masked as `****1234`."
-          }
-        }
-      },
-      "WebhookAuthenticationCustomHeader": {
-        "type": "object",
-        "required": [
-          "type",
-          "key",
-          "valueLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Authenticate with a custom HTTP header.",
-            "enum": [
-              "custom-header"
-            ]
-          },
-          "key": {
-            "type": "string",
-            "description": "Name of the HTTP header sent with each request."
-          },
-          "valueLastChars": {
-            "type": "string",
-            "description": "Redacted header value: only its last 4 characters, masked as `****1234`."
-          }
-        }
-      },
-      "WebhookAuthenticationNone": {
+      "TeamsFilterAllTeams": {
         "type": "object",
         "required": [
           "type"
@@ -26332,94 +26286,59 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "Send requests without authentication.",
+            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
             "enum": [
-              "none"
+              "all-teams"
             ]
           }
-        }
+        },
+        "title": "AllTeams"
       },
-      "InputWebhookAuthenticationBearer": {
+      "TeamsFilterAllPublicTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
+            "enum": [
+              "all-public-teams"
+            ]
+          }
+        },
+        "title": "AllPublicTeams"
+      },
+      "InputTeamsFilterSpecificTeams": {
         "type": "object",
         "required": [
           "type",
-          "token"
+          "teams"
         ],
         "properties": {
           "type": {
             "type": "string",
-            "description": "Authenticate with a bearer token in the `Authorization` header.",
+            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
             "enum": [
-              "bearer"
+              "specific-teams"
             ]
           },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Bearer token sent in the `Authorization` header."
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 250
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Team IDs selected by this filter."
           }
-        }
+        },
+        "title": "SpecificTeams"
       },
-      "InputWebhookAuthenticationBasic": {
-        "type": "object",
-        "required": [
-          "type",
-          "username",
-          "password"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Authenticate with HTTP Basic credentials.",
-            "enum": [
-              "basic"
-            ]
-          },
-          "username": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Basic authentication username."
-          },
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Basic authentication password."
-          }
-        }
-      },
-      "InputWebhookAuthenticationCustomHeader": {
-        "type": "object",
-        "required": [
-          "type",
-          "key",
-          "value"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Authenticate with a custom HTTP header.",
-            "enum": [
-              "custom-header"
-            ]
-          },
-          "key": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Name of the HTTP header sent with each request."
-          },
-          "value": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Value of the HTTP header."
-          }
-        }
-      },
-      "InputWebhookAuthenticationNone": {
+      "InputTeamsFilterAllTeams": {
         "type": "object",
         "required": [
           "type"
@@ -26427,14 +26346,15 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "Send requests without authentication.",
+            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
             "enum": [
-              "none"
+              "all-teams"
             ]
           }
-        }
+        },
+        "title": "AllTeams"
       },
-      "InputWebhookAuthenticationUpdateBearer": {
+      "InputTeamsFilterAllPublicTeams": {
         "type": "object",
         "required": [
           "type"
@@ -26442,87 +26362,13 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "Authenticate with a bearer token in the `Authorization` header.",
+            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
             "enum": [
-              "bearer"
-            ]
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Bearer token sent in the `Authorization` header. Omit to keep the stored value; required when switching from another authentication type."
-          }
-        }
-      },
-      "InputWebhookAuthenticationUpdateBasic": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Authenticate with HTTP Basic credentials.",
-            "enum": [
-              "basic"
-            ]
-          },
-          "username": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Basic authentication username. Omit to keep the stored value; required when switching from another authentication type."
-          },
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Basic authentication password. Omit to keep the stored value; required when switching from another authentication type."
-          }
-        }
-      },
-      "InputWebhookAuthenticationUpdateCustomHeader": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Authenticate with a custom HTTP header.",
-            "enum": [
-              "custom-header"
-            ]
-          },
-          "key": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Name of the HTTP header sent with each request. Omit to keep the stored value; required when switching from another authentication type."
-          },
-          "value": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Value of the HTTP header. Omit to keep the stored value; required when switching from another authentication type."
-          }
-        }
-      },
-      "InputWebhookAuthenticationUpdateNone": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Send requests without authentication.",
-            "enum": [
-              "none"
+              "all-public-teams"
             ]
           }
-        }
+        },
+        "title": "AllPublicTeams"
       },
       "RuleTargetConfigSlack": {
         "type": "object",
@@ -27230,1150 +27076,6 @@
             "minLength": 1,
             "maxLength": 250,
             "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
-          }
-        }
-      },
-      "TeamsFilterSpecificTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "teams"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
-            "enum": [
-              "specific-teams"
-            ]
-          },
-          "teams": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Team IDs selected by this filter."
-          }
-        },
-        "title": "SpecificTeams"
-      },
-      "TeamsFilterAllTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
-            "enum": [
-              "all-teams"
-            ]
-          }
-        },
-        "title": "AllTeams"
-      },
-      "TeamsFilterAllPublicTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
-            "enum": [
-              "all-public-teams"
-            ]
-          }
-        },
-        "title": "AllPublicTeams"
-      },
-      "InputTeamsFilterSpecificTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "teams"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
-            "enum": [
-              "specific-teams"
-            ]
-          },
-          "teams": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 250
-            },
-            "minItems": 1,
-            "maxItems": 100,
-            "description": "Team IDs selected by this filter."
-          }
-        },
-        "title": "SpecificTeams"
-      },
-      "InputTeamsFilterAllTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
-            "enum": [
-              "all-teams"
-            ]
-          }
-        },
-        "title": "AllTeams"
-      },
-      "InputTeamsFilterAllPublicTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
-            "enum": [
-              "all-public-teams"
-            ]
-          }
-        },
-        "title": "AllPublicTeams"
-      },
-      "WebhookPayloadTemplateJson": {
-        "type": "object",
-        "required": [
-          "type",
-          "value"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "json"
-            ]
-          },
-          "value": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        }
-      },
-      "WebhookPayloadTemplateForm": {
-        "type": "object",
-        "required": [
-          "type",
-          "value"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "form"
-            ]
-          },
-          "value": {
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        }
-      },
-      "NotificationIntegrationSettingIncidentIo": {
-        "type": "object",
-        "required": [
-          "type",
-          "alertSourceConfigId",
-          "tokenLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "incident-io"
-            ]
-          },
-          "alertSourceConfigId": {
-            "type": "string"
-          },
-          "tokenLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "NotificationIntegrationSettingGrafanaIrm": {
-        "type": "object",
-        "required": [
-          "type",
-          "urlLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "grafana-irm"
-            ]
-          },
-          "urlLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "NotificationIntegrationSettingPagerduty": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationKeyLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "pagerduty"
-            ]
-          },
-          "integrationKeyLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "NotificationIntegrationSettingMicrosoftTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrlLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "microsoft-teams"
-            ]
-          },
-          "webhookUrlLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "NotificationIntegrationSettingWebhook": {
-        "type": "object",
-        "required": [
-          "type",
-          "urlLastChars",
-          "method",
-          "authentication",
-          "payloadTemplate"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "webhook"
-            ]
-          },
-          "urlLastChars": {
-            "type": "string"
-          },
-          "method": {
-            "enum": [
-              "POST",
-              "PUT"
-            ],
-            "type": "string"
-          },
-          "authentication": {
-            "type": "object",
-            "discriminator": {
-              "propertyName": "type",
-              "mapping": {
-                "bearer": "#/components/schemas/WebhookAuthenticationBearer",
-                "basic": "#/components/schemas/WebhookAuthenticationBasic",
-                "custom-header": "#/components/schemas/WebhookAuthenticationCustomHeader",
-                "none": "#/components/schemas/WebhookAuthenticationNone"
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/WebhookAuthenticationBearer"
-              },
-              {
-                "$ref": "#/components/schemas/WebhookAuthenticationBasic"
-              },
-              {
-                "$ref": "#/components/schemas/WebhookAuthenticationCustomHeader"
-              },
-              {
-                "$ref": "#/components/schemas/WebhookAuthenticationNone"
-              }
-            ],
-            "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: bearer, basic, custom-header, none"
-            }
-          },
-          "customHeaders": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "payloadTemplate": {
-            "type": "object",
-            "discriminator": {
-              "propertyName": "type",
-              "mapping": {
-                "json": "#/components/schemas/WebhookPayloadTemplateJson",
-                "form": "#/components/schemas/WebhookPayloadTemplateForm"
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/WebhookPayloadTemplateJson"
-              },
-              {
-                "$ref": "#/components/schemas/WebhookPayloadTemplateForm"
-              }
-            ],
-            "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: json, form"
-            }
-          },
-          "eventNameMapping": {
-            "type": "object",
-            "required": [
-              "ok",
-              "alert"
-            ],
-            "properties": {
-              "ok": {
-                "type": "string"
-              },
-              "alert": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      },
-      "NotificationIntegrationSettingServicenow": {
-        "type": "object",
-        "required": [
-          "type",
-          "instanceName",
-          "username",
-          "passwordLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "servicenow"
-            ]
-          },
-          "instanceName": {
-            "type": "string"
-          },
-          "username": {
-            "type": "string"
-          },
-          "passwordLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "NotificationIntegrationSettingGoogleChat": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrlLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "google-chat"
-            ]
-          },
-          "webhookUrlLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "NotificationIntegrationSettingSquadcast": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrlLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "squadcast"
-            ]
-          },
-          "webhookUrlLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "NotificationIntegrationSettingJira": {
-        "type": "object",
-        "required": [
-          "type",
-          "siteUrl",
-          "email",
-          "apiTokenLastChars"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "jira"
-            ]
-          },
-          "siteUrl": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "apiTokenLastChars": {
-            "type": "string"
-          }
-        }
-      },
-      "InputWebhookPayloadTemplateJson": {
-        "type": "object",
-        "required": [
-          "type",
-          "value"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "json"
-            ]
-          },
-          "value": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        }
-      },
-      "InputWebhookPayloadTemplateForm": {
-        "type": "object",
-        "required": [
-          "type",
-          "value"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "form"
-            ]
-          },
-          "value": {
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationIncidentIoSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "alertSourceConfigId",
-          "token"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "incident-io"
-            ]
-          },
-          "alertSourceConfigId": {
-            "type": "string",
-            "minLength": 0,
-            "maxLength": 250
-          },
-          "token": {
-            "type": "string",
-            "minLength": 0,
-            "maxLength": 250
-          }
-        }
-      },
-      "InputNotificationIntegrationGrafanaIrmSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "url"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "grafana-irm"
-            ]
-          },
-          "url": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationPagerdutySetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationKey"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "pagerduty"
-            ]
-          },
-          "integrationKey": {
-            "type": "string",
-            "minLength": 0,
-            "maxLength": 250
-          }
-        }
-      },
-      "InputNotificationIntegrationMicrosoftTeamsSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrl"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "microsoft-teams"
-            ]
-          },
-          "webhookUrl": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationWebhookSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "url",
-          "method",
-          "authentication",
-          "customHeaders",
-          "payloadTemplate"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "webhook"
-            ]
-          },
-          "url": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          },
-          "method": {
-            "enum": [
-              "POST",
-              "PUT"
-            ],
-            "type": "string"
-          },
-          "authentication": {
-            "type": "object",
-            "discriminator": {
-              "propertyName": "type",
-              "mapping": {
-                "bearer": "#/components/schemas/InputWebhookAuthenticationBearer",
-                "basic": "#/components/schemas/InputWebhookAuthenticationBasic",
-                "custom-header": "#/components/schemas/InputWebhookAuthenticationCustomHeader",
-                "none": "#/components/schemas/InputWebhookAuthenticationNone"
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationBearer"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationBasic"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationCustomHeader"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationNone"
-              }
-            ],
-            "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: bearer, basic, custom-header, none"
-            }
-          },
-          "customHeaders": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 250
-            }
-          },
-          "payloadTemplate": {
-            "type": "object",
-            "discriminator": {
-              "propertyName": "type",
-              "mapping": {
-                "json": "#/components/schemas/InputWebhookPayloadTemplateJson",
-                "form": "#/components/schemas/InputWebhookPayloadTemplateForm"
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/InputWebhookPayloadTemplateJson"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookPayloadTemplateForm"
-              }
-            ],
-            "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: json, form"
-            }
-          },
-          "eventNameMapping": {
-            "type": "object",
-            "required": [
-              "ok",
-              "alert"
-            ],
-            "properties": {
-              "ok": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 250
-              },
-              "alert": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 250
-              }
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationServicenowSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "instanceName",
-          "username",
-          "password"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "servicenow"
-            ]
-          },
-          "instanceName": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Instance name of the ServiceNow instance. This corresponds to the subdomain part of the instance URL, like \"my-instance\" in \"my-instance.service-now.com\""
-          },
-          "username": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250
-          },
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250
-          }
-        }
-      },
-      "InputNotificationIntegrationGoogleChatSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrl"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "google-chat"
-            ]
-          },
-          "webhookUrl": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationSquadcastSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrl"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "squadcast"
-            ]
-          },
-          "webhookUrl": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationJiraSetting": {
-        "type": "object",
-        "required": [
-          "type",
-          "siteUrl",
-          "email",
-          "apiToken"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "jira"
-            ]
-          },
-          "siteUrl": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            },
-            "description": "Base URL of the Jira Cloud site, like \"https://your-company.atlassian.net\". Tsuga files issues against this site."
-          },
-          "email": {
-            "type": "string",
-            "format": "lowercase-email",
-            "minLength": 1,
-            "maxLength": 254,
-            "errorMessage": {
-              "format": "Must be a valid lowercase email address."
-            },
-            "description": "Atlassian account email used together with the API token for Basic authentication."
-          },
-          "apiToken": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Atlassian API token minted for the account, used as the Basic auth password."
-          }
-        }
-      },
-      "InputWebhookPayloadTemplateUpdateJson": {
-        "type": "object",
-        "required": [
-          "type",
-          "value"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "json"
-            ]
-          },
-          "value": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        }
-      },
-      "InputWebhookPayloadTemplateUpdateForm": {
-        "type": "object",
-        "required": [
-          "type",
-          "value"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "form"
-            ]
-          },
-          "value": {
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationWebhookSettingUpdate": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "webhook"
-            ]
-          },
-          "url": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          },
-          "method": {
-            "enum": [
-              "POST",
-              "PUT"
-            ],
-            "type": "string"
-          },
-          "authentication": {
-            "type": "object",
-            "discriminator": {
-              "propertyName": "type",
-              "mapping": {
-                "bearer": "#/components/schemas/InputWebhookAuthenticationUpdateBearer",
-                "basic": "#/components/schemas/InputWebhookAuthenticationUpdateBasic",
-                "custom-header": "#/components/schemas/InputWebhookAuthenticationUpdateCustomHeader",
-                "none": "#/components/schemas/InputWebhookAuthenticationUpdateNone"
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateBearer"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateBasic"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateCustomHeader"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateNone"
-              }
-            ],
-            "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: bearer, basic, custom-header, none"
-            }
-          },
-          "customHeaders": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 250
-            }
-          },
-          "payloadTemplate": {
-            "type": "object",
-            "discriminator": {
-              "propertyName": "type",
-              "mapping": {
-                "json": "#/components/schemas/InputWebhookPayloadTemplateUpdateJson",
-                "form": "#/components/schemas/InputWebhookPayloadTemplateUpdateForm"
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/InputWebhookPayloadTemplateUpdateJson"
-              },
-              {
-                "$ref": "#/components/schemas/InputWebhookPayloadTemplateUpdateForm"
-              }
-            ],
-            "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: json, form"
-            }
-          },
-          "eventNameMapping": {
-            "anyOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "ok": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 250
-                  },
-                  "alert": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 250
-                  }
-                }
-              }
-            ]
-          }
-        }
-      },
-      "InputNotificationIntegrationServicenowSettingUpdate": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "servicenow"
-            ]
-          },
-          "instanceName": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250
-          },
-          "username": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250
-          },
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250
-          }
-        }
-      },
-      "InputNotificationIntegrationGoogleChatSettingUpdate": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrl"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "google-chat"
-            ]
-          },
-          "webhookUrl": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationSquadcastSettingUpdate": {
-        "type": "object",
-        "required": [
-          "type",
-          "webhookUrl"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "squadcast"
-            ]
-          },
-          "webhookUrl": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          }
-        }
-      },
-      "InputNotificationIntegrationJiraSettingUpdate": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "jira"
-            ]
-          },
-          "siteUrl": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^/?#@]*([/?#]|$)",
-            "errorMessage": {
-              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
-            }
-          },
-          "email": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250
-          },
-          "apiToken": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250
           }
         }
       },
@@ -49374,6 +48076,1304 @@
           }
         ]
       },
+      "WebhookAuthenticationBearer": {
+        "type": "object",
+        "required": [
+          "type",
+          "tokenLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with a bearer token in the `Authorization` header.",
+            "enum": [
+              "bearer"
+            ]
+          },
+          "tokenLastChars": {
+            "type": "string",
+            "description": "Redacted bearer token: only its last 4 characters, masked as `****1234`."
+          }
+        }
+      },
+      "WebhookAuthenticationBasic": {
+        "type": "object",
+        "required": [
+          "type",
+          "username",
+          "passwordLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with HTTP Basic credentials.",
+            "enum": [
+              "basic"
+            ]
+          },
+          "username": {
+            "type": "string",
+            "description": "Basic authentication username."
+          },
+          "passwordLastChars": {
+            "type": "string",
+            "description": "Redacted Basic authentication password: only its last 4 characters, masked as `****1234`."
+          }
+        }
+      },
+      "WebhookAuthenticationCustomHeader": {
+        "type": "object",
+        "required": [
+          "type",
+          "key",
+          "valueLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with a custom HTTP header.",
+            "enum": [
+              "custom-header"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "description": "Name of the HTTP header sent with each request."
+          },
+          "valueLastChars": {
+            "type": "string",
+            "description": "Redacted header value: only its last 4 characters, masked as `****1234`."
+          }
+        }
+      },
+      "WebhookAuthenticationNone": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Send requests without authentication.",
+            "enum": [
+              "none"
+            ]
+          }
+        }
+      },
+      "InputWebhookAuthenticationBearer": {
+        "type": "object",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with a bearer token in the `Authorization` header.",
+            "enum": [
+              "bearer"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Bearer token sent in the `Authorization` header."
+          }
+        }
+      },
+      "InputWebhookAuthenticationBasic": {
+        "type": "object",
+        "required": [
+          "type",
+          "username",
+          "password"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with HTTP Basic credentials.",
+            "enum": [
+              "basic"
+            ]
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Basic authentication username."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Basic authentication password."
+          }
+        }
+      },
+      "InputWebhookAuthenticationCustomHeader": {
+        "type": "object",
+        "required": [
+          "type",
+          "key",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with a custom HTTP header.",
+            "enum": [
+              "custom-header"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Name of the HTTP header sent with each request."
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Value of the HTTP header."
+          }
+        }
+      },
+      "InputWebhookAuthenticationNone": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Send requests without authentication.",
+            "enum": [
+              "none"
+            ]
+          }
+        }
+      },
+      "InputWebhookAuthenticationUpdateBearer": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with a bearer token in the `Authorization` header.",
+            "enum": [
+              "bearer"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Bearer token sent in the `Authorization` header. Omit to keep the stored value; required when switching from another authentication type."
+          }
+        }
+      },
+      "InputWebhookAuthenticationUpdateBasic": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with HTTP Basic credentials.",
+            "enum": [
+              "basic"
+            ]
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Basic authentication username. Omit to keep the stored value; required when switching from another authentication type."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Basic authentication password. Omit to keep the stored value; required when switching from another authentication type."
+          }
+        }
+      },
+      "InputWebhookAuthenticationUpdateCustomHeader": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Authenticate with a custom HTTP header.",
+            "enum": [
+              "custom-header"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Name of the HTTP header sent with each request. Omit to keep the stored value; required when switching from another authentication type."
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Value of the HTTP header. Omit to keep the stored value; required when switching from another authentication type."
+          }
+        }
+      },
+      "InputWebhookAuthenticationUpdateNone": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Send requests without authentication.",
+            "enum": [
+              "none"
+            ]
+          }
+        }
+      },
+      "WebhookPayloadTemplateJson": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "json"
+            ]
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "WebhookPayloadTemplateForm": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "form"
+            ]
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "NotificationIntegrationSettingIncidentIo": {
+        "type": "object",
+        "required": [
+          "type",
+          "alertSourceConfigId",
+          "tokenLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "incident-io"
+            ]
+          },
+          "alertSourceConfigId": {
+            "type": "string"
+          },
+          "tokenLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingGrafanaIrm": {
+        "type": "object",
+        "required": [
+          "type",
+          "urlLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "grafana-irm"
+            ]
+          },
+          "urlLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingPagerduty": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationKeyLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "pagerduty"
+            ]
+          },
+          "integrationKeyLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingMicrosoftTeams": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrlLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "microsoft-teams"
+            ]
+          },
+          "webhookUrlLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingWebhook": {
+        "type": "object",
+        "required": [
+          "type",
+          "urlLastChars",
+          "method",
+          "authentication",
+          "payloadTemplate"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "webhook"
+            ]
+          },
+          "urlLastChars": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "POST",
+              "PUT"
+            ],
+            "type": "string"
+          },
+          "authentication": {
+            "type": "object",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "bearer": "#/components/schemas/WebhookAuthenticationBearer",
+                "basic": "#/components/schemas/WebhookAuthenticationBasic",
+                "custom-header": "#/components/schemas/WebhookAuthenticationCustomHeader",
+                "none": "#/components/schemas/WebhookAuthenticationNone"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookAuthenticationBearer"
+              },
+              {
+                "$ref": "#/components/schemas/WebhookAuthenticationBasic"
+              },
+              {
+                "$ref": "#/components/schemas/WebhookAuthenticationCustomHeader"
+              },
+              {
+                "$ref": "#/components/schemas/WebhookAuthenticationNone"
+              }
+            ],
+            "errorMessage": {
+              "discriminator": "value of tag \"type\" must be one of: bearer, basic, custom-header, none"
+            }
+          },
+          "customHeaders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "payloadTemplate": {
+            "type": "object",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "json": "#/components/schemas/WebhookPayloadTemplateJson",
+                "form": "#/components/schemas/WebhookPayloadTemplateForm"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookPayloadTemplateJson"
+              },
+              {
+                "$ref": "#/components/schemas/WebhookPayloadTemplateForm"
+              }
+            ],
+            "errorMessage": {
+              "discriminator": "value of tag \"type\" must be one of: json, form"
+            }
+          },
+          "eventNameMapping": {
+            "type": "object",
+            "required": [
+              "ok",
+              "alert"
+            ],
+            "properties": {
+              "ok": {
+                "type": "string"
+              },
+              "alert": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "NotificationIntegrationSettingServicenow": {
+        "type": "object",
+        "required": [
+          "type",
+          "instanceName",
+          "username",
+          "passwordLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "servicenow"
+            ]
+          },
+          "instanceName": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "passwordLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingGoogleChat": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrlLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "google-chat"
+            ]
+          },
+          "webhookUrlLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingSquadcast": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrlLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "squadcast"
+            ]
+          },
+          "webhookUrlLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingJira": {
+        "type": "object",
+        "required": [
+          "type",
+          "siteUrl",
+          "email",
+          "apiTokenLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "jira"
+            ]
+          },
+          "siteUrl": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "apiTokenLastChars": {
+            "type": "string"
+          }
+        }
+      },
+      "InputWebhookPayloadTemplateJson": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "json"
+            ]
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "InputWebhookPayloadTemplateForm": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "form"
+            ]
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationIncidentIoSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "alertSourceConfigId",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "incident-io"
+            ]
+          },
+          "alertSourceConfigId": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 250
+          },
+          "token": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 250
+          }
+        }
+      },
+      "InputNotificationIntegrationGrafanaIrmSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "grafana-irm"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationPagerdutySetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationKey"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "pagerduty"
+            ]
+          },
+          "integrationKey": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 250
+          }
+        }
+      },
+      "InputNotificationIntegrationMicrosoftTeamsSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrl"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "microsoft-teams"
+            ]
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationWebhookSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "url",
+          "method",
+          "authentication",
+          "customHeaders",
+          "payloadTemplate"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "webhook"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          },
+          "method": {
+            "enum": [
+              "POST",
+              "PUT"
+            ],
+            "type": "string"
+          },
+          "authentication": {
+            "type": "object",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "bearer": "#/components/schemas/InputWebhookAuthenticationBearer",
+                "basic": "#/components/schemas/InputWebhookAuthenticationBasic",
+                "custom-header": "#/components/schemas/InputWebhookAuthenticationCustomHeader",
+                "none": "#/components/schemas/InputWebhookAuthenticationNone"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationBearer"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationBasic"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationCustomHeader"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationNone"
+              }
+            ],
+            "errorMessage": {
+              "discriminator": "value of tag \"type\" must be one of: bearer, basic, custom-header, none"
+            }
+          },
+          "customHeaders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 250
+            }
+          },
+          "payloadTemplate": {
+            "type": "object",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "json": "#/components/schemas/InputWebhookPayloadTemplateJson",
+                "form": "#/components/schemas/InputWebhookPayloadTemplateForm"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputWebhookPayloadTemplateJson"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookPayloadTemplateForm"
+              }
+            ],
+            "errorMessage": {
+              "discriminator": "value of tag \"type\" must be one of: json, form"
+            }
+          },
+          "eventNameMapping": {
+            "type": "object",
+            "required": [
+              "ok",
+              "alert"
+            ],
+            "properties": {
+              "ok": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 250
+              },
+              "alert": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 250
+              }
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationServicenowSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "instanceName",
+          "username",
+          "password"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "servicenow"
+            ]
+          },
+          "instanceName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Instance name of the ServiceNow instance. This corresponds to the subdomain part of the instance URL, like \"my-instance\" in \"my-instance.service-now.com\""
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          }
+        }
+      },
+      "InputNotificationIntegrationGoogleChatSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrl"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "google-chat"
+            ]
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationSquadcastSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrl"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "squadcast"
+            ]
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationJiraSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "siteUrl",
+          "email",
+          "apiToken"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "jira"
+            ]
+          },
+          "siteUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            },
+            "description": "Base URL of the Jira Cloud site, like \"https://your-company.atlassian.net\". Tsuga files issues against this site."
+          },
+          "email": {
+            "type": "string",
+            "format": "lowercase-email",
+            "minLength": 1,
+            "maxLength": 254,
+            "errorMessage": {
+              "format": "Must be a valid lowercase email address."
+            },
+            "description": "Atlassian account email used together with the API token for Basic authentication."
+          },
+          "apiToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Atlassian API token minted for the account, used as the Basic auth password."
+          }
+        }
+      },
+      "InputWebhookPayloadTemplateUpdateJson": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "json"
+            ]
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "InputWebhookPayloadTemplateUpdateForm": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "form"
+            ]
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationWebhookSettingUpdate": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "webhook"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          },
+          "method": {
+            "enum": [
+              "POST",
+              "PUT"
+            ],
+            "type": "string"
+          },
+          "authentication": {
+            "type": "object",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "bearer": "#/components/schemas/InputWebhookAuthenticationUpdateBearer",
+                "basic": "#/components/schemas/InputWebhookAuthenticationUpdateBasic",
+                "custom-header": "#/components/schemas/InputWebhookAuthenticationUpdateCustomHeader",
+                "none": "#/components/schemas/InputWebhookAuthenticationUpdateNone"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateBearer"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateBasic"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateCustomHeader"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookAuthenticationUpdateNone"
+              }
+            ],
+            "errorMessage": {
+              "discriminator": "value of tag \"type\" must be one of: bearer, basic, custom-header, none"
+            }
+          },
+          "customHeaders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 250
+            }
+          },
+          "payloadTemplate": {
+            "type": "object",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "json": "#/components/schemas/InputWebhookPayloadTemplateUpdateJson",
+                "form": "#/components/schemas/InputWebhookPayloadTemplateUpdateForm"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputWebhookPayloadTemplateUpdateJson"
+              },
+              {
+                "$ref": "#/components/schemas/InputWebhookPayloadTemplateUpdateForm"
+              }
+            ],
+            "errorMessage": {
+              "discriminator": "value of tag \"type\" must be one of: json, form"
+            }
+          },
+          "eventNameMapping": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "ok": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "alert": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "InputNotificationIntegrationServicenowSettingUpdate": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "servicenow"
+            ]
+          },
+          "instanceName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          }
+        }
+      },
+      "InputNotificationIntegrationGoogleChatSettingUpdate": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrl"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "google-chat"
+            ]
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationSquadcastSettingUpdate": {
+        "type": "object",
+        "required": [
+          "type",
+          "webhookUrl"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "squadcast"
+            ]
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          }
+        }
+      },
+      "InputNotificationIntegrationJiraSettingUpdate": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "jira"
+            ]
+          },
+          "siteUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/?#@]*([/?#]|$)",
+            "errorMessage": {
+              "pattern": "Must be an HTTPS URL without credentials (user:password@)."
+            }
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "apiToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          }
+        }
+      },
       "ObservedServiceGraphNode": {
         "type": "object",
         "required": [
@@ -49540,6 +49540,10 @@
             "enum": [
               "monitor"
             ]
+          },
+          "alertId": {
+            "type": "string",
+            "description": "ID of the alert, the same from its start to its end. Omitted for an alert open since before alert IDs were recorded."
           },
           "monitor": {
             "type": "object",
