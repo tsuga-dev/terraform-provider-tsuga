@@ -302,6 +302,29 @@ const RULES = [
     },
   },
 
+  // tsuga_span_route and tsuga_rum_route: as tsuga_route.
+  ...[
+    ["/v1/spans/routes", ["InputSpansProcessor", "OutputSpansProcessor"]],
+    ["/v1/rum/routes", ["InputRumProcessor", "OutputRumProcessor"]],
+  ].map(([base, names]) => ({
+    requests: [
+      [base, "post"],
+      [`${base}/{id}`, "put"],
+    ],
+    responses: [[`${base}/{id}`, "get"]],
+    apply(route) {
+      for (const name of names) {
+        const processor = spec.components.schemas[name];
+        if (processor.anyOf) {
+          processor.oneOf = processor.anyOf;
+          processor.discriminator = {propertyName: "type"};
+          delete processor.anyOf;
+        }
+      }
+      route.properties.processors = expandDeep(route.properties.processors);
+    },
+  })),
+
   // tsuga_slo: the configuration, and the unions inside it and inside the alerts, get one block per type.
   {
     requests: [

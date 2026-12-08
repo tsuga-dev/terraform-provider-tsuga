@@ -36,6 +36,8 @@ jobs:
           - tsuga_operation_api_key
           - tsuga_retention_policy
           - tsuga_route
+          - tsuga_span_route
+          - tsuga_rum_route
           - tsuga_rum_public_token
           - tsuga_slo
           - tsuga_tag_policy

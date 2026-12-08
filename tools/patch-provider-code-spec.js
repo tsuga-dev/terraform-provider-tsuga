@@ -243,7 +243,7 @@ for (const name of ["id", "key_last_characters"]) {
   );
 }
 
-for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo", "metric_route", "route", "dashboard"]) {
+for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo", "metric_route", "route", "span_route", "rum_route", "dashboard"]) {
   requireAttr(requireResource(tagsResourceName), "tags").list_nested.nested_object.custom_type = {
     import: {path: "terraform-provider-tsuga/internal/resource_team"},
     type: "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
@@ -577,7 +577,9 @@ walkAttrs(requireResource("dashboard").schema.attributes, (attr, kind, name) => 
 const ROUTE_API_FILLED = ["tags", "keep_origin", "override_target", "replace_missing_by_empty", "replace_missing_by0", "samples"];
 patchUnionResource(requireResource("metric_route"), "Metric route allowing to standardize metrics and enrich them with additional data", ROUTE_API_FILLED);
 patchUnionResource(requireResource("route"), "Log route allowing to standardize logs and enrich them with additional data", ROUTE_API_FILLED);
-for (const name of ["metric_route", "route"]) {
+patchUnionResource(requireResource("span_route"), "Span route allowing to standardize spans and enrich them with additional data", ROUTE_API_FILLED);
+patchUnionResource(requireResource("rum_route"), "RUM route allowing to standardize RUM events and enrich them with additional data", ROUTE_API_FILLED);
+for (const name of ["metric_route", "route", "span_route", "rum_route"]) {
   walkAttrs(requireResource(name).schema.attributes, (attr, kind, attrName) => {
     if (attrName === "updated_at") attr.computed_optional_required = "computed";
   });
@@ -817,7 +819,7 @@ withPatterns = false;
 tagPolicy.schema = JSON.parse(JSON.stringify(tagPolicy.schema).replaceAll("stringvalidator.LengthBetween(", "stringvalidator.UTF8LengthBetween("));
 
 // The API's numbers are JSON numbers, not arbitrary-precision: the generated schemas use float64.
-for (const name of ["monitor", "slo", "dashboard"]) {
+for (const name of ["monitor", "slo", "dashboard", "rum_route"]) {
   walkAttrs(requireResource(name).schema.attributes, (attr, kind, name, holder) => {
     if (kind === "number") {
       holder.float64 = holder.number;

@@ -137,6 +137,8 @@ func (p *tsugaProvider) Resources(_ context.Context) []func() resource.Resource 
 		NewMonitorFolderResource,
 		NewRouteResource,
 		NewMetricRouteResource,
+		NewSpanRouteResource,
+		NewRumRouteResource,
 		NewMonitorResource,
 		NewSloResource,
 		NewCustomUsageTagResource,

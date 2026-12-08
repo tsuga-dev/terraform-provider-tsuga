@@ -30,6 +30,8 @@ const metricRouteProcessors = `[
   {"id": "c", "type": "creator", "tags": [], "params": {"subtype": "format-string", "targetAttribute": "unit", "formatString": "{{ns}}", "overrideTarget": true, "replaceMissingByEmpty": false}}
 ]`
 
+var spanRouteProcessors = strings.Replace(routeProcessors, `"subtype": "map-level", "attributeName": "severity"`, `"subtype": "map-attributes", "attributes": [{"originAttribute": "a", "targetAttribute": "b", "keepOrigin": false, "overrideTarget": true}]`, 1)
+
 func routeJSON(extra, processors string) string {
 	return `{"data": {"id": "r-1", "name": "n", "owner": "team-1", "isEnabled": true, "tags": [], ` + extra + `, "processors": ` + processors + `}}`
 }
@@ -65,6 +67,15 @@ func TestRouteRoundTrip(t *testing.T) {
 func TestMetricRouteRoundTrip(t *testing.T) {
 	assertRouteRoundTrip(t, routeJSON(`"metricNameRegex": "^a$"`, metricRouteProcessors), func(raw string) (attr.Value, diag.Diagnostics) {
 		return parseMetricRouteResponse(context.Background(), strings.NewReader(raw))
+	})
+}
+
+func TestSpanAndRumRouteRoundTrip(t *testing.T) {
+	assertRouteRoundTrip(t, routeJSON(`"query": "*"`, spanRouteProcessors), func(raw string) (attr.Value, diag.Diagnostics) {
+		return parseSpanRouteResponse(context.Background(), strings.NewReader(raw))
+	})
+	assertRouteRoundTrip(t, routeJSON(`"query": "*"`, spanRouteProcessors), func(raw string) (attr.Value, diag.Diagnostics) {
+		return parseRumRouteResponse(context.Background(), strings.NewReader(raw))
 	})
 }
 

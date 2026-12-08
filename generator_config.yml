@@ -230,6 +230,32 @@ resources:
     delete:
       path: /v1/metrics/routes/{id}
       method: DELETE
+  span_route:
+    create:
+      path: /v1/spans/routes
+      method: POST
+    read:
+      path: /v1/spans/routes/{id}
+      method: GET
+    update:
+      path: /v1/spans/routes/{id}
+      method: PUT
+    delete:
+      path: /v1/spans/routes/{id}
+      method: DELETE
+  rum_route:
+    create:
+      path: /v1/rum/routes
+      method: POST
+    read:
+      path: /v1/rum/routes/{id}
+      method: GET
+    update:
+      path: /v1/rum/routes/{id}
+      method: PUT
+    delete:
+      path: /v1/rum/routes/{id}
+      method: DELETE
   route:
     create:
       path: /v1/routes

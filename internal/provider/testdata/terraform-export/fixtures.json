@@ -178,6 +178,32 @@
     }
   },
   {
+    "name": "span-route",
+    "resourceType": "tsuga_span_route",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123",
+      "tags": [],
+      "isEnabled": true,
+      "query": "*",
+      "processors": []
+    }
+  },
+  {
+    "name": "rum-route",
+    "resourceType": "tsuga_rum_route",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123",
+      "tags": [],
+      "isEnabled": true,
+      "query": "*",
+      "processors": []
+    }
+  },
+  {
     "name": "tag-policy",
     "resourceType": "tsuga_tag_policy",
     "resource": {
