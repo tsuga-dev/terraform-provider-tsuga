@@ -724,6 +724,7 @@ resource "tsuga_dashboard" "dashboard" {
 - `cluster_ids` (List of String) IDs of the clusters to query, without duplicates. Omit it to use the default cluster.
 - `filters` (Attributes List) Dashboard-wide filters applied to every widget on the dashboard. (see [below for nested schema](#nestedatt--filters))
 - `folder_id` (String) Folder that contains the dashboard. Set from the dashboard's saved folder relationship. Returned when the dashboard is in a folder; omitted when it is not.
+- `tabs` (Attributes List) Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them. (see [below for nested schema](#nestedatt--tabs))
 - `tags` (Attributes List) Key/value tags to apply to the resource. Tag policies may require specific keys or values. (see [below for nested schema](#nestedatt--tags))
 - `time_preset` (String) Relative time preset used when opening the dashboard. Optional; create defaults to `past-30-minutes` when omitted, and update omission preserves the current value.
 
@@ -4338,6 +4339,15 @@ Required:
 Optional:
 
 - `exclude` (Boolean) If true, widgets exclude telemetry whose value matches this filter instead of including it (is-not).
+
+
+<a id="nestedatt--tabs"></a>
+### Nested Schema for `tabs`
+
+Required:
+
+- `id` (String) Unique identifier of the tab inside the dashboard.
+- `name` (String) Display name of the tab.
 
 
 <a id="nestedatt--tags"></a>

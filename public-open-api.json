@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261208.23.0+05d4d26",
+    "version": "20261208.56.0+4bb6d0b",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -2332,6 +2332,7 @@
               "CLUSTER_AGGREGATION_TOO_COSTLY",
               "CLUSTER_AGGREGATION_UNKNOWN_METRIC",
               "ABORT_ERROR",
+              "ALERT_IN_ANOTHER_INVESTIGATION",
               "BAD_REQUEST",
               "CUSTOM_ROLE_IN_USE",
               "CUSTOM_ROLE_NAME_CONFLICT",
@@ -2702,6 +2703,25 @@
         },
         "description": "Metadata accompanying `data` on paginated operations, describing the full result set the page was taken from."
       },
+      "DeleteResponse": {
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Always `true` when the delete request completed and the resource was removed.",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "description": "Confirmation that the targeted resource was deleted.",
+        "example": {
+          "success": true
+        }
+      },
       "QueryOngoingAlertsResponse": {
         "type": "object",
         "required": [
@@ -2754,25 +2774,6 @@
           "metadata": {
             "$ref": "#/components/schemas/ResponseMetadata"
           }
-        }
-      },
-      "DeleteResponse": {
-        "type": "object",
-        "required": [
-          "success"
-        ],
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "Always `true` when the delete request completed and the resource was removed.",
-            "enum": [
-              true
-            ]
-          }
-        },
-        "description": "Confirmation that the targeted resource was deleted.",
-        "example": {
-          "success": true
         }
       },
       "CreateIngestionApiKeyResponse": {
@@ -3110,6 +3111,14 @@
           "permissions": {
             "type": "object",
             "properties": {
+              "investigations": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Investigations, the records collecting the timeline and findings of an incident analysis.",
+                "type": "string"
+              },
               "dashboard": {
                 "enum": [
                   "read",
@@ -3553,6 +3562,14 @@
               "permissions": {
                 "type": "object",
                 "properties": {
+                  "investigations": {
+                    "enum": [
+                      "read",
+                      "write"
+                    ],
+                    "description": "Investigations, the records collecting the timeline and findings of an incident analysis.",
+                    "type": "string"
+                  },
                   "dashboard": {
                     "enum": [
                       "read",
@@ -4523,6 +4540,14 @@
                 "description": "Access granted on this resource type. `write` implies `read`.",
                 "type": "string"
               },
+              "investigation": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Access granted on this resource type. `write` implies `read`.",
+                "type": "string"
+              },
               "log-route": {
                 "enum": [
                   "read",
@@ -5238,6 +5263,12 @@
                 ]
               }
             ],
+            "tabs": [
+              {
+                "id": "tab-latency",
+                "name": "Latency"
+              }
+            ],
             "tags": [
               {
                 "key": "team",
@@ -5546,6 +5577,27 @@
             },
             "description": "Dashboard-wide filters applied to every widget on the dashboard."
           },
+          "tabs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Unique identifier of the tab inside the dashboard."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Display name of the tab."
+                }
+              }
+            },
+            "description": "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page."
+          },
           "tags": {
             "type": "array",
             "items": {
@@ -5640,7 +5692,8 @@
                   "y": 0,
                   "w": 6,
                   "h": 4
-                }
+                },
+                "tabId": "tab-latency"
               }
             ],
             "filters": [
@@ -5649,6 +5702,12 @@
                 "values": [
                   "production"
                 ]
+              }
+            ],
+            "tabs": [
+              {
+                "id": "tab-latency",
+                "name": "Latency"
               }
             ],
             "tags": [
@@ -26254,1436 +26313,6 @@
           }
         }
       },
-      "TeamsFilterSpecificTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "teams"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
-            "enum": [
-              "specific-teams"
-            ]
-          },
-          "teams": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Team IDs selected by this filter."
-          }
-        },
-        "title": "SpecificTeams"
-      },
-      "TeamsFilterAllTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
-            "enum": [
-              "all-teams"
-            ]
-          }
-        },
-        "title": "AllTeams"
-      },
-      "TeamsFilterAllPublicTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
-            "enum": [
-              "all-public-teams"
-            ]
-          }
-        },
-        "title": "AllPublicTeams"
-      },
-      "InputTeamsFilterSpecificTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "teams"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
-            "enum": [
-              "specific-teams"
-            ]
-          },
-          "teams": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 250
-            },
-            "minItems": 1,
-            "maxItems": 100,
-            "description": "Team IDs selected by this filter."
-          }
-        },
-        "title": "SpecificTeams"
-      },
-      "InputTeamsFilterAllTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
-            "enum": [
-              "all-teams"
-            ]
-          }
-        },
-        "title": "AllTeams"
-      },
-      "InputTeamsFilterAllPublicTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
-            "enum": [
-              "all-public-teams"
-            ]
-          }
-        },
-        "title": "AllPublicTeams"
-      },
-      "RuleTargetConfigSlack": {
-        "type": "object",
-        "required": [
-          "type",
-          "channel",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Slack target backed by a configured Slack integration.",
-            "enum": [
-              "slack"
-            ]
-          },
-          "channel": {
-            "type": "string",
-            "description": "Slack channel ID that receives the notification"
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Slack workspace ID that receives the notification"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the Slack integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RenotifyConfig": {
-        "type": "object",
-        "required": [
-          "mode",
-          "renotificationStates",
-          "renotifyIntervalMinutes"
-        ],
-        "properties": {
-          "mode": {
-            "type": "string",
-            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
-            "enum": [
-              "each"
-            ]
-          },
-          "renotificationStates": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "alert",
-                "alert_no_data"
-              ],
-              "type": "string"
-            },
-            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
-          },
-          "renotifyIntervalMinutes": {
-            "type": "integer",
-            "description": "Minimum number of minutes to wait after the previous notification."
-          }
-        },
-        "title": "RenotifyConfig",
-        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition."
-      },
-      "RuleTargetConfigIncidentIo": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "incident.io target backed by a configured incident.io integration.",
-            "enum": [
-              "incident-io"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the incident.io integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the incident.io integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigEmail": {
-        "type": "object",
-        "required": [
-          "type",
-          "addresses"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Email target that sends directly to the listed addresses and does not require an integration.",
-            "enum": [
-              "email"
-            ]
-          },
-          "addresses": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Email addresses that will receive the alert"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigGrafanaIrm": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Grafana IRM target backed by a configured Grafana IRM integration.",
-            "enum": [
-              "grafana-irm"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the Grafana IRM integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the Grafana IRM integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigPagerDuty": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "PagerDuty target backed by a configured PagerDuty integration.",
-            "enum": [
-              "pagerduty"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the PagerDuty integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the PagerDuty integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigMicrosoftTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Microsoft Teams target backed by a configured Microsoft Teams integration.",
-            "enum": [
-              "microsoft-teams"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the Microsoft Teams integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the Microsoft Teams integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigWebhook": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Webhook target backed by a configured webhook integration.",
-            "enum": [
-              "webhook"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the webhook integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the webhook integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigServiceNow": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "ServiceNow target backed by a configured ServiceNow integration.",
-            "enum": [
-              "servicenow"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the ServiceNow integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the ServiceNow integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigGoogleChat": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Google Chat target backed by a configured Google Chat integration.",
-            "enum": [
-              "google-chat"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the Google Chat integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the Google Chat integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigSquadcast": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Squadcast target backed by a configured Squadcast integration.",
-            "enum": [
-              "squadcast"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the Squadcast integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the Squadcast integration"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/RenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetConfigJira": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "integrationName",
-          "projectKey",
-          "issueType"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Jira target backed by a configured Jira integration. Jira targets file one issue per notification and do not support renotification.",
-            "enum": [
-              "jira"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "description": "Identifier of the Jira integration to use"
-          },
-          "integrationName": {
-            "type": "string",
-            "description": "Human readable name of the Jira integration"
-          },
-          "projectKey": {
-            "type": "string",
-            "description": "Key of the Jira project that alert issues are filed into, like \"OPS\"."
-          },
-          "issueType": {
-            "type": "string",
-            "description": "Name of the Jira issue type created for alerts, like \"Bug\" or \"Task\"."
-          },
-          "openStatus": {
-            "type": "string",
-            "description": "Jira status the alert ticket is moved to right after it is filed for a firing alert. A later transition between two firing states leaves the ticket status alone."
-          },
-          "closedStatus": {
-            "type": "string",
-            "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
-          }
-        }
-      },
-      "RuleTargetInputSlack": {
-        "type": "object",
-        "required": [
-          "type",
-          "channel",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Slack target backed by a configured Slack integration.",
-            "enum": [
-              "slack"
-            ]
-          },
-          "channel": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Slack channel ID that receives the notification"
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Slack workspace ID that receives the notification"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "InputRenotifyConfig": {
-        "type": "object",
-        "required": [
-          "mode",
-          "renotificationStates",
-          "renotifyIntervalMinutes"
-        ],
-        "properties": {
-          "mode": {
-            "type": "string",
-            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
-            "enum": [
-              "each"
-            ]
-          },
-          "renotificationStates": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "alert",
-                "alert_no_data"
-              ],
-              "type": "string"
-            },
-            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
-          },
-          "renotifyIntervalMinutes": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Minimum number of minutes to wait after the previous notification."
-          }
-        },
-        "title": "InputRenotifyConfig",
-        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition."
-      },
-      "RuleTargetInputIncidentIo": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "incident.io target backed by a configured incident.io integration.",
-            "enum": [
-              "incident-io"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the incident.io integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputPagerDuty": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "PagerDuty target backed by a configured PagerDuty integration.",
-            "enum": [
-              "pagerduty"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the PagerDuty integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputEmail": {
-        "type": "object",
-        "required": [
-          "type",
-          "addresses"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Email target that sends directly to the listed addresses and does not require an integration.",
-            "enum": [
-              "email"
-            ]
-          },
-          "addresses": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "lowercase-email",
-              "minLength": 0,
-              "maxLength": 254,
-              "errorMessage": {
-                "format": "Must be a valid lowercase email address."
-              }
-            },
-            "minItems": 1,
-            "maxItems": 20,
-            "description": "Email addresses that will receive the alert"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputGrafanaIrm": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Grafana IRM target backed by a configured Grafana IRM integration.",
-            "enum": [
-              "grafana-irm"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the Grafana IRM integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputMicrosoftTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Microsoft Teams target backed by a configured Microsoft Teams integration.",
-            "enum": [
-              "microsoft-teams"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the Microsoft Teams integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputWebhook": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Webhook target backed by a configured webhook integration.",
-            "enum": [
-              "webhook"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the webhook integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputServiceNow": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "ServiceNow target backed by a configured ServiceNow integration.",
-            "enum": [
-              "servicenow"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the ServiceNow integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputGoogleChat": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Google Chat target backed by a configured Google Chat integration.",
-            "enum": [
-              "google-chat"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the Google Chat integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputSquadcast": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Squadcast target backed by a configured Squadcast integration.",
-            "enum": [
-              "squadcast"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the Squadcast integration to use"
-          },
-          "renotifyConfig": {
-            "$ref": "#/components/schemas/InputRenotifyConfig"
-          }
-        }
-      },
-      "RuleTargetInputJira": {
-        "type": "object",
-        "required": [
-          "type",
-          "integrationId",
-          "projectKey",
-          "issueType"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Jira target backed by a configured Jira integration. Jira targets file one issue per notification and do not support renotification.",
-            "enum": [
-              "jira"
-            ]
-          },
-          "integrationId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Identifier of the Jira integration to use"
-          },
-          "projectKey": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Key of the Jira project that alert issues are filed into, like \"OPS\"."
-          },
-          "issueType": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Name of the Jira issue type created for alerts, like \"Bug\" or \"Task\"."
-          },
-          "openStatus": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Jira status the alert ticket is moved to right after it is filed for a firing alert. A later transition between two firing states leaves the ticket status alone."
-          },
-          "closedStatus": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 250,
-            "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
-          }
-        }
-      },
-      "TelemetryTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes",
-          "shouldInsertWarning"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
-            "enum": [
-              "telemetry"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "logs",
-                "metrics",
-                "traces"
-              ],
-              "description": "Telemetry signal covered by a data tag policy.",
-              "type": "string"
-            },
-            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces."
-          },
-          "shouldInsertWarning": {
-            "type": "boolean",
-            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
-          },
-          "dropSample": {
-            "type": "number",
-            "description": "Percentage of non-compliant telemetry datapoints to drop. Omitted means no sampling drop is configured."
-          }
-        },
-        "title": "TelemetryTagPolicy"
-      },
-      "TsugaAssetTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
-            "enum": [
-              "tsuga_asset"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "ingestion-api-key",
-                "operation-api-key",
-                "rum-public-token",
-                "dashboard",
-                "log-route",
-                "metric-route",
-                "monitor",
-                "notification-rule",
-                "notification-silence",
-                "rum-route",
-                "slo",
-                "span-route"
-              ],
-              "description": "Tsuga-managed asset type.",
-              "type": "string"
-            },
-            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
-          }
-        },
-        "title": "TsugaAssetTagPolicy"
-      },
-      "InputTelemetryTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes",
-          "shouldInsertWarning"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
-            "enum": [
-              "telemetry"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "logs",
-                "metrics",
-                "traces"
-              ],
-              "description": "Telemetry signal covered by a data tag policy.",
-              "type": "string"
-            },
-            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces."
-          },
-          "shouldInsertWarning": {
-            "type": "boolean",
-            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
-          },
-          "dropSample": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100,
-            "description": "Percentage of non-compliant telemetry datapoints to drop."
-          }
-        },
-        "title": "TelemetryTagPolicy"
-      },
-      "InputTsugaAssetTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
-            "enum": [
-              "tsuga_asset"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "ingestion-api-key",
-                "operation-api-key",
-                "rum-public-token",
-                "dashboard",
-                "log-route",
-                "metric-route",
-                "monitor",
-                "notification-rule",
-                "notification-silence",
-                "rum-route",
-                "slo",
-                "span-route"
-              ],
-              "description": "Tsuga-managed asset type.",
-              "type": "string"
-            },
-            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
-          }
-        },
-        "title": "TsugaAssetTagPolicy"
-      },
-      "InputSilenceScheduleOneTime": {
-        "type": "object",
-        "required": [
-          "type",
-          "startTime",
-          "endTime"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Silence active once between the configured start and end times.",
-            "enum": [
-              "one-time"
-            ]
-          },
-          "startTime": {
-            "type": "string",
-            "format": "simple-date-time",
-            "description": "Local start date and time for the one-time silence, interpreted in `timeZone` when provided."
-          },
-          "endTime": {
-            "type": "string",
-            "format": "simple-date-time",
-            "description": "Local end date and time for the one-time silence. It must be after `startTime` and in the future."
-          },
-          "timeZone": {
-            "type": "string",
-            "format": "iana-timezone",
-            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
-          }
-        },
-        "description": "One-time silence schedule with specific start and end times"
-      },
-      "InputSilenceScheduleRecurring": {
-        "type": "object",
-        "required": [
-          "type",
-          "weeklySchedule"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Silence active on a recurring weekly schedule.",
-            "enum": [
-              "recurring"
-            ]
-          },
-          "weeklySchedule": {
-            "type": "object",
-            "properties": {
-              "monday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "minItems": 1,
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "tuesday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "minItems": 1,
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "wednesday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "minItems": 1,
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "thursday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "minItems": 1,
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "friday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "minItems": 1,
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "saturday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "minItems": 1,
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "sunday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "format": "simple-time",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "minItems": 1,
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              }
-            },
-            "description": "Recurring silence windows keyed by day of week, evaluated in the schedule `timeZone` or in UTC when it is omitted. At least one day must be listed, and a day with no entry is never silenced. Each window covers `startTime` up to but not including `endTime`."
-          },
-          "timeZone": {
-            "type": "string",
-            "format": "iana-timezone",
-            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
-          }
-        },
-        "description": "Recurring weekly silence schedule"
-      },
-      "OutputSilenceScheduleOneTime": {
-        "type": "object",
-        "required": [
-          "type",
-          "startTime",
-          "endTime"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Silence active once between the configured start and end times.",
-            "enum": [
-              "one-time"
-            ]
-          },
-          "startTime": {
-            "type": "string",
-            "description": "Local start date and time for the one-time silence, interpreted in `timeZone` when provided."
-          },
-          "endTime": {
-            "type": "string",
-            "description": "Local end date and time for the one-time silence. It must be after `startTime` and in the future when created or updated."
-          },
-          "timeZone": {
-            "type": "string",
-            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
-          }
-        },
-        "description": "One-time silence schedule with specific start and end times"
-      },
-      "OutputSilenceScheduleRecurring": {
-        "type": "object",
-        "required": [
-          "type",
-          "weeklySchedule"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Silence active on a recurring weekly schedule.",
-            "enum": [
-              "recurring"
-            ]
-          },
-          "weeklySchedule": {
-            "type": "object",
-            "properties": {
-              "monday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "tuesday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "wednesday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "thursday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "friday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "saturday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              },
-              "sunday": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "startTime",
-                    "endTime"
-                  ],
-                  "properties": {
-                    "startTime": {
-                      "type": "string",
-                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
-                    },
-                    "endTime": {
-                      "type": "string",
-                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
-                    }
-                  },
-                  "title": "SilenceTimeRange"
-                },
-                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
-              }
-            },
-            "description": "Recurring silence windows keyed by day of week, evaluated in the schedule `timeZone` or in UTC when it is omitted. A day with no entry is never silenced. Each window covers `startTime` up to but not including `endTime`."
-          },
-          "timeZone": {
-            "type": "string",
-            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
-          }
-        },
-        "description": "Recurring weekly silence schedule"
-      },
       "DataNormalizerDuration": {
         "type": "object",
         "required": [
@@ -44460,6 +43089,1436 @@
         },
         "title": "Slo"
       },
+      "TeamsFilterSpecificTeams": {
+        "type": "object",
+        "required": [
+          "type",
+          "teams"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
+            "enum": [
+              "specific-teams"
+            ]
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Team IDs selected by this filter."
+          }
+        },
+        "title": "SpecificTeams"
+      },
+      "TeamsFilterAllTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
+            "enum": [
+              "all-teams"
+            ]
+          }
+        },
+        "title": "AllTeams"
+      },
+      "TeamsFilterAllPublicTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
+            "enum": [
+              "all-public-teams"
+            ]
+          }
+        },
+        "title": "AllPublicTeams"
+      },
+      "InputTeamsFilterSpecificTeams": {
+        "type": "object",
+        "required": [
+          "type",
+          "teams"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
+            "enum": [
+              "specific-teams"
+            ]
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 250
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Team IDs selected by this filter."
+          }
+        },
+        "title": "SpecificTeams"
+      },
+      "InputTeamsFilterAllTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
+            "enum": [
+              "all-teams"
+            ]
+          }
+        },
+        "title": "AllTeams"
+      },
+      "InputTeamsFilterAllPublicTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
+            "enum": [
+              "all-public-teams"
+            ]
+          }
+        },
+        "title": "AllPublicTeams"
+      },
+      "RuleTargetConfigSlack": {
+        "type": "object",
+        "required": [
+          "type",
+          "channel",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Slack target backed by a configured Slack integration.",
+            "enum": [
+              "slack"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "description": "Slack channel ID that receives the notification"
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Slack workspace ID that receives the notification"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Slack integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RenotifyConfig": {
+        "type": "object",
+        "required": [
+          "mode",
+          "renotificationStates",
+          "renotifyIntervalMinutes"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+            "enum": [
+              "each"
+            ]
+          },
+          "renotificationStates": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "alert",
+                "alert_no_data"
+              ],
+              "type": "string"
+            },
+            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
+          },
+          "renotifyIntervalMinutes": {
+            "type": "integer",
+            "description": "Minimum number of minutes to wait after the previous notification."
+          }
+        },
+        "title": "RenotifyConfig",
+        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition."
+      },
+      "RuleTargetConfigIncidentIo": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "incident.io target backed by a configured incident.io integration.",
+            "enum": [
+              "incident-io"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the incident.io integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the incident.io integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigEmail": {
+        "type": "object",
+        "required": [
+          "type",
+          "addresses"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Email target that sends directly to the listed addresses and does not require an integration.",
+            "enum": [
+              "email"
+            ]
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Email addresses that will receive the alert"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigGrafanaIrm": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Grafana IRM target backed by a configured Grafana IRM integration.",
+            "enum": [
+              "grafana-irm"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the Grafana IRM integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Grafana IRM integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigPagerDuty": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "PagerDuty target backed by a configured PagerDuty integration.",
+            "enum": [
+              "pagerduty"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the PagerDuty integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the PagerDuty integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigMicrosoftTeams": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Microsoft Teams target backed by a configured Microsoft Teams integration.",
+            "enum": [
+              "microsoft-teams"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the Microsoft Teams integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Microsoft Teams integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigWebhook": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Webhook target backed by a configured webhook integration.",
+            "enum": [
+              "webhook"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the webhook integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the webhook integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigServiceNow": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "ServiceNow target backed by a configured ServiceNow integration.",
+            "enum": [
+              "servicenow"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the ServiceNow integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the ServiceNow integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigGoogleChat": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Google Chat target backed by a configured Google Chat integration.",
+            "enum": [
+              "google-chat"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the Google Chat integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Google Chat integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigSquadcast": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Squadcast target backed by a configured Squadcast integration.",
+            "enum": [
+              "squadcast"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the Squadcast integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Squadcast integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetConfigJira": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName",
+          "projectKey",
+          "issueType"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Jira target backed by a configured Jira integration. Jira targets file one issue per notification and do not support renotification.",
+            "enum": [
+              "jira"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the Jira integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Jira integration"
+          },
+          "projectKey": {
+            "type": "string",
+            "description": "Key of the Jira project that alert issues are filed into, like \"OPS\"."
+          },
+          "issueType": {
+            "type": "string",
+            "description": "Name of the Jira issue type created for alerts, like \"Bug\" or \"Task\"."
+          },
+          "openStatus": {
+            "type": "string",
+            "description": "Jira status the alert ticket is moved to right after it is filed for a firing alert. A later transition between two firing states leaves the ticket status alone."
+          },
+          "closedStatus": {
+            "type": "string",
+            "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
+          }
+        }
+      },
+      "RuleTargetInputSlack": {
+        "type": "object",
+        "required": [
+          "type",
+          "channel",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Slack target backed by a configured Slack integration.",
+            "enum": [
+              "slack"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Slack channel ID that receives the notification"
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Slack workspace ID that receives the notification"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "InputRenotifyConfig": {
+        "type": "object",
+        "required": [
+          "mode",
+          "renotificationStates",
+          "renotifyIntervalMinutes"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+            "enum": [
+              "each"
+            ]
+          },
+          "renotificationStates": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "alert",
+                "alert_no_data"
+              ],
+              "type": "string"
+            },
+            "description": "Monitor alert states that trigger repeat notifications while the target remains configured for renotification."
+          },
+          "renotifyIntervalMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minimum number of minutes to wait after the previous notification."
+          }
+        },
+        "title": "InputRenotifyConfig",
+        "description": "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition."
+      },
+      "RuleTargetInputIncidentIo": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "incident.io target backed by a configured incident.io integration.",
+            "enum": [
+              "incident-io"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the incident.io integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputPagerDuty": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "PagerDuty target backed by a configured PagerDuty integration.",
+            "enum": [
+              "pagerduty"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the PagerDuty integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputEmail": {
+        "type": "object",
+        "required": [
+          "type",
+          "addresses"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Email target that sends directly to the listed addresses and does not require an integration.",
+            "enum": [
+              "email"
+            ]
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "lowercase-email",
+              "minLength": 0,
+              "maxLength": 254,
+              "errorMessage": {
+                "format": "Must be a valid lowercase email address."
+              }
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Email addresses that will receive the alert"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputGrafanaIrm": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Grafana IRM target backed by a configured Grafana IRM integration.",
+            "enum": [
+              "grafana-irm"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the Grafana IRM integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputMicrosoftTeams": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Microsoft Teams target backed by a configured Microsoft Teams integration.",
+            "enum": [
+              "microsoft-teams"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the Microsoft Teams integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputWebhook": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Webhook target backed by a configured webhook integration.",
+            "enum": [
+              "webhook"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the webhook integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputServiceNow": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "ServiceNow target backed by a configured ServiceNow integration.",
+            "enum": [
+              "servicenow"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the ServiceNow integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputGoogleChat": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Google Chat target backed by a configured Google Chat integration.",
+            "enum": [
+              "google-chat"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the Google Chat integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputSquadcast": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Squadcast target backed by a configured Squadcast integration.",
+            "enum": [
+              "squadcast"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the Squadcast integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
+      "RuleTargetInputJira": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "projectKey",
+          "issueType"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Jira target backed by a configured Jira integration. Jira targets file one issue per notification and do not support renotification.",
+            "enum": [
+              "jira"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the Jira integration to use"
+          },
+          "projectKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Key of the Jira project that alert issues are filed into, like \"OPS\"."
+          },
+          "issueType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Name of the Jira issue type created for alerts, like \"Bug\" or \"Task\"."
+          },
+          "openStatus": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Jira status the alert ticket is moved to right after it is filed for a firing alert. A later transition between two firing states leaves the ticket status alone."
+          },
+          "closedStatus": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
+          }
+        }
+      },
+      "TelemetryTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes",
+          "shouldInsertWarning"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
+            "enum": [
+              "telemetry"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "logs",
+                "metrics",
+                "traces"
+              ],
+              "description": "Telemetry signal covered by a data tag policy.",
+              "type": "string"
+            },
+            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces."
+          },
+          "shouldInsertWarning": {
+            "type": "boolean",
+            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
+          },
+          "dropSample": {
+            "type": "number",
+            "description": "Percentage of non-compliant telemetry datapoints to drop. Omitted means no sampling drop is configured."
+          }
+        },
+        "title": "TelemetryTagPolicy"
+      },
+      "TsugaAssetTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
+            "enum": [
+              "tsuga_asset"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ingestion-api-key",
+                "operation-api-key",
+                "rum-public-token",
+                "dashboard",
+                "log-route",
+                "metric-route",
+                "monitor",
+                "notification-rule",
+                "notification-silence",
+                "rum-route",
+                "slo",
+                "span-route"
+              ],
+              "description": "Tsuga-managed asset type.",
+              "type": "string"
+            },
+            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
+          }
+        },
+        "title": "TsugaAssetTagPolicy"
+      },
+      "InputTelemetryTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes",
+          "shouldInsertWarning"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
+            "enum": [
+              "telemetry"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "logs",
+                "metrics",
+                "traces"
+              ],
+              "description": "Telemetry signal covered by a data tag policy.",
+              "type": "string"
+            },
+            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces."
+          },
+          "shouldInsertWarning": {
+            "type": "boolean",
+            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
+          },
+          "dropSample": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percentage of non-compliant telemetry datapoints to drop."
+          }
+        },
+        "title": "TelemetryTagPolicy"
+      },
+      "InputTsugaAssetTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
+            "enum": [
+              "tsuga_asset"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ingestion-api-key",
+                "operation-api-key",
+                "rum-public-token",
+                "dashboard",
+                "log-route",
+                "metric-route",
+                "monitor",
+                "notification-rule",
+                "notification-silence",
+                "rum-route",
+                "slo",
+                "span-route"
+              ],
+              "description": "Tsuga-managed asset type.",
+              "type": "string"
+            },
+            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
+          }
+        },
+        "title": "TsugaAssetTagPolicy"
+      },
+      "InputSilenceScheduleOneTime": {
+        "type": "object",
+        "required": [
+          "type",
+          "startTime",
+          "endTime"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Silence active once between the configured start and end times.",
+            "enum": [
+              "one-time"
+            ]
+          },
+          "startTime": {
+            "type": "string",
+            "format": "simple-date-time",
+            "description": "Local start date and time for the one-time silence, interpreted in `timeZone` when provided."
+          },
+          "endTime": {
+            "type": "string",
+            "format": "simple-date-time",
+            "description": "Local end date and time for the one-time silence. It must be after `startTime` and in the future."
+          },
+          "timeZone": {
+            "type": "string",
+            "format": "iana-timezone",
+            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
+          }
+        },
+        "description": "One-time silence schedule with specific start and end times"
+      },
+      "InputSilenceScheduleRecurring": {
+        "type": "object",
+        "required": [
+          "type",
+          "weeklySchedule"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Silence active on a recurring weekly schedule.",
+            "enum": [
+              "recurring"
+            ]
+          },
+          "weeklySchedule": {
+            "type": "object",
+            "properties": {
+              "monday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "minItems": 1,
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "tuesday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "minItems": 1,
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "wednesday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "minItems": 1,
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "thursday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "minItems": 1,
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "friday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "minItems": 1,
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "saturday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "minItems": 1,
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "sunday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "format": "simple-time",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "minItems": 1,
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              }
+            },
+            "description": "Recurring silence windows keyed by day of week, evaluated in the schedule `timeZone` or in UTC when it is omitted. At least one day must be listed, and a day with no entry is never silenced. Each window covers `startTime` up to but not including `endTime`."
+          },
+          "timeZone": {
+            "type": "string",
+            "format": "iana-timezone",
+            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
+          }
+        },
+        "description": "Recurring weekly silence schedule"
+      },
+      "OutputSilenceScheduleOneTime": {
+        "type": "object",
+        "required": [
+          "type",
+          "startTime",
+          "endTime"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Silence active once between the configured start and end times.",
+            "enum": [
+              "one-time"
+            ]
+          },
+          "startTime": {
+            "type": "string",
+            "description": "Local start date and time for the one-time silence, interpreted in `timeZone` when provided."
+          },
+          "endTime": {
+            "type": "string",
+            "description": "Local end date and time for the one-time silence. It must be after `startTime` and in the future when created or updated."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
+          }
+        },
+        "description": "One-time silence schedule with specific start and end times"
+      },
+      "OutputSilenceScheduleRecurring": {
+        "type": "object",
+        "required": [
+          "type",
+          "weeklySchedule"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Silence active on a recurring weekly schedule.",
+            "enum": [
+              "recurring"
+            ]
+          },
+          "weeklySchedule": {
+            "type": "object",
+            "properties": {
+              "monday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "tuesday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "wednesday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "thursday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "friday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "saturday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              },
+              "sunday": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startTime",
+                    "endTime"
+                  ],
+                  "properties": {
+                    "startTime": {
+                      "type": "string",
+                      "description": "Local start time for this recurring silence window on this day, using the schedule time zone."
+                    },
+                    "endTime": {
+                      "type": "string",
+                      "description": "Local end time for this recurring silence window on this day. It must be after `startTime`, and ranges on the same day cannot overlap."
+                    }
+                  },
+                  "title": "SilenceTimeRange"
+                },
+                "description": "Silence windows for this day. Each window uses the schedule time zone, and windows on the same day cannot overlap."
+              }
+            },
+            "description": "Recurring silence windows keyed by day of week, evaluated in the schedule `timeZone` or in UTC when it is omitted. A day with no entry is never silenced. Each window covers `startTime` up to but not including `endTime`."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA timezone identifier (e.g. \"America/New_York\"). Defaults to UTC if omitted."
+          }
+        },
+        "description": "Recurring weekly silence schedule"
+      },
       "ProcessorParamsCreatorFormatString": {
         "type": "object",
         "required": [
@@ -47641,6 +47700,14 @@
           "permissions": {
             "type": "object",
             "properties": {
+              "investigations": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Investigations, the records collecting the timeline and findings of an incident analysis.",
+                "type": "string"
+              },
               "dashboard": {
                 "enum": [
                   "read",
@@ -51804,6 +51871,14 @@
                   "permissions": {
                     "type": "object",
                     "properties": {
+                      "investigations": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Investigations, the records collecting the timeline and findings of an incident analysis.",
+                        "type": "string"
+                      },
                       "dashboard": {
                         "enum": [
                           "read",
@@ -52344,6 +52419,14 @@
                   "permissions": {
                     "type": "object",
                     "properties": {
+                      "investigations": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Investigations, the records collecting the timeline and findings of an incident analysis.",
+                        "type": "string"
+                      },
                       "dashboard": {
                         "enum": [
                           "read",
@@ -54059,6 +54142,14 @@
                         "description": "Access granted on this resource type. `write` implies `read`.",
                         "type": "string"
                       },
+                      "investigation": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Access granted on this resource type. `write` implies `read`.",
+                        "type": "string"
+                      },
                       "log-route": {
                         "enum": [
                           "read",
@@ -54706,6 +54797,14 @@
                         "type": "string"
                       },
                       "ingestion-api-key": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Access granted on this resource type. `write` implies `read`.",
+                        "type": "string"
+                      },
+                      "investigation": {
                         "enum": [
                           "read",
                           "write"
@@ -56137,7 +56236,7 @@
         "tags": [
           "dashboards"
         ],
-        "description": "Updates a dashboard by ID, such as its widgets (graphs, charts), filters or folder. Top-level fields are patched and omitted ones keep their values, but a sent array replaces the stored one whole: a `graphs` array missing a widget deletes that widget. Read the dashboard first and send back every widget you keep, or change one widget with the dashboard graph update.",
+        "description": "Updates a dashboard by ID, such as its widgets (graphs, charts), tabs, filters or folder. Top-level fields are patched and omitted ones keep their values, but a sent array replaces the stored one whole: a `graphs` array missing a widget deletes that widget, and a `tabs` array adds, renames, reorders or deletes tabs. Read the dashboard first and send back every widget you keep, or change one widget with the dashboard graph update.",
         "requestBody": {
           "required": true,
           "content": {
@@ -56423,6 +56522,32 @@
                     "maxItems": 10,
                     "description": "Dashboard-wide filters applied to every widget on the dashboard."
                   },
+                  "tabs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 250,
+                          "description": "Unique identifier of the tab inside the dashboard."
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 250,
+                          "description": "Display name of the tab."
+                        }
+                      }
+                    },
+                    "maxItems": 20,
+                    "description": "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them."
+                  },
                   "tags": {
                     "type": "array",
                     "items": {
@@ -56541,7 +56666,8 @@
                       "y": 0,
                       "w": 6,
                       "h": 4
-                    }
+                    },
+                    "tabId": "tab-latency"
                   }
                 ],
                 "filters": [
@@ -56550,6 +56676,12 @@
                     "values": [
                       "production"
                     ]
+                  }
+                ],
+                "tabs": [
+                  {
+                    "id": "tab-latency",
+                    "name": "Latency"
                   }
                 ],
                 "tags": [
@@ -57011,6 +57143,32 @@
                     "maxItems": 10,
                     "description": "Dashboard-wide filters applied to every widget on the dashboard."
                   },
+                  "tabs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 250,
+                          "description": "Unique identifier of the tab inside the dashboard."
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 250,
+                          "description": "Display name of the tab."
+                        }
+                      }
+                    },
+                    "maxItems": 20,
+                    "description": "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them."
+                  },
                   "tags": {
                     "type": "array",
                     "items": {
@@ -57102,7 +57260,7 @@
                     "description": "Folder that should contain the dashboard. Optional; omit on update to keep the current folder, pass null to clear the folder, or pass a readable dashboard-folder ID to move it."
                   }
                 },
-                "description": "Dashboard create or update request. Provide the dashboard identity, owner team, widgets, filters, tags, and optional time preset and default clusters."
+                "description": "Dashboard create or update request. Provide the dashboard identity, owner team, widgets, filters, tabs, tags, and optional time preset and default clusters."
               },
               "example": {
                 "name": "API Performance Overview",
@@ -57130,7 +57288,8 @@
                       "y": 0,
                       "w": 6,
                       "h": 4
-                    }
+                    },
+                    "tabId": "tab-latency"
                   }
                 ],
                 "filters": [
@@ -57139,6 +57298,12 @@
                     "values": [
                       "production"
                     ]
+                  }
+                ],
+                "tabs": [
+                  {
+                    "id": "tab-latency",
+                    "name": "Latency"
                   }
                 ],
                 "tags": [
@@ -57155,7 +57320,7 @@
               }
             }
           },
-          "description": "Dashboard create or update request. Provide the dashboard identity, owner team, widgets, filters, tags, and optional time preset and default clusters."
+          "description": "Dashboard create or update request. Provide the dashboard identity, owner team, widgets, filters, tabs, tags, and optional time preset and default clusters."
         },
         "responses": {
           "200": {

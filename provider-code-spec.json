@@ -2169,7 +2169,7 @@
                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                       }
                     ],
-                    "schema_definition": "mapvalidator.KeysAre(stringvalidator.OneOf(\"database\", \"inventory\", \"queue\", \"service\", \"audit-log\", \"allowed-domains\", \"audit-log-stream-destination\", \"cluster-integration-config\", \"custom-usage-tag\", \"databricks-connection\", \"github-connection\", \"llm-provider\", \"retention-policy\", \"saml-config\", \"sensitive-data-scanner-rule\", \"service-target\", \"team-remap-config\", \"adaptive-notification-rule\", \"cloud-account\", \"dashboard-folder\", \"monitor-folder\", \"dashboard-report\", \"dashboard-share\", \"dashboard\", \"ingestion-api-key\", \"log-route\", \"metric-route\", \"rum-route\", \"span-route\", \"monitor\", \"notebook\", \"notification-integration\", \"notification-rule\", \"notification-silence\", \"operation-api-key\", \"quality-report\", \"rum-public-token\", \"sandbox-configuration\", \"slo\", \"synthetic-test\", \"synthetic-variable\", \"tag-policy\", \"user-invitation\", \"team\"))"
+                    "schema_definition": "mapvalidator.KeysAre(stringvalidator.OneOf(\"database\", \"inventory\", \"queue\", \"service\", \"audit-log\", \"allowed-domains\", \"audit-log-stream-destination\", \"cluster-integration-config\", \"custom-usage-tag\", \"databricks-connection\", \"github-connection\", \"llm-provider\", \"retention-policy\", \"saml-config\", \"sensitive-data-scanner-rule\", \"service-target\", \"team-remap-config\", \"adaptive-notification-rule\", \"cloud-account\", \"dashboard-folder\", \"monitor-folder\", \"dashboard-report\", \"dashboard-share\", \"dashboard\", \"ingestion-api-key\", \"investigation\", \"log-route\", \"metric-route\", \"rum-route\", \"span-route\", \"monitor\", \"notebook\", \"notification-integration\", \"notification-rule\", \"notification-silence\", \"operation-api-key\", \"quality-report\", \"rum-public-token\", \"sandbox-configuration\", \"slo\", \"synthetic-test\", \"synthetic-variable\", \"tag-policy\", \"user-invitation\", \"team\"))"
                   }
                 },
                 {
@@ -18062,6 +18062,67 @@
                       }
                     ],
                     "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "tabs",
+            "list_nested": {
+              "computed_optional_required": "optional",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "string": {
+                      "computed_optional_required": "required",
+                      "description": "Unique identifier of the tab inside the dashboard.",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "name",
+                    "string": {
+                      "computed_optional_required": "required",
+                      "description": "Display name of the tab.",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "description": "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(20)"
                   }
                 }
               ]
