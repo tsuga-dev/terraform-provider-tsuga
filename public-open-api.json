@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261210.34.0+97211ed",
+    "version": "20261210.48.0+df2bd26",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -3726,6 +3726,14 @@
                 "description": "User accounts of the organization.",
                 "type": "string"
               },
+              "user-permissions": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Organization role each user holds. `write` lets the key change it, and needs a key scoped to all teams.",
+                "type": "string"
+              },
               "user-invitation": {
                 "enum": [
                   "read",
@@ -4183,6 +4191,14 @@
                       "write"
                     ],
                     "description": "User accounts of the organization.",
+                    "type": "string"
+                  },
+                  "user-permissions": {
+                    "enum": [
+                      "read",
+                      "write"
+                    ],
+                    "description": "Organization role each user holds. `write` lets the key change it, and needs a key scoped to all teams.",
                     "type": "string"
                   },
                   "user-invitation": {
@@ -19804,6 +19820,23 @@
           },
           "data": {
             "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "BulkUpdateUserRolesResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
           }
         }
       },
@@ -48615,6 +48648,14 @@
                 "description": "User accounts of the organization.",
                 "type": "string"
               },
+              "user-permissions": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Organization role each user holds. `write` lets the key change it, and needs a key scoped to all teams.",
+                "type": "string"
+              },
               "user-invitation": {
                 "enum": [
                   "read",
@@ -50203,6 +50244,35 @@
           }
         },
         "description": "Dependency node detected from client-span attributes (e.g. a queue or external HTTP call) that could not be matched to a service catalog entry. Database dependencies use the `inferred_db` variant."
+      },
+      "InputUsersSelectionIds": {
+        "type": "object",
+        "required": [
+          "type",
+          "ids"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Selects the users listed in `ids`.",
+            "enum": [
+              "ids"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "description": "Identifier of a user. Use the `id` returned by list users responses."
+            },
+            "minItems": 1,
+            "maxItems": 500,
+            "uniqueItems": true,
+            "description": "Users to select. The request changes no role when one of them does not exist."
+          }
+        }
       },
       "OngoingMonitorAlert": {
         "type": "object",
@@ -53648,6 +53718,14 @@
                         "description": "User accounts of the organization.",
                         "type": "string"
                       },
+                      "user-permissions": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Organization role each user holds. `write` lets the key change it, and needs a key scoped to all teams.",
+                        "type": "string"
+                      },
                       "user-invitation": {
                         "enum": [
                           "read",
@@ -54202,6 +54280,14 @@
                           "write"
                         ],
                         "description": "User accounts of the organization.",
+                        "type": "string"
+                      },
+                      "user-permissions": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Organization role each user holds. `write` lets the key change it, and needs a key scoped to all teams.",
                         "type": "string"
                       },
                       "user-invitation": {
@@ -79458,6 +79544,150 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetUserResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/bulk-update-role": {
+      "put": {
+        "operationId": "bulkUpdateUserRoles",
+        "tags": [
+          "users"
+        ],
+        "description": "Changes the organization role (global role) of several users at once, to one built-in or custom role. The caller needs write access on user permissions. The request is refused when it would leave the organization without a global admin. For the role a user holds in a team, use the team membership update. See [Members](/documentation/account-and-settings/members).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "selection",
+                  "role"
+                ],
+                "properties": {
+                  "selection": {
+                    "description": "Users whose organization role changes, discriminated on `type`.",
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "type",
+                      "mapping": {
+                        "ids": "#/components/schemas/InputUsersSelectionIds"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/InputUsersSelectionIds"
+                      }
+                    ],
+                    "errorMessage": {
+                      "discriminator": "value of tag \"type\" must be one of: ids"
+                    }
+                  },
+                  "role": {
+                    "description": "Organization role to assign: a built-in role `type`, or `custom` with the `customRoleId` of a custom role.",
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "type",
+                      "mapping": {
+                        "admin": "#/components/schemas/InputUserRoleBuiltIn",
+                        "public_editor": "#/components/schemas/InputUserRoleBuiltIn",
+                        "public_viewer": "#/components/schemas/InputUserRoleBuiltIn",
+                        "teams_only": "#/components/schemas/InputUserRoleBuiltIn",
+                        "custom": "#/components/schemas/InputUserRoleCustom"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/InputUserRoleBuiltIn"
+                      },
+                      {
+                        "$ref": "#/components/schemas/InputUserRoleCustom"
+                      }
+                    ],
+                    "errorMessage": {
+                      "discriminator": "value of tag \"type\" must be one of: admin, public_editor, public_viewer, teams_only, custom"
+                    }
+                  }
+                },
+                "description": "Organization role update request. Provide the users and the role they all get."
+              },
+              "example": {
+                "selection": {
+                  "type": "ids",
+                  "ids": [
+                    "user-123-abc",
+                    "user-456-def"
+                  ]
+                },
+                "role": {
+                  "type": "public_editor"
+                }
+              }
+            }
+          },
+          "description": "Organization role update request. Provide the users and the role they all get."
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkUpdateUserRolesResponse"
                 }
               }
             }
