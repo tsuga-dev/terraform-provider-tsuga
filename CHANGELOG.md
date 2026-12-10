@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tsuga_saml_config`; the API's `provider` field is `identity_provider`, as `provider` is a Terraform meta-argument
+
 ## [4.2.0] - 2026-12-09
 
 ### Added

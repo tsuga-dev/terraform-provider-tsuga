@@ -422,7 +422,7 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params"];
+const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config"];
 const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
@@ -579,6 +579,7 @@ patchUnionResource(requireResource("metric_route"), "Metric route allowing to st
 patchUnionResource(requireResource("route"), "Log route allowing to standardize logs and enrich them with additional data", ROUTE_API_FILLED);
 patchUnionResource(requireResource("span_route"), "Span route allowing to standardize spans and enrich them with additional data", ROUTE_API_FILLED);
 patchUnionResource(requireResource("rum_route"), "RUM route allowing to standardize RUM events and enrich them with additional data", ROUTE_API_FILLED);
+patchUnionResource(requireResource("saml_config"), "SAML single sign-on configuration of the organization for a set of email domains", ["team_creation_enabled"]);
 for (const name of ["metric_route", "route", "span_route", "rum_route"]) {
   walkAttrs(requireResource(name).schema.attributes, (attr, kind, attrName) => {
     if (attrName === "updated_at") attr.computed_optional_required = "computed";

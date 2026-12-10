@@ -1336,5 +1336,18 @@
         }
       }
     }
+  },
+  {
+    "name": "saml-config",
+    "resourceType": "tsuga_saml_config",
+    "resource": {
+      "id": "resource-123",
+      "domains": ["example.com"],
+      "provider": "okta",
+      "idpEntityId": "http://www.okta.com/example",
+      "ssoUrl": "https://example.okta.com/app/sso/saml",
+      "certificate": "MIIC",
+      "jitConfig": {"type": "disabled"}
+    }
   }
 ]

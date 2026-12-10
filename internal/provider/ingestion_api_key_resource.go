@@ -37,6 +37,7 @@ type ingestionApiKeyAPIResponse struct {
 		Key                string   `json:"key"` // only present on create
 		Tags               []apiTag `json:"tags"`
 		TeamOverrideFields []string `json:"teamOverrideFields"`
+		EnvOverrideFields  []string `json:"envOverrideFields"`
 	} `json:"data"`
 }
 
@@ -287,6 +288,13 @@ func (r *ingestionApiKeyResource) modelToRequest(ctx context.Context, model reso
 		body["teamOverrideFields"] = nil
 	}
 
+	// The API keeps the stored overrides when the field is omitted, and clears them on null.
+	if !model.EnvOverrideFields.IsUnknown() {
+		envFields, d := expandStringList(ctx, model.EnvOverrideFields)
+		diags.Append(d...)
+		body["envOverrideFields"] = envFields
+	}
+
 	return body, diags
 }
 
@@ -334,6 +342,10 @@ func (r *ingestionApiKeyResource) apiRespToModel(ctx context.Context, model *res
 		diags.Append(d...)
 		model.TeamOverrideFields = list
 	}
+
+	envFields, d := flattenStringListOrNull(apiResp.Data.EnvOverrideFields)
+	diags.Append(d...)
+	model.EnvOverrideFields = envFields
 
 	return diags
 }

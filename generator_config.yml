@@ -308,3 +308,16 @@ resources:
     delete:
       path: /v1/dashboards/{id}
       method: DELETE
+  saml_config:
+    create:
+      path: /v1/saml-configs
+      method: POST
+    read:
+      path: /v1/saml-configs/{id}
+      method: GET
+    update:
+      path: /v1/saml-configs/{id}
+      method: PUT
+    delete:
+      path: /v1/saml-configs/{id}
+      method: DELETE

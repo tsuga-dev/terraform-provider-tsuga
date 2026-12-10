@@ -29,6 +29,13 @@ func expandStringList(ctx context.Context, value types.List) ([]string, diag.Dia
 	return result, diags
 }
 
+func flattenStringListOrNull(values []string) (types.List, diag.Diagnostics) {
+	if len(values) == 0 {
+		return types.ListNull(types.StringType), nil
+	}
+	return types.ListValueFrom(context.Background(), types.StringType, values)
+}
+
 // Returns nil, not an empty slice, when the set is null or unknown.
 func expandStringSet(ctx context.Context, value types.Set) ([]string, diag.Diagnostics) {
 	var diags diag.Diagnostics

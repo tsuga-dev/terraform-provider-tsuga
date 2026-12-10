@@ -39,6 +39,7 @@ type rumPublicTokenAPIResponse struct {
 		CollectClientIp    bool     `json:"collectClientIp"`
 		Tags               []apiTag `json:"tags"`
 		TeamOverrideFields []string `json:"teamOverrideFields"`
+		EnvOverrideFields  []string `json:"envOverrideFields"`
 	} `json:"data"`
 }
 
@@ -276,6 +277,13 @@ func (r *rumPublicTokenResource) modelToRequest(ctx context.Context, model resou
 		body["collectClientIp"] = model.CollectClientIp.ValueBool()
 	}
 
+	// The API keeps the stored overrides when the field is omitted, and clears them on null.
+	if !model.EnvOverrideFields.IsUnknown() {
+		envFields, d := expandStringList(ctx, model.EnvOverrideFields)
+		diags.Append(d...)
+		body["envOverrideFields"] = envFields
+	}
+
 	return body, diags
 }
 
@@ -313,6 +321,10 @@ func (r *rumPublicTokenResource) apiRespToModel(ctx context.Context, model *reso
 		diags.Append(d...)
 		model.TeamOverrideFields = list
 	}
+
+	envFields, d := flattenStringListOrNull(apiResp.Data.EnvOverrideFields)
+	diags.Append(d...)
+	model.EnvOverrideFields = envFields
 
 	return diags
 }

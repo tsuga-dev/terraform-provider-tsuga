@@ -325,6 +325,21 @@ const RULES = [
     },
   })),
 
+  // tsuga_saml_config: jitConfig gets one block per type; its default global role is one object
+  // with a `type` enum and the custom role id. `provider` is a Terraform meta-argument, so the
+  // attribute is `identity_provider`.
+  {
+    requests: [
+      ["/v1/saml-configs", "post"],
+      ["/v1/saml-configs/{id}", "put"],
+    ],
+    responses: [["/v1/saml-configs/{id}", "get"]],
+    apply(config) {
+      config.properties.jitConfig = expandDeep(config.properties.jitConfig, [], /UserRole(BuiltIn|Custom)$/);
+      rename(config, "provider", "identityProvider");
+    },
+  },
+
   // tsuga_slo: the configuration, and the unions inside it and inside the alerts, get one block per type.
   {
     requests: [
