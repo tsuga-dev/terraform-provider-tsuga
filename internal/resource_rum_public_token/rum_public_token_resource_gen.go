@@ -52,6 +52,17 @@ func RumPublicTokenResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether intake records the IP address each request comes from as `client.address` on RUM records, and derives the `geo` location from it. Defaults to false on creation. Omit it on update to keep the current value.",
 				MarkdownDescription: "Whether intake records the IP address each request comes from as `client.address` on RUM records, and derives the `geo` location from it. Defaults to false on creation. Omit it on update to keep the current value.",
 			},
+			"env_override_fields": schema.ListAttribute{
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Telemetry attribute names used to override the `env` tag of data sent with this token.",
+				MarkdownDescription: "Telemetry attribute names used to override the `env` tag of data sent with this token.",
+				Validators: []validator.List{
+					listvalidator.SizeBetween(1, 3),
+					listvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 250)),
+				},
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Tsuga-generated RUM public token ID assigned when the token is created.",
@@ -130,6 +141,7 @@ type RumPublicTokenModel struct {
 	AllowedUrlPrefixes types.List   `tfsdk:"allowed_url_prefixes"`
 	ApplicationType    types.String `tfsdk:"application_type"`
 	CollectClientIp    types.Bool   `tfsdk:"collect_client_ip"`
+	EnvOverrideFields  types.List   `tfsdk:"env_override_fields"`
 	Id                 types.String `tfsdk:"id"`
 	Name               types.String `tfsdk:"name"`
 	Owner              types.String `tfsdk:"owner"`

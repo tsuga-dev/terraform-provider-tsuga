@@ -24,6 +24,17 @@ import (
 func IngestionApiKeyResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"env_override_fields": schema.ListAttribute{
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Telemetry attribute names used to override the `env` tag of data sent with this key.",
+				MarkdownDescription: "Telemetry attribute names used to override the `env` tag of data sent with this key.",
+				Validators: []validator.List{
+					listvalidator.SizeBetween(1, 3),
+					listvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 250)),
+				},
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Tsuga-generated ingestion API key ID assigned when the key is created.",
@@ -109,6 +120,7 @@ func IngestionApiKeyResourceSchema(ctx context.Context) schema.Schema {
 }
 
 type IngestionApiKeyModel struct {
+	EnvOverrideFields  types.List   `tfsdk:"env_override_fields"`
 	Id                 types.String `tfsdk:"id"`
 	Key                types.String `tfsdk:"key"`
 	KeyLastCharacters  types.String `tfsdk:"key_last_characters"`

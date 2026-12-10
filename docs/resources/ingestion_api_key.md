@@ -37,6 +37,7 @@ resource "tsuga_ingestion_api_key" "example" {
 
 ### Optional
 
+- `env_override_fields` (List of String) Telemetry attribute names used to override the `env` tag of data sent with this key.
 - `team_override_fields` (List of String) Array form.
 
 ### Read-Only
