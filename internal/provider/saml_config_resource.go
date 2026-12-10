@@ -203,8 +203,10 @@ func parseSamlConfigResponse(ctx context.Context, body io.Reader) (attr.Value, d
 	if diags.HasError() {
 		return nil, diags
 	}
-	data["identityProvider"] = data["provider"]
-	delete(data, "provider")
+	if provider, ok := data["provider"]; ok {
+		data["identityProvider"] = provider
+		delete(data, "provider")
+	}
 
 	s := resource_saml_config.SamlConfigResourceSchema(ctx)
 	state, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, nil)
