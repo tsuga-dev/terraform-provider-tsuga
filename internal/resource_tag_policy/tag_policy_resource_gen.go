@@ -42,10 +42,10 @@ func TagPolicyResourceSchema(ctx context.Context) schema.Schema {
 							"asset_types": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Required:            true,
-								Description:         "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces.",
-								MarkdownDescription: "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces.",
+								Description:         "Telemetry signals covered by the policy. An empty array means logs, metrics, traces, and RUM events.",
+								MarkdownDescription: "Telemetry signals covered by the policy. An empty array means logs, metrics, traces, and RUM events.",
 								Validators: []validator.List{
-									listvalidator.ValueStringsAre(stringvalidator.OneOf("logs", "metrics", "traces")),
+									listvalidator.ValueStringsAre(stringvalidator.OneOf("logs", "metrics", "traces", "rum")),
 								},
 							},
 							"drop_sample": schema.Int64Attribute{

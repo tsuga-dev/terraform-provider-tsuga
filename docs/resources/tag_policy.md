@@ -134,7 +134,7 @@ Optional:
 
 Required:
 
-- `asset_types` (List of String) Telemetry signals covered by the policy. An empty array means logs, metrics, and traces.
+- `asset_types` (List of String) Telemetry signals covered by the policy. An empty array means logs, metrics, traces, and RUM events.
 - `should_insert_warning` (Boolean) When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations.
 
 Optional:

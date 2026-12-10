@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261208.56.0+4bb6d0b",
+    "version": "20261209.22.0+a8c71a6",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -26178,6 +26178,166 @@
           }
         }
       },
+      "TelemetryTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes",
+          "shouldInsertWarning"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
+            "enum": [
+              "telemetry"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "logs",
+                "metrics",
+                "traces",
+                "rum"
+              ],
+              "description": "Telemetry signal covered by a data tag policy.",
+              "type": "string"
+            },
+            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, traces, and RUM events."
+          },
+          "shouldInsertWarning": {
+            "type": "boolean",
+            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
+          },
+          "dropSample": {
+            "type": "number",
+            "description": "Percentage of non-compliant telemetry datapoints to drop. Omitted means no sampling drop is configured."
+          }
+        },
+        "title": "TelemetryTagPolicy"
+      },
+      "TsugaAssetTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
+            "enum": [
+              "tsuga_asset"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ingestion-api-key",
+                "operation-api-key",
+                "rum-public-token",
+                "dashboard",
+                "log-route",
+                "metric-route",
+                "monitor",
+                "notification-rule",
+                "notification-silence",
+                "rum-route",
+                "slo",
+                "span-route"
+              ],
+              "description": "Tsuga-managed asset type.",
+              "type": "string"
+            },
+            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
+          }
+        },
+        "title": "TsugaAssetTagPolicy"
+      },
+      "InputTelemetryTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes",
+          "shouldInsertWarning"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
+            "enum": [
+              "telemetry"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "logs",
+                "metrics",
+                "traces",
+                "rum"
+              ],
+              "description": "Telemetry signal covered by a data tag policy.",
+              "type": "string"
+            },
+            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, traces, and RUM events."
+          },
+          "shouldInsertWarning": {
+            "type": "boolean",
+            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
+          },
+          "dropSample": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percentage of non-compliant telemetry datapoints to drop."
+          }
+        },
+        "title": "TelemetryTagPolicy"
+      },
+      "InputTsugaAssetTagPolicy": {
+        "type": "object",
+        "required": [
+          "type",
+          "assetTypes"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
+            "enum": [
+              "tsuga_asset"
+            ]
+          },
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ingestion-api-key",
+                "operation-api-key",
+                "rum-public-token",
+                "dashboard",
+                "log-route",
+                "metric-route",
+                "monitor",
+                "notification-rule",
+                "notification-silence",
+                "rum-route",
+                "slo",
+                "span-route"
+              ],
+              "description": "Tsuga-managed asset type.",
+              "type": "string"
+            },
+            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
+          }
+        },
+        "title": "TsugaAssetTagPolicy"
+      },
       "AwsConnectionSettings": {
         "type": "object",
         "required": [
@@ -43913,164 +44073,6 @@
             "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
           }
         }
-      },
-      "TelemetryTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes",
-          "shouldInsertWarning"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
-            "enum": [
-              "telemetry"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "logs",
-                "metrics",
-                "traces"
-              ],
-              "description": "Telemetry signal covered by a data tag policy.",
-              "type": "string"
-            },
-            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces."
-          },
-          "shouldInsertWarning": {
-            "type": "boolean",
-            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
-          },
-          "dropSample": {
-            "type": "number",
-            "description": "Percentage of non-compliant telemetry datapoints to drop. Omitted means no sampling drop is configured."
-          }
-        },
-        "title": "TelemetryTagPolicy"
-      },
-      "TsugaAssetTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
-            "enum": [
-              "tsuga_asset"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "ingestion-api-key",
-                "operation-api-key",
-                "rum-public-token",
-                "dashboard",
-                "log-route",
-                "metric-route",
-                "monitor",
-                "notification-rule",
-                "notification-silence",
-                "rum-route",
-                "slo",
-                "span-route"
-              ],
-              "description": "Tsuga-managed asset type.",
-              "type": "string"
-            },
-            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
-          }
-        },
-        "title": "TsugaAssetTagPolicy"
-      },
-      "InputTelemetryTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes",
-          "shouldInsertWarning"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to telemetry data points during ingestion or evaluation.",
-            "enum": [
-              "telemetry"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "logs",
-                "metrics",
-                "traces"
-              ],
-              "description": "Telemetry signal covered by a data tag policy.",
-              "type": "string"
-            },
-            "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces."
-          },
-          "shouldInsertWarning": {
-            "type": "boolean",
-            "description": "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations."
-          },
-          "dropSample": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100,
-            "description": "Percentage of non-compliant telemetry datapoints to drop."
-          }
-        },
-        "title": "TelemetryTagPolicy"
-      },
-      "InputTsugaAssetTagPolicy": {
-        "type": "object",
-        "required": [
-          "type",
-          "assetTypes"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Policy applies to Tsuga-managed resources such as dashboards, routes, and keys.",
-            "enum": [
-              "tsuga_asset"
-            ]
-          },
-          "assetTypes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "ingestion-api-key",
-                "operation-api-key",
-                "rum-public-token",
-                "dashboard",
-                "log-route",
-                "metric-route",
-                "monitor",
-                "notification-rule",
-                "notification-silence",
-                "rum-route",
-                "slo",
-                "span-route"
-              ],
-              "description": "Tsuga-managed asset type.",
-              "type": "string"
-            },
-            "description": "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types."
-          }
-        },
-        "title": "TsugaAssetTagPolicy"
       },
       "InputSilenceScheduleOneTime": {
         "type": "object",

@@ -53558,7 +53558,7 @@
                           "element_type": {
                             "string": {}
                           },
-                          "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, and traces.",
+                          "description": "Telemetry signals covered by the policy. An empty array means logs, metrics, traces, and RUM events.",
                           "validators": [
                             {
                               "custom": {
@@ -53570,7 +53570,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.ValueStringsAre(stringvalidator.OneOf(\"logs\", \"metrics\", \"traces\"))"
+                                "schema_definition": "listvalidator.ValueStringsAre(stringvalidator.OneOf(\"logs\", \"metrics\", \"traces\", \"rum\"))"
                               }
                             }
                           ]
