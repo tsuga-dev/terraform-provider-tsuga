@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261210.48.0+df2bd26",
+    "version": "20261211.26.0+4b99c6a",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -7054,6 +7054,517 @@
           },
           "data": {
             "$ref": "#/components/schemas/Feedback"
+          }
+        }
+      },
+      "ExplainTimeseriesResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "status",
+              "clusterId",
+              "dataSource",
+              "timeRange",
+              "queries",
+              "formula",
+              "aggregationWindow",
+              "timestamps",
+              "target",
+              "findings",
+              "coverage"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "complete",
+                  "partial"
+                ],
+                "description": "Whether all scheduled attribute analyses completed. Complete does not mean every available attribute was tested; inspect coverage for skipped candidates.",
+                "type": "string"
+              },
+              "partialReason": {
+                "enum": [
+                  "deadline",
+                  "client-abort",
+                  "stream-error",
+                  "stream-incomplete",
+                  "cluster-attributes-failed"
+                ],
+                "description": "Reason usable results are incomplete. Absent for a complete analysis.",
+                "type": "string"
+              },
+              "clusterId": {
+                "type": "string",
+                "description": "Resolved telemetry cluster identifier."
+              },
+              "dataSource": {
+                "enum": [
+                  "logs",
+                  "metrics",
+                  "traces"
+                ],
+                "description": "Telemetry source queried by this aggregation: `logs`, `metrics`, or `traces`.",
+                "type": "string"
+              },
+              "timeRange": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "integer",
+                    "description": "Start of the analyzed window as a Unix timestamp in milliseconds."
+                  },
+                  "to": {
+                    "type": "integer",
+                    "description": "End of the analyzed window as a Unix timestamp in milliseconds."
+                  }
+                },
+                "description": "Analyzed time window, resolved to absolute bounds."
+              },
+              "queries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "aggregate"
+                  ],
+                  "properties": {
+                    "aggregate": {
+                      "title": "Aggregate",
+                      "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "type": "object",
+                      "discriminator": {
+                        "propertyName": "type",
+                        "mapping": {
+                          "count": "#/components/schemas/AggregateCount",
+                          "unique-count": "#/components/schemas/AggregateUniqueCount",
+                          "average": "#/components/schemas/AggregateAverage",
+                          "max": "#/components/schemas/AggregateMax",
+                          "min": "#/components/schemas/AggregateMin",
+                          "sum": "#/components/schemas/AggregateSum",
+                          "percentile": "#/components/schemas/AggregatePercentile"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/AggregateCount"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AggregateUniqueCount"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AggregateAverage"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AggregateMax"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AggregateMin"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AggregateSum"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AggregatePercentile"
+                        }
+                      ],
+                      "errorMessage": {
+                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                      }
+                    },
+                    "functions": {
+                      "type": "array",
+                      "items": {
+                        "title": "Function",
+                        "description": "Post-processing function applied to an aggregation query result after the aggregate is computed, selected by `type`.",
+                        "type": "object",
+                        "discriminator": {
+                          "propertyName": "type",
+                          "mapping": {
+                            "per-second": "#/components/schemas/FunctionPerSecond",
+                            "per-minute": "#/components/schemas/FunctionPerMinute",
+                            "per-hour": "#/components/schemas/FunctionPerHour",
+                            "rate": "#/components/schemas/FunctionRate",
+                            "increase": "#/components/schemas/FunctionIncrease",
+                            "log": "#/components/schemas/FunctionLog",
+                            "power": "#/components/schemas/FunctionPower",
+                            "sqrt": "#/components/schemas/FunctionSqrt",
+                            "last": "#/components/schemas/FunctionLast",
+                            "time-offset": "#/components/schemas/FunctionTimeOffset",
+                            "cumsum": "#/components/schemas/FunctionCumsum"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/FunctionPerSecond"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionPerMinute"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionPerHour"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionRate"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionIncrease"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionLog"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionPower"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionSqrt"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionLast"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionTimeOffset"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FunctionCumsum"
+                          }
+                        ],
+                        "errorMessage": {
+                          "discriminator": "value of tag \"type\" must be one of: per-second, per-minute, per-hour, rate, increase, log, power, sqrt, last, time-offset, cumsum"
+                        }
+                      },
+                      "description": "Post-processing functions applied to aggregation results"
+                    },
+                    "fill": {
+                      "type": "object",
+                      "required": [
+                        "mode"
+                      ],
+                      "properties": {
+                        "mode": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "zero",
+                                "null"
+                              ],
+                              "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                              "type": "string"
+                            }
+                          },
+                          "description": "How missing aggregation points should be filled."
+                        }
+                      },
+                      "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                    },
+                    "timeAggregate": {
+                      "enum": [
+                        "avg",
+                        "sum",
+                        "min",
+                        "max",
+                        "last"
+                      ],
+                      "description": "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+                      "type": "string"
+                    },
+                    "metricKind": {
+                      "enum": [
+                        "gauge",
+                        "cumulative-counter",
+                        "delta-counter",
+                        "cumulative-histogram",
+                        "delta-histogram",
+                        "summary"
+                      ],
+                      "description": "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+                      "type": "string"
+                    },
+                    "filter": {
+                      "type": "string",
+                      "description": "Filter to apply to the aggregation"
+                    }
+                  },
+                  "title": "AggregationQuery"
+                },
+                "description": "Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order."
+              },
+              "formula": {
+                "type": "string",
+                "description": "Effective query reference or formula whose curve was analyzed."
+              },
+              "aggregationWindow": {
+                "type": "string",
+                "description": "Effective time bucket size."
+              },
+              "timestamps": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Shared ascending bucket timestamps in Unix milliseconds. Every value array aligns with this axis."
+              },
+              "target": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "Aggregated values aligned index by index with `timestamps`. A missing or non-finite value is null. Values use the unit of the query or formula."
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "value",
+                    "valueType",
+                    "filter",
+                    "values",
+                    "score"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "description": "Attribute dot-path, such as `context.service.version`."
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "Exact attribute value, represented as text even for numbers."
+                    },
+                    "valueType": {
+                      "enum": [
+                        "string",
+                        "number"
+                      ],
+                      "description": "Whether the attribute holds this value as a string or as a number.",
+                      "type": "string"
+                    },
+                    "filter": {
+                      "type": "string",
+                      "description": "Escaped TQL equality predicate for this attribute and value. AND it with each original query filter to investigate the finding within the same scope."
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "description": "Aggregated values aligned index by index with `timestamps`. A missing or non-finite value is null. Values use the unit of the query or formula."
+                    },
+                    "score": {
+                      "type": "number",
+                      "description": "Algorithm confidence score used to rank how the attribute value follows the curve shape. Higher is stronger. This is neither a probability of causation nor a percentage of the change explained."
+                    }
+                  }
+                },
+                "description": "Strongest attribute/value findings first, each with its comparison curve. Empty means no finding was returned among the attributes tested; inspect status and coverage before drawing conclusions."
+              },
+              "coverage": {
+                "type": "object",
+                "required": [
+                  "analyzedAttributeCount"
+                ],
+                "properties": {
+                  "candidateAttributeCount": {
+                    "type": "number",
+                    "description": "Candidate count reported when the target curve arrived."
+                  },
+                  "analyzedAttributeCount": {
+                    "type": "number",
+                    "description": "Number of attribute result frames received."
+                  },
+                  "failedAttributeCount": {
+                    "type": "number",
+                    "description": "Attributes whose queries failed. Unknown until the terminal event arrives."
+                  },
+                  "skippedAttributeCount": {
+                    "type": "number",
+                    "description": "Candidates excluded by the analysis candidate limit. Unknown until the terminal event arrives."
+                  }
+                },
+                "description": "Scope of the attribute analysis. Counts that are unknown after an interruption are omitted."
+              },
+              "otherValues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "value",
+                    "valueType",
+                    "filter",
+                    "values"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "description": "Attribute dot-path, such as `context.service.version`."
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "Exact attribute value, represented as text even for numbers."
+                    },
+                    "valueType": {
+                      "enum": [
+                        "string",
+                        "number"
+                      ],
+                      "description": "Whether the attribute holds this value as a string or as a number.",
+                      "type": "string"
+                    },
+                    "filter": {
+                      "type": "string",
+                      "description": "Escaped TQL equality predicate for this attribute and value. AND it with each original query filter to investigate the finding within the same scope."
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "description": "Aggregated values aligned index by index with `timestamps`. A missing or non-finite value is null. Values use the unit of the query or formula."
+                    }
+                  }
+                },
+                "description": "Other returned values of the finding attributes, for comparison. These are context, not ranked findings. Only present when requested."
+              },
+              "seasonality": {
+                "description": "Optional comparison with the same query one hour and one day earlier, aligned to the current timestamps.",
+                "type": "object",
+                "discriminator": {
+                  "propertyName": "type"
+                },
+                "required": [
+                  "type"
+                ],
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "matchingPeriods",
+                      "oneHour",
+                      "oneDay"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The historical comparison completed.",
+                        "enum": [
+                          "complete"
+                        ]
+                      },
+                      "matchingPeriods": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "one_hour",
+                            "one_day"
+                          ],
+                          "type": "string"
+                        },
+                        "description": "Earlier windows whose shape matches the current curve. Empty means neither comparison matched; it does not establish a root cause."
+                      },
+                      "oneHour": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": "Aggregated values aligned index by index with `timestamps`. A missing or non-finite value is null. Values use the unit of the query or formula."
+                      },
+                      "oneDay": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": "Aggregated values aligned index by index with `timestamps`. A missing or non-finite value is null. Values use the unit of the query or formula."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "message"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The historical comparison failed independently.",
+                        "enum": [
+                          "failed"
+                        ]
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Reason the historical comparison is unavailable."
+                      }
+                    }
+                  }
+                ],
+                "errorMessage": {
+                  "discriminator": "value of tag \"type\" must be one of: complete, failed"
+                }
+              }
+            },
+            "description": "Explain findings and their numeric evidence on a shared time axis."
           }
         }
       },
@@ -61243,6 +61754,385 @@
         }
       }
     },
+    "/v1/explain/timeseries": {
+      "post": {
+        "operationId": "explainTimeseries",
+        "tags": [
+          "explain"
+        ],
+        "description": "Explains a chart spike, drop or changing curve by finding the attribute values whose share follows its shape, across logs, metrics or traces. Returns ranked findings, escaped follow-up filters and numeric curves on a shared time axis. Preserve the chart queries, formula, bucket size and group filters, and include time around the change. To compare failing versus healthy events or before versus after a deployment, use contrast sets instead. Scores are investigation leads, not proof of root cause. See [Explain](/documentation/visualize/explain).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "timeRange",
+                  "queries",
+                  "dataSource",
+                  "aggregationWindow"
+                ],
+                "properties": {
+                  "timeRange": {
+                    "type": "object",
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "from": {
+                        "type": "integer",
+                        "description": "Start of the query window as a Unix timestamp in milliseconds",
+                        "examples": [
+                          1704067200000
+                        ],
+                        "minimum": 1456444800000,
+                        "maximum": 4927737600000,
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
+                      },
+                      "to": {
+                        "type": "integer",
+                        "description": "End of the query window as a Unix timestamp in milliseconds",
+                        "examples": [
+                          1704070800000
+                        ],
+                        "minimum": 1456444800000,
+                        "maximum": 4927737600000,
+                        "format": "int64",
+                        "errorMessage": {
+                          "minimum": "must be a Unix timestamp in milliseconds",
+                          "maximum": "must be a Unix timestamp in milliseconds"
+                        }
+                      }
+                    },
+                    "title": "V2TimeRange",
+                    "description": "Inclusive time range for telemetry queries using Unix timestamps in milliseconds.",
+                    "examples": [
+                      {
+                        "from": 1704067200000,
+                        "to": 1704070800000
+                      }
+                    ]
+                  },
+                  "queries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "aggregate"
+                      ],
+                      "properties": {
+                        "aggregate": {
+                          "title": "InputAggregate",
+                          "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                          "type": "object",
+                          "discriminator": {
+                            "propertyName": "type",
+                            "mapping": {
+                              "count": "#/components/schemas/InputAggregateCount",
+                              "unique-count": "#/components/schemas/InputAggregateUniqueCount",
+                              "average": "#/components/schemas/InputAggregateAverage",
+                              "max": "#/components/schemas/InputAggregateMax",
+                              "min": "#/components/schemas/InputAggregateMin",
+                              "sum": "#/components/schemas/InputAggregateSum",
+                              "percentile": "#/components/schemas/InputAggregatePercentile"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/InputAggregateCount"
+                            },
+                            {
+                              "$ref": "#/components/schemas/InputAggregateUniqueCount"
+                            },
+                            {
+                              "$ref": "#/components/schemas/InputAggregateAverage"
+                            },
+                            {
+                              "$ref": "#/components/schemas/InputAggregateMax"
+                            },
+                            {
+                              "$ref": "#/components/schemas/InputAggregateMin"
+                            },
+                            {
+                              "$ref": "#/components/schemas/InputAggregateSum"
+                            },
+                            {
+                              "$ref": "#/components/schemas/InputAggregatePercentile"
+                            }
+                          ],
+                          "errorMessage": {
+                            "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                          }
+                        },
+                        "functions": {
+                          "type": "array",
+                          "items": {
+                            "title": "InputFunction",
+                            "description": "Post-processing function applied to an aggregation query result after the aggregate is computed, selected by `type`.",
+                            "type": "object",
+                            "discriminator": {
+                              "propertyName": "type",
+                              "mapping": {
+                                "per-second": "#/components/schemas/FunctionPerSecond",
+                                "per-minute": "#/components/schemas/FunctionPerMinute",
+                                "per-hour": "#/components/schemas/FunctionPerHour",
+                                "rate": "#/components/schemas/FunctionRate",
+                                "increase": "#/components/schemas/FunctionIncrease",
+                                "log": "#/components/schemas/InputFunctionLog",
+                                "power": "#/components/schemas/FunctionPower",
+                                "sqrt": "#/components/schemas/FunctionSqrt",
+                                "last": "#/components/schemas/FunctionLast",
+                                "time-offset": "#/components/schemas/InputFunctionTimeOffset",
+                                "cumsum": "#/components/schemas/FunctionCumsum"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/FunctionPerSecond"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionPerMinute"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionPerHour"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionRate"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionIncrease"
+                              },
+                              {
+                                "$ref": "#/components/schemas/InputFunctionLog"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionPower"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionSqrt"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionLast"
+                              },
+                              {
+                                "$ref": "#/components/schemas/InputFunctionTimeOffset"
+                              },
+                              {
+                                "$ref": "#/components/schemas/FunctionCumsum"
+                              }
+                            ],
+                            "errorMessage": {
+                              "discriminator": "value of tag \"type\" must be one of: per-second, per-minute, per-hour, rate, increase, log, power, sqrt, last, time-offset, cumsum"
+                            }
+                          },
+                          "maxItems": 10,
+                          "description": "Post-processing functions applied to aggregation results. Defaults to an empty array when omitted."
+                        },
+                        "fill": {
+                          "type": "object",
+                          "required": [
+                            "mode"
+                          ],
+                          "properties": {
+                            "mode": {
+                              "type": "object",
+                              "required": [
+                                "type"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "enum": [
+                                    "zero",
+                                    "null"
+                                  ],
+                                  "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                                  "type": "string"
+                                }
+                              },
+                              "description": "How missing aggregation points should be filled."
+                            }
+                          },
+                          "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                        },
+                        "timeAggregate": {
+                          "enum": [
+                            "avg",
+                            "sum",
+                            "min",
+                            "max",
+                            "last"
+                          ],
+                          "description": "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+                          "type": "string"
+                        },
+                        "metricKind": {
+                          "enum": [
+                            "gauge",
+                            "cumulative-counter",
+                            "delta-counter",
+                            "cumulative-histogram",
+                            "delta-histogram",
+                            "summary"
+                          ],
+                          "description": "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+                          "type": "string"
+                        },
+                        "filter": {
+                          "type": "string",
+                          "format": "tsuga-query",
+                          "minLength": 0,
+                          "maxLength": 10000,
+                          "description": "Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted."
+                        }
+                      },
+                      "title": "AggregationQuery"
+                    },
+                    "minItems": 1,
+                    "maxItems": 15,
+                    "description": "Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource \"metrics\", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field \"<metricName>.context.<attribute>\" (e.g. \"system.cpu.utilization.context.host.name\")."
+                  },
+                  "dataSource": {
+                    "enum": [
+                      "logs",
+                      "metrics",
+                      "traces"
+                    ],
+                    "description": "Telemetry source queried by this aggregation: `logs`, `metrics`, or `traces`.",
+                    "type": "string"
+                  },
+                  "formula": {
+                    "type": "string",
+                    "format": "tsuga-formula",
+                    "minLength": 0,
+                    "maxLength": 250,
+                    "errorMessage": {
+                      "format": "Must be a simple mathematical formula, and all variables in it should refer to queries (q1, q2, etc.). The formula you provided is invalid: ${0}"
+                    },
+                    "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`."
+                  },
+                  "aggregationWindow": {
+                    "type": "string",
+                    "pattern": "^0*[1-9]\\d*[smhdw]$",
+                    "errorMessage": {
+                      "pattern": "must be a positive whole number followed by s, m, h, d or w, such as \"10s\", \"1m\" or \"1h\"."
+                    },
+                    "maxLength": 250,
+                    "description": "Time bucket size, such as 10s, 1m or 1h. Choose a window that produces at most 1000 buckets."
+                  },
+                  "includeOtherValues": {
+                    "type": "boolean",
+                    "description": "Include comparison curves for other returned values of each finding attribute. Defaults to false."
+                  },
+                  "includeSeasonality": {
+                    "type": "boolean",
+                    "description": "Also compare with the same query one hour and one day earlier. Defaults to false. A comparison failure does not discard the attribute findings."
+                  }
+                },
+                "description": "Chart query to explain, with a surrounding time range in milliseconds. Pin any selected chart group in the query filters. Send clusterId as a query parameter."
+              },
+              "example": {
+                "timeRange": {
+                  "from": 1704067200000,
+                  "to": 1704068100000
+                },
+                "dataSource": "logs",
+                "queries": [
+                  {
+                    "aggregate": {
+                      "type": "count"
+                    },
+                    "filter": "context.service.name:checkout level:ERROR"
+                  }
+                ],
+                "aggregationWindow": "1m"
+              }
+            }
+          },
+          "description": "Chart query to explain, with a surrounding time range in milliseconds. Pin any selected chart group in the query filters. Send clusterId as a query parameter."
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "in": "query",
+            "name": "clusterId",
+            "required": false,
+            "description": "Telemetry cluster to target. Required when the organization has multiple clusters; omit only for single-cluster organizations."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainTimeseriesResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/interesting-fields": {
       "post": {
         "operationId": "getInterestingFields",
@@ -79856,6 +80746,10 @@
     {
       "name": "docs",
       "description": "Operations for retrieving and searching Tsuga documentation and API-reference content. Use these endpoints to power in-product help and documentation search. See [Documentation](/documentation)."
+    },
+    {
+      "name": "explain",
+      "description": "Operations for explaining why a chart spiked, dropped or changed shape, across logs, metrics and traces. See [Explain](/documentation/visualize/explain)."
     },
     {
       "name": "feedback",
