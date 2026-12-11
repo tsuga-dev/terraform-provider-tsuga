@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Updated `golang.org/x/net` to `v0.64.0`
+
 ## [4.3.0] - 2026-12-10
 
 ### Added
