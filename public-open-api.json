@@ -57,7 +57,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -146,7 +146,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -243,7 +243,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -332,7 +332,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -775,7 +775,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -900,7 +900,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -997,7 +997,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1086,7 +1086,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1559,7 +1559,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1684,7 +1684,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1781,7 +1781,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1870,7 +1870,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -5896,7 +5896,7 @@
                       "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                     }
                   },
-                  "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
+                  "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
                 },
                 "tabId": {
                   "type": "string",
@@ -6350,7 +6350,7 @@
                     "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                   }
                 },
-                "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
+                "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
               },
               "tabId": {
                 "type": "string",
@@ -6982,11 +6982,11 @@
           },
           "subsection": {
             "type": "string",
-            "description": "For documentation pages: the heading path inside the page that matched (e.g. \"Language setup\"). For API results: the matched field or parameter breadcrumb (e.g. \"Body › queries\"). Absent when the match is the page or endpoint intro."
+            "description": "For documentation pages: the heading path inside the page that matched (e.g. \"Language setup\"). For API results: the matched field or parameter breadcrumb (e.g. \"Body \u203a queries\"). Absent when the match is the page or endpoint intro."
           },
           "tab": {
             "type": "string",
-            "description": "Tab label inside the page that the result matched. Set when the matching content is inside a <Tabs><Tab label=\"…\"> block. Always absent for API results."
+            "description": "Tab label inside the page that the result matched. Set when the matching content is inside a <Tabs><Tab label=\"\u2026\"> block. Always absent for API results."
           },
           "anchor": {
             "type": "string",
@@ -7002,7 +7002,7 @@
           },
           "link": {
             "type": "string",
-            "description": "URL to the result in the Tsuga app. Documentation pages include the section anchor and tab query parameter when applicable. API results deep-link into the API reference at `/documentation/api#tag/…`."
+            "description": "URL to the result in the Tsuga app. Documentation pages include the section anchor and tab query parameter when applicable. API results deep-link into the API reference at `/documentation/api#tag/\u2026`."
           }
         },
         "description": "A documentation page or API-reference endpoint search result",
@@ -7637,7 +7637,7 @@
                         "categorical",
                         "unknown"
                       ],
-                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based — a numeric field used only in equality filters reads as categorical.",
+                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based \u2014 a numeric field used only in equality filters reads as categorical.",
                       "type": "string"
                     },
                     "score": {
@@ -7716,7 +7716,7 @@
                         "categorical",
                         "unknown"
                       ],
-                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based — a numeric field used only in equality filters reads as categorical.",
+                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based \u2014 a numeric field used only in equality filters reads as categorical.",
                       "type": "string"
                     },
                     "score": {
@@ -7795,7 +7795,7 @@
                         "categorical",
                         "unknown"
                       ],
-                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based — a numeric field used only in equality filters reads as categorical.",
+                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based \u2014 a numeric field used only in equality filters reads as categorical.",
                       "type": "string"
                     },
                     "score": {
@@ -17678,11 +17678,11 @@
           },
           "traceRequestRate": {
             "type": "number",
-            "description": "Requests per second observed for this service over the queried window, counting calls of its primary span kind. The primary span kind is the busiest of `server`, `producer`, and `consumer` spans in the service’s busiest env, or `internal` when the service has none of those; `client` spans never count. Every env of the service uses that same span kind. Omitted when the trace query failed, which is distinct from `0` (the service is quiet)."
+            "description": "Requests per second observed for this service over the queried window, counting calls of its primary span kind. The primary span kind is the busiest of `server`, `producer`, and `consumer` spans in the service\u2019s busiest env, or `internal` when the service has none of those; `client` spans never count. Every env of the service uses that same span kind. Omitted when the trace query failed, which is distinct from `0` (the service is quiet)."
           },
           "traceErrorRate": {
             "type": "number",
-            "description": "Percentage of this service’s primary-span-kind calls (see `traceRequestRate`) over the queried window that ended with error status. Omitted when the trace query failed."
+            "description": "Percentage of this service\u2019s primary-span-kind calls (see `traceRequestRate`) over the queried window that ended with error status. Omitted when the trace query failed."
           }
         },
         "description": "Service inferred from telemetry, with observed metadata, activity counts, and version signals. See [Services](/documentation/categorize/services/index).",
@@ -22479,7 +22479,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -22782,7 +22782,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -23085,7 +23085,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -23388,7 +23388,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -23599,7 +23599,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 that range must not exceed 4320 minutes (3 days)."
           },
           "conditions": {
             "type": "array",
@@ -25210,7 +25210,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -25538,7 +25538,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -25866,7 +25866,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -26194,7 +26194,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -26410,7 +26410,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 that range must not exceed 4320 minutes (3 days)."
           },
           "conditions": {
             "type": "array",
@@ -44905,7 +44905,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -47172,7 +47172,7 @@
                 "value": {
                   "type": "string",
                   "maxLength": 256,
-                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                 }
               },
@@ -47276,7 +47276,7 @@
                 "value": {
                   "type": "string",
                   "maxLength": 256,
-                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                 }
               },
@@ -53143,7 +53143,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -53413,7 +53413,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -54718,7 +54718,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -55290,7 +55290,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -56110,7 +56110,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -56403,7 +56403,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -58960,7 +58960,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -59429,7 +59429,7 @@
                               "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                             }
                           },
-                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
+                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
                         },
                         "tabId": {
                           "type": "string",
@@ -59526,7 +59526,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -60050,7 +60050,7 @@
                               "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                             }
                           },
-                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
+                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
                         },
                         "tabId": {
                           "type": "string",
@@ -60147,7 +60147,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -60587,7 +60587,7 @@
                             "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                           }
                         },
-                        "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
+                        "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
                       }
                     ],
                     "description": "Grid position and size of the widget. Pass null to remove it."
@@ -60799,7 +60799,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -61086,7 +61086,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -61321,7 +61321,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -61501,7 +61501,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -61788,7 +61788,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -62023,7 +62023,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -63654,7 +63654,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -67252,7 +67252,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -67320,7 +67320,7 @@
                                   "value": {
                                     "type": "string",
                                     "maxLength": 256,
-                                    "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                    "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                     "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                   }
                                 },
@@ -67661,7 +67661,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -67729,7 +67729,7 @@
                                   "value": {
                                     "type": "string",
                                     "maxLength": 256,
-                                    "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                    "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                     "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                   }
                                 },
@@ -68123,7 +68123,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -68506,7 +68506,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -69120,7 +69120,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -69810,7 +69810,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -70247,7 +70247,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -70698,7 +70698,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -71055,7 +71055,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -71562,7 +71562,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -71772,7 +71772,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -72114,7 +72114,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -72522,7 +72522,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -73575,7 +73575,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -73839,7 +73839,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -74906,7 +74906,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -75216,7 +75216,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -77444,7 +77444,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -77779,7 +77779,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -77906,7 +77906,7 @@
                         }
                       }
                     },
-                    "description": "Alerts attached to this SLO. The SLO owns its alerts: the set is reconciled to exactly this list — existing alerts are matched by id, alerts without an id are created, and existing alerts absent from the list are deleted. Send an empty array to clear all alerts."
+                    "description": "Alerts attached to this SLO. The SLO owns its alerts: the set is reconciled to exactly this list \u2014 existing alerts are matched by id, alerts without an id are created, and existing alerts absent from the list are deleted. Send an empty array to clear all alerts."
                   }
                 },
                 "description": "SLO update request. Send all required SLO fields and the full alert list. Alerts are reconciled to exactly the provided list: alerts with a known id are updated, alerts without an id are created, and existing alerts absent from the list are deleted. Omit `clusterIds` to preserve the current cluster scope; send an empty array to run on all clusters."
@@ -78172,7 +78172,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -78566,7 +78566,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -78830,7 +78830,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -79909,7 +79909,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -80132,7 +80132,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
