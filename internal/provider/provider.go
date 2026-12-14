@@ -121,7 +121,7 @@ func (p *tsugaProvider) DataSources(_ context.Context) []func() datasource.DataS
 }
 
 func (p *tsugaProvider) Resources(_ context.Context) []func() resource.Resource {
-	return []func() resource.Resource{
+	return append([]func() resource.Resource{
 		NewIngestionApiKeyResource,
 		NewRumPublicTokenResource,
 		NewOperationApiKeyResource,
@@ -146,5 +146,5 @@ func (p *tsugaProvider) Resources(_ context.Context) []func() resource.Resource 
 		NewRetentionPolicyResource,
 		NewTagPolicyResource,
 		NewCloudAccountResource,
-	}
+	}, generatedResources()...)
 }

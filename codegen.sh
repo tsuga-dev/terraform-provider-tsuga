@@ -1,6 +1,9 @@
 #!/bin/bash
 set -eux
 
+# Add CRUD resources new in the spec to generator_config.yml and the CHANGELOG (idempotent).
+node ./tools/sync-generator-config.js ./public-open-api.json ./generator_config.yml ./CHANGELOG.md
+
 # Move inline schemas the hand-written provider code needs as named types into components (in place,
 # a no-op once present), see EXTRACTIONS in the script.
 node ./tools/extract-schemas.js ./public-open-api.json
@@ -34,6 +37,9 @@ go tool -modfile=tools/go.mod tfplugingen-framework generate resources \
 # tsuga_dashboard repeats nested shapes in every visualization: keep one Go type per shape.
 node ./tools/dedupe-generated-types.js ./internal/resource_dashboard/dashboard_resource_gen.go
 gofmt -w ./internal/resource_dashboard/dashboard_resource_gen.go
+
+# Resources without hand-written code run on the shared CRUD runtime of internal/provider/crud_resource.go.
+go run -C tools ./gen-resources ../generator_config.yml ../public-open-api.json ../internal ../internal/provider/resources_gen.go
 
 # Generate the data sources code
 go tool -modfile=tools/go.mod tfplugingen-framework generate data-sources \
