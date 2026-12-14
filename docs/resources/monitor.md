@@ -201,7 +201,7 @@ resource "tsuga_monitor" "k8s_faulty_deployment" {
 ### Optional
 
 - `cluster_ids` (List of String) Cluster IDs where the monitor should be deployed. Empty or omitted means all eligible clusters for cluster-deployed monitor types.
-- `dashboard_id` (String) ID of the dashboard linked to this monitor for context when investigating alerts. Caller-supplied. Omitted when no dashboard is linked.
+- `dashboard_id` (String) ID of the dashboard linked to this monitor for context when investigating alerts: the dashboard of its first dashboard link, except on a monitor that kept its dashboard with no room left for its link. Omitted when no dashboard is linked.
 - `folder_id` (String) ID of the monitor folder containing this monitor. Omitted for unfiled monitors.
 - `message` (String) Caller-supplied message included in notifications triggered by this monitor. Omitted when the monitor was created or last updated without one.
 - `pause_until` (String) Timestamp until which the monitor is snoozed. Omitted when the monitor is not snoozed.
@@ -245,6 +245,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_log--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_log--condition"></a>
@@ -450,6 +451,275 @@ Required:
 
 
 
+<a id="nestedatt--configuration--anomaly_log--links"></a>
+### Nested Schema for `configuration.anomaly_log.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--url))
+
+<a id="nestedatt--configuration--anomaly_log--links--dashboard"></a>
+### Nested Schema for `configuration.anomaly_log.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--infrastructure"></a>
+### Nested Schema for `configuration.anomaly_log.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--log_patterns"></a>
+### Nested Schema for `configuration.anomaly_log.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--logs"></a>
+### Nested Schema for `configuration.anomaly_log.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_log--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--anomaly_log--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.anomaly_log.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--anomaly_log--links--service"></a>
+### Nested Schema for `configuration.anomaly_log.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--traces"></a>
+### Nested Schema for `configuration.anomaly_log.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_log--links--url"></a>
+### Nested Schema for `configuration.anomaly_log.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--anomaly_metric"></a>
 ### Nested Schema for `configuration.anomaly_metric`
@@ -465,6 +735,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_metric--condition"></a>
@@ -670,6 +941,275 @@ Required:
 
 
 
+<a id="nestedatt--configuration--anomaly_metric--links"></a>
+### Nested Schema for `configuration.anomaly_metric.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--url))
+
+<a id="nestedatt--configuration--anomaly_metric--links--dashboard"></a>
+### Nested Schema for `configuration.anomaly_metric.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--infrastructure"></a>
+### Nested Schema for `configuration.anomaly_metric.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--log_patterns"></a>
+### Nested Schema for `configuration.anomaly_metric.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--logs"></a>
+### Nested Schema for `configuration.anomaly_metric.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.anomaly_metric.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--service"></a>
+### Nested Schema for `configuration.anomaly_metric.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--traces"></a>
+### Nested Schema for `configuration.anomaly_metric.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_metric--links--url"></a>
+### Nested Schema for `configuration.anomaly_metric.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--anomaly_rum"></a>
 ### Nested Schema for `configuration.anomaly_rum`
@@ -685,6 +1225,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_rum--condition"></a>
@@ -890,6 +1431,275 @@ Required:
 
 
 
+<a id="nestedatt--configuration--anomaly_rum--links"></a>
+### Nested Schema for `configuration.anomaly_rum.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--url))
+
+<a id="nestedatt--configuration--anomaly_rum--links--dashboard"></a>
+### Nested Schema for `configuration.anomaly_rum.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--infrastructure"></a>
+### Nested Schema for `configuration.anomaly_rum.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--log_patterns"></a>
+### Nested Schema for `configuration.anomaly_rum.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--logs"></a>
+### Nested Schema for `configuration.anomaly_rum.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.anomaly_rum.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--service"></a>
+### Nested Schema for `configuration.anomaly_rum.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--traces"></a>
+### Nested Schema for `configuration.anomaly_rum.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_rum--links--url"></a>
+### Nested Schema for `configuration.anomaly_rum.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--anomaly_trace"></a>
 ### Nested Schema for `configuration.anomaly_trace`
@@ -905,6 +1715,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_trace--condition"></a>
@@ -1110,6 +1921,275 @@ Required:
 
 
 
+<a id="nestedatt--configuration--anomaly_trace--links"></a>
+### Nested Schema for `configuration.anomaly_trace.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--url))
+
+<a id="nestedatt--configuration--anomaly_trace--links--dashboard"></a>
+### Nested Schema for `configuration.anomaly_trace.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--infrastructure"></a>
+### Nested Schema for `configuration.anomaly_trace.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--log_patterns"></a>
+### Nested Schema for `configuration.anomaly_trace.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--logs"></a>
+### Nested Schema for `configuration.anomaly_trace.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.anomaly_trace.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--service"></a>
+### Nested Schema for `configuration.anomaly_trace.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--traces"></a>
+### Nested Schema for `configuration.anomaly_trace.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--anomaly_trace--links--url"></a>
+### Nested Schema for `configuration.anomaly_trace.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--certificate_expiry"></a>
 ### Nested Schema for `configuration.certificate_expiry`
@@ -1123,6 +2203,276 @@ Required:
 Optional:
 
 - `cloud_accounts` (List of String) Cloud account IDs whose certificates are checked. Omit to check certificates from all cloud accounts.
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links))
+
+<a id="nestedatt--configuration--certificate_expiry--links"></a>
+### Nested Schema for `configuration.certificate_expiry.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--url))
+
+<a id="nestedatt--configuration--certificate_expiry--links--dashboard"></a>
+### Nested Schema for `configuration.certificate_expiry.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--infrastructure"></a>
+### Nested Schema for `configuration.certificate_expiry.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--log_patterns"></a>
+### Nested Schema for `configuration.certificate_expiry.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--logs"></a>
+### Nested Schema for `configuration.certificate_expiry.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.certificate_expiry.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--service"></a>
+### Nested Schema for `configuration.certificate_expiry.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--traces"></a>
+### Nested Schema for `configuration.certificate_expiry.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--certificate_expiry--links--url"></a>
+### Nested Schema for `configuration.certificate_expiry.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
 
 
 <a id="nestedatt--configuration--faulty_deployment"></a>
@@ -1133,6 +2483,10 @@ Required:
 - `aggregation_alert_logic` (String) Fixed aggregation logic for faulty deployment monitors. Each faulty service version in an environment is evaluated as its own alert group.
 - `filter` (Attributes) Deployment selection used for faulty deployment detection. All configured fields must match for a deployment to be watched. Send an empty object to watch every deployment. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--filter))
 
+Optional:
+
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links))
+
 <a id="nestedatt--configuration--faulty_deployment--filter"></a>
 ### Nested Schema for `configuration.faulty_deployment.filter`
 
@@ -1140,6 +2494,275 @@ Optional:
 
 - `envs` (List of String) Environments to watch. Omit to watch every environment.
 - `services` (List of String) Service names to watch. Omit to watch every service.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links"></a>
+### Nested Schema for `configuration.faulty_deployment.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--url))
+
+<a id="nestedatt--configuration--faulty_deployment--links--dashboard"></a>
+### Nested Schema for `configuration.faulty_deployment.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--infrastructure"></a>
+### Nested Schema for `configuration.faulty_deployment.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--log_patterns"></a>
+### Nested Schema for `configuration.faulty_deployment.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--logs"></a>
+### Nested Schema for `configuration.faulty_deployment.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.faulty_deployment.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--service"></a>
+### Nested Schema for `configuration.faulty_deployment.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--traces"></a>
+### Nested Schema for `configuration.faulty_deployment.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--faulty_deployment--links--url"></a>
+### Nested Schema for `configuration.faulty_deployment.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
 
 
 
@@ -1151,6 +2774,10 @@ Required:
 - `aggregation_alert_logic` (String) Fixed aggregation logic for Kubernetes faulty deployment monitors. Each faulty workload revision is evaluated as its own alert group.
 - `filter` (Attributes) Workload selection used for faulty deployment detection. All configured fields must match for a workload to be watched. Send an empty object to watch every workload. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--filter))
 
+Optional:
+
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links))
+
 <a id="nestedatt--configuration--k8s_faulty_deployment--filter"></a>
 ### Nested Schema for `configuration.k8s_faulty_deployment.filter`
 
@@ -1160,6 +2787,275 @@ Optional:
 - `envs` (List of String) Environments to watch. Omit to watch every environment.
 - `namespaces` (List of String) Kubernetes namespaces to watch. Omit to watch every namespace.
 - `workload_types` (List of String) Kubernetes workload types to watch. Omit to watch every workload type.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--url))
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--dashboard"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--infrastructure"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--log_patterns"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--logs"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--service"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--traces"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--k8s_faulty_deployment--links--url"></a>
+### Nested Schema for `configuration.k8s_faulty_deployment.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
 
 
 
@@ -1178,6 +3074,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--log--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--log--conditions"></a>
@@ -1381,6 +3278,275 @@ Required:
 
 
 
+<a id="nestedatt--configuration--log--links"></a>
+### Nested Schema for `configuration.log.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--url))
+
+<a id="nestedatt--configuration--log--links--dashboard"></a>
+### Nested Schema for `configuration.log.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--log--links--infrastructure"></a>
+### Nested Schema for `configuration.log.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--log--links--log_patterns"></a>
+### Nested Schema for `configuration.log.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log--links--logs"></a>
+### Nested Schema for `configuration.log.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log--links--metrics"></a>
+### Nested Schema for `configuration.log.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--log--links--metrics--queries"></a>
+### Nested Schema for `configuration.log.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--log--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--log--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--log--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.log.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--log--links--service"></a>
+### Nested Schema for `configuration.log.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--log--links--traces"></a>
+### Nested Schema for `configuration.log.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log--links--url"></a>
+### Nested Schema for `configuration.log.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--log_error_pattern"></a>
 ### Nested Schema for `configuration.log_error_pattern`
@@ -1394,6 +3560,7 @@ Required:
 Optional:
 
 - `alert_on_first_occurrence` (Boolean) When `true`, every new error pattern alerts on the next evaluation, even if it appeared in a single log. When `false` or omitted, a new pattern alerts only once it has lasted at least 5 minutes and matched at least 20 logs, which filters out one-off errors.
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links))
 
 <a id="nestedatt--configuration--log_error_pattern--filter"></a>
 ### Nested Schema for `configuration.log_error_pattern.filter`
@@ -1408,6 +3575,275 @@ Optional:
 - `team_ids` (List of String) Team IDs whose logs are searched for new error patterns. Tsuga resolves these team IDs to team names when exporting monitor assets.
 
 
+<a id="nestedatt--configuration--log_error_pattern--links"></a>
+### Nested Schema for `configuration.log_error_pattern.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--url))
+
+<a id="nestedatt--configuration--log_error_pattern--links--dashboard"></a>
+### Nested Schema for `configuration.log_error_pattern.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--infrastructure"></a>
+### Nested Schema for `configuration.log_error_pattern.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--log_patterns"></a>
+### Nested Schema for `configuration.log_error_pattern.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--logs"></a>
+### Nested Schema for `configuration.log_error_pattern.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.log_error_pattern.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--service"></a>
+### Nested Schema for `configuration.log_error_pattern.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--traces"></a>
+### Nested Schema for `configuration.log_error_pattern.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log_error_pattern--links--url"></a>
+### Nested Schema for `configuration.log_error_pattern.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--log_error_pattern_increase"></a>
 ### Nested Schema for `configuration.log_error_pattern_increase`
@@ -1417,6 +3853,10 @@ Required:
 - `aggregation_alert_logic` (String) Fixed aggregation logic for log error pattern increase monitors. Each pattern whose volume increased is evaluated as its own alert group.
 - `filter` (Attributes) Log selection used for error pattern increase detection. All configured fields must match for logs to be included. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--filter))
 - `no_data_behavior` (String) Fixed no-data behavior for log error pattern increase monitors. A pattern group resolves once its volume stops increasing.
+
+Optional:
+
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links))
 
 <a id="nestedatt--configuration--log_error_pattern_increase--filter"></a>
 ### Nested Schema for `configuration.log_error_pattern_increase.filter`
@@ -1429,6 +3869,275 @@ Optional:
 
 - `services` (List of String) Service names whose error logs are watched for volume increases. Omit to watch every service matching the team and environment scope.
 - `team_ids` (List of String) Team IDs whose error logs are watched for volume increases. Tsuga resolves these team IDs to team names when exporting monitor assets. Omit to watch every team, in which case `services` is required.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--url))
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--dashboard"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--infrastructure"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--log_patterns"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--logs"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--service"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--traces"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--log_error_pattern_increase--links--url"></a>
+### Nested Schema for `configuration.log_error_pattern_increase.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
 
 
 
@@ -1447,6 +4156,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--metric--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--metric--conditions"></a>
@@ -1650,6 +4360,275 @@ Required:
 
 
 
+<a id="nestedatt--configuration--metric--links"></a>
+### Nested Schema for `configuration.metric.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--url))
+
+<a id="nestedatt--configuration--metric--links--dashboard"></a>
+### Nested Schema for `configuration.metric.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--metric--links--infrastructure"></a>
+### Nested Schema for `configuration.metric.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--metric--links--log_patterns"></a>
+### Nested Schema for `configuration.metric.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--metric--links--logs"></a>
+### Nested Schema for `configuration.metric.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--metric--links--metrics"></a>
+### Nested Schema for `configuration.metric.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--metric--links--metrics--queries"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--metric--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--metric--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.metric.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--metric--links--service"></a>
+### Nested Schema for `configuration.metric.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--metric--links--traces"></a>
+### Nested Schema for `configuration.metric.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--metric--links--url"></a>
+### Nested Schema for `configuration.metric.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--promql"></a>
 ### Nested Schema for `configuration.promql`
@@ -1663,6 +4642,7 @@ Required:
 Optional:
 
 - `consecutive_windows` (Number) Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days).
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--promql--links))
 
 Read-Only:
 
@@ -1681,6 +4661,275 @@ Read-Only:
 - `formula` (String) Formula result to compare against the threshold, usually `q1` or a formula alias.
 
 
+<a id="nestedatt--configuration--promql--links"></a>
+### Nested Schema for `configuration.promql.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--url))
+
+<a id="nestedatt--configuration--promql--links--dashboard"></a>
+### Nested Schema for `configuration.promql.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--promql--links--infrastructure"></a>
+### Nested Schema for `configuration.promql.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--promql--links--log_patterns"></a>
+### Nested Schema for `configuration.promql.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--promql--links--logs"></a>
+### Nested Schema for `configuration.promql.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--promql--links--metrics"></a>
+### Nested Schema for `configuration.promql.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--promql--links--metrics--queries"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--promql--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--promql--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.promql.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--promql--links--service"></a>
+### Nested Schema for `configuration.promql.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--promql--links--traces"></a>
+### Nested Schema for `configuration.promql.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--promql--links--url"></a>
+### Nested Schema for `configuration.promql.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--rum"></a>
 ### Nested Schema for `configuration.rum`
@@ -1697,6 +4946,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--rum--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--rum--conditions"></a>
@@ -1900,6 +5150,275 @@ Required:
 
 
 
+<a id="nestedatt--configuration--rum--links"></a>
+### Nested Schema for `configuration.rum.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--url))
+
+<a id="nestedatt--configuration--rum--links--dashboard"></a>
+### Nested Schema for `configuration.rum.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--rum--links--infrastructure"></a>
+### Nested Schema for `configuration.rum.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--rum--links--log_patterns"></a>
+### Nested Schema for `configuration.rum.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--rum--links--logs"></a>
+### Nested Schema for `configuration.rum.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--rum--links--metrics"></a>
+### Nested Schema for `configuration.rum.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--rum--links--metrics--queries"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--rum--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--rum--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.rum.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--rum--links--service"></a>
+### Nested Schema for `configuration.rum.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--rum--links--traces"></a>
+### Nested Schema for `configuration.rum.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--rum--links--url"></a>
+### Nested Schema for `configuration.rum.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
+
+
+
 
 <a id="nestedatt--configuration--trace"></a>
 ### Nested Schema for `configuration.trace`
@@ -1916,6 +5435,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--trace--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--trace--conditions"></a>
@@ -2116,6 +5636,275 @@ Required:
 
 - `seconds` (Number) Number of seconds to offset
 
+
+
+
+<a id="nestedatt--configuration--trace--links"></a>
+### Nested Schema for `configuration.trace.links`
+
+Optional:
+
+- `dashboard` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--dashboard))
+- `infrastructure` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--infrastructure))
+- `log_patterns` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--log_patterns))
+- `logs` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--logs))
+- `metrics` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics))
+- `service` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--service))
+- `traces` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--traces))
+- `url` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--url))
+
+<a id="nestedatt--configuration--trace--links--dashboard"></a>
+### Nested Schema for `configuration.trace.links.dashboard`
+
+Required:
+
+- `dashboard_id` (String) ID of the dashboard to open.
+- `label` (String) Text of the link.
+
+
+<a id="nestedatt--configuration--trace--links--infrastructure"></a>
+### Nested Schema for `configuration.trace.links.infrastructure`
+
+Required:
+
+- `label` (String) Text of the link.
+- `resource_kind` (String) Kind of the Kubernetes resource to open.
+- `resource_name` (String) Name of the Kubernetes resource to open.
+
+
+<a id="nestedatt--configuration--trace--links--log_patterns"></a>
+### Nested Schema for `configuration.trace.links.log_patterns`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--trace--links--logs"></a>
+### Nested Schema for `configuration.trace.links.logs`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--trace--links--metrics"></a>
+### Nested Schema for `configuration.trace.links.metrics`
+
+Required:
+
+- `label` (String) Text of the link.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource "metrics", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field "<metricName>.context.<attribute>" (e.g. "system.cpu.utilization.context.host.name"). (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries))
+
+Optional:
+
+- `formula` (String) Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`.
+
+<a id="nestedatt--configuration--trace--links--metrics--queries"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries`
+
+Required:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate))
+
+Optional:
+
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--fill))
+- `filter` (String) Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted.
+- `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate`
+
+Optional:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--aggregate--unique_count))
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate--average"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate.average`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate--count"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate.count`
+
+Optional:
+
+- `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate--max"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate.max`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate--min"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate.min`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate--percentile"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate.percentile`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate--sum"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate.sum`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--aggregate--unique_count"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.aggregate.unique_count`
+
+Required:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--fill"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--fill--mode))
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--fill--mode"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions`
+
+Optional:
+
+- `cumsum` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--cumsum))
+- `increase` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--increase))
+- `last` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--last))
+- `log` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--log))
+- `per_hour` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--per_hour))
+- `per_minute` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--per_minute))
+- `per_second` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--per_second))
+- `power` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--power))
+- `rate` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--rate))
+- `sqrt` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--sqrt))
+- `time_offset` (Attributes) (see [below for nested schema](#nestedatt--configuration--trace--links--metrics--queries--functions--time_offset))
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--cumsum"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.cumsum`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--increase"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.increase`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--last"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.last`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--log"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.log`
+
+Required:
+
+- `base` (Number) The base of the logarithm
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--per_hour"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.per_hour`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--per_minute"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.per_minute`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--per_second"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.per_second`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--power"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.power`
+
+Required:
+
+- `exponent` (Number) The exponent to raise values to
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--rate"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.rate`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--sqrt"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.sqrt`
+
+
+<a id="nestedatt--configuration--trace--links--metrics--queries--functions--time_offset"></a>
+### Nested Schema for `configuration.trace.links.metrics.queries.functions.time_offset`
+
+Required:
+
+- `seconds` (Number) Number of seconds to offset
+
+
+
+
+
+<a id="nestedatt--configuration--trace--links--service"></a>
+### Nested Schema for `configuration.trace.links.service`
+
+Required:
+
+- `label` (String) Text of the link.
+- `service` (String) Name of the service to open.
+
+
+<a id="nestedatt--configuration--trace--links--traces"></a>
+### Nested Schema for `configuration.trace.links.traces`
+
+Required:
+
+- `label` (String) Text of the link.
+- `query` (String) Tsuga query the explorer opens with.
+
+
+<a id="nestedatt--configuration--trace--links--url"></a>
+### Nested Schema for `configuration.trace.links.url`
+
+Required:
+
+- `label` (String) Text of the link.
+- `url` (String) URL to open.
 
 
 

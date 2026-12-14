@@ -445,8 +445,12 @@ function patchUnionResource(resource, description, apiFilled) {
 const monitor = requireResource("monitor");
 // `pause_until` stays computed so applies don't undo snoozes set from the UI (a snooze cannot be removed from Terraform).
 patchUnionResource(monitor, "Monitor allowing to send alerts based on telemetry data", [
-  "tags", "cluster_ids", "pause_until", "aggregation_alert_logic", "condition_type",
+  "tags", "cluster_ids", "pause_until", "aggregation_alert_logic", "condition_type", "links",
 ]);
+// The API adds a dashboard link for `dashboard_id`, so `links` stays computed.
+walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
+  if (kind === "list_nested" && name === "links") attr.plan_modifiers = planModifier(LIST_PLAN_MODIFIER, "listplanmodifier.UseStateForUnknown()");
+});
 // The spec types numbers as float64-compatible; use Float64 so integral and fractional values round-trip.
 walkAttrs(monitor.schema.attributes, (attr, kind, name, holder) => {
   if (kind === "number") {

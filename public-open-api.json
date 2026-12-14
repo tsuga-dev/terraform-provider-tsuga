@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261214.12.0+29a4835",
+    "version": "20261214.37.0+f618867",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -57,7 +57,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -146,7 +146,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -243,7 +243,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -332,7 +332,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -775,7 +775,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -900,7 +900,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -997,7 +997,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1086,7 +1086,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1559,7 +1559,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1684,7 +1684,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1781,7 +1781,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -1870,7 +1870,7 @@
                     "value": {
                       "type": "string",
                       "maxLength": 256,
-                      "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                      "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                       "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                     }
                   },
@@ -5896,7 +5896,7 @@
                       "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                     }
                   },
-                  "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
+                  "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
                 },
                 "tabId": {
                   "type": "string",
@@ -6350,7 +6350,7 @@
                     "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                   }
                 },
-                "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
+                "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
               },
               "tabId": {
                 "type": "string",
@@ -6982,11 +6982,11 @@
           },
           "subsection": {
             "type": "string",
-            "description": "For documentation pages: the heading path inside the page that matched (e.g. \"Language setup\"). For API results: the matched field or parameter breadcrumb (e.g. \"Body \u203a queries\"). Absent when the match is the page or endpoint intro."
+            "description": "For documentation pages: the heading path inside the page that matched (e.g. \"Language setup\"). For API results: the matched field or parameter breadcrumb (e.g. \"Body › queries\"). Absent when the match is the page or endpoint intro."
           },
           "tab": {
             "type": "string",
-            "description": "Tab label inside the page that the result matched. Set when the matching content is inside a <Tabs><Tab label=\"\u2026\"> block. Always absent for API results."
+            "description": "Tab label inside the page that the result matched. Set when the matching content is inside a <Tabs><Tab label=\"…\"> block. Always absent for API results."
           },
           "anchor": {
             "type": "string",
@@ -7002,7 +7002,7 @@
           },
           "link": {
             "type": "string",
-            "description": "URL to the result in the Tsuga app. Documentation pages include the section anchor and tab query parameter when applicable. API results deep-link into the API reference at `/documentation/api#tag/\u2026`."
+            "description": "URL to the result in the Tsuga app. Documentation pages include the section anchor and tab query parameter when applicable. API results deep-link into the API reference at `/documentation/api#tag/…`."
           }
         },
         "description": "A documentation page or API-reference endpoint search result",
@@ -7637,7 +7637,7 @@
                         "categorical",
                         "unknown"
                       ],
-                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based \u2014 a numeric field used only in equality filters reads as categorical.",
+                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based — a numeric field used only in equality filters reads as categorical.",
                       "type": "string"
                     },
                     "score": {
@@ -7716,7 +7716,7 @@
                         "categorical",
                         "unknown"
                       ],
-                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based \u2014 a numeric field used only in equality filters reads as categorical.",
+                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based — a numeric field used only in equality filters reads as categorical.",
                       "type": "string"
                     },
                     "score": {
@@ -7795,7 +7795,7 @@
                         "categorical",
                         "unknown"
                       ],
-                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based \u2014 a numeric field used only in equality filters reads as categorical.",
+                      "description": "Value type inferred from how the field is used: `numeric` when aggregated with sum/average/percentile, referenced by numeric or range filters, or a metric name; `categorical` when only grouped by or matched with equality/text filters; `unknown` otherwise. Evidence-based — a numeric field used only in equality filters reads as categorical.",
                       "type": "string"
                     },
                     "score": {
@@ -13420,7 +13420,7 @@
           },
           "dashboardId": {
             "type": "string",
-            "description": "ID of the dashboard linked to this monitor for context when investigating alerts. Caller-supplied. Omitted when no dashboard is linked."
+            "description": "ID of the dashboard linked to this monitor for context when investigating alerts: the dashboard of its first dashboard link, except on a monitor that kept its dashboard with no room left for its link. Omitted when no dashboard is linked."
           },
           "folderId": {
             "type": "string",
@@ -13471,7 +13471,24 @@
                   "threshold": 100
                 }
               ],
-              "noDataBehavior": "resolve"
+              "noDataBehavior": "resolve",
+              "links": [
+                {
+                  "type": "dashboard",
+                  "label": "API gateway overview",
+                  "dashboardId": "789-abc-def"
+                },
+                {
+                  "type": "logs",
+                  "label": "API gateway errors",
+                  "query": "level:ERROR service:api-gateway"
+                },
+                {
+                  "type": "url",
+                  "label": "Runbook",
+                  "url": "https://example.com/runbooks/api-gateway-errors"
+                }
+              ]
             },
             "priority": 1,
             "owner": "team-123-abc",
@@ -17678,11 +17695,11 @@
           },
           "traceRequestRate": {
             "type": "number",
-            "description": "Requests per second observed for this service over the queried window, counting calls of its primary span kind. The primary span kind is the busiest of `server`, `producer`, and `consumer` spans in the service\u2019s busiest env, or `internal` when the service has none of those; `client` spans never count. Every env of the service uses that same span kind. Omitted when the trace query failed, which is distinct from `0` (the service is quiet)."
+            "description": "Requests per second observed for this service over the queried window, counting calls of its primary span kind. The primary span kind is the busiest of `server`, `producer`, and `consumer` spans in the service’s busiest env, or `internal` when the service has none of those; `client` spans never count. Every env of the service uses that same span kind. Omitted when the trace query failed, which is distinct from `0` (the service is quiet)."
           },
           "traceErrorRate": {
             "type": "number",
-            "description": "Percentage of this service\u2019s primary-span-kind calls (see `traceRequestRate`) over the queried window that ended with error status. Omitted when the trace query failed."
+            "description": "Percentage of this service’s primary-span-kind calls (see `traceRequestRate`) over the queried window that ended with error status. Omitted when the trace query failed."
           }
         },
         "description": "Service inferred from telemetry, with observed metadata, activity counts, and version signals. See [Services](/documentation/categorize/services/index).",
@@ -22360,6 +22377,868 @@
           }
         }
       },
+      "MonitorLinkLogs": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "query"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `query` in the Log Explorer.",
+            "enum": [
+              "logs"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "query": {
+            "type": "string",
+            "description": "Tsuga query the explorer opens with."
+          }
+        }
+      },
+      "MonitorLinkTraces": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "query"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `query` in the Trace Explorer.",
+            "enum": [
+              "traces"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "query": {
+            "type": "string",
+            "description": "Tsuga query the explorer opens with."
+          }
+        }
+      },
+      "MonitorLinkLogPatterns": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "query"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the log patterns of the logs that match `query`.",
+            "enum": [
+              "log-patterns"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "query": {
+            "type": "string",
+            "description": "Tsuga query the explorer opens with."
+          }
+        }
+      },
+      "MonitorLinkMetrics": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "queries"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `queries` and `formula` in Analytics. The queries read metrics: each aggregate's `field` is a metric name, which a `count` aggregate needs too, and a query without one is rejected.",
+            "enum": [
+              "metrics"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "aggregate"
+              ],
+              "properties": {
+                "aggregate": {
+                  "title": "Aggregate",
+                  "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                  "type": "object",
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "count": "#/components/schemas/AggregateCount",
+                      "unique-count": "#/components/schemas/AggregateUniqueCount",
+                      "average": "#/components/schemas/AggregateAverage",
+                      "max": "#/components/schemas/AggregateMax",
+                      "min": "#/components/schemas/AggregateMin",
+                      "sum": "#/components/schemas/AggregateSum",
+                      "percentile": "#/components/schemas/AggregatePercentile"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AggregateCount"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AggregateUniqueCount"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AggregateAverage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AggregateMax"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AggregateMin"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AggregateSum"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AggregatePercentile"
+                    }
+                  ],
+                  "errorMessage": {
+                    "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                  }
+                },
+                "functions": {
+                  "type": "array",
+                  "items": {
+                    "title": "Function",
+                    "description": "Post-processing function applied to an aggregation query result after the aggregate is computed, selected by `type`.",
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "type",
+                      "mapping": {
+                        "per-second": "#/components/schemas/FunctionPerSecond",
+                        "per-minute": "#/components/schemas/FunctionPerMinute",
+                        "per-hour": "#/components/schemas/FunctionPerHour",
+                        "rate": "#/components/schemas/FunctionRate",
+                        "increase": "#/components/schemas/FunctionIncrease",
+                        "log": "#/components/schemas/FunctionLog",
+                        "power": "#/components/schemas/FunctionPower",
+                        "sqrt": "#/components/schemas/FunctionSqrt",
+                        "last": "#/components/schemas/FunctionLast",
+                        "time-offset": "#/components/schemas/FunctionTimeOffset",
+                        "cumsum": "#/components/schemas/FunctionCumsum"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/FunctionPerSecond"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionPerMinute"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionPerHour"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionRate"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionIncrease"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionLog"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionPower"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionSqrt"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionLast"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionTimeOffset"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionCumsum"
+                      }
+                    ],
+                    "errorMessage": {
+                      "discriminator": "value of tag \"type\" must be one of: per-second, per-minute, per-hour, rate, increase, log, power, sqrt, last, time-offset, cumsum"
+                    }
+                  },
+                  "description": "Post-processing functions applied to aggregation results"
+                },
+                "fill": {
+                  "type": "object",
+                  "required": [
+                    "mode"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "zero",
+                            "null"
+                          ],
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "type": "string"
+                        }
+                      },
+                      "description": "How missing aggregation points should be filled."
+                    }
+                  },
+                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                },
+                "timeAggregate": {
+                  "enum": [
+                    "avg",
+                    "sum",
+                    "min",
+                    "max",
+                    "last"
+                  ],
+                  "description": "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+                  "type": "string"
+                },
+                "metricKind": {
+                  "enum": [
+                    "gauge",
+                    "cumulative-counter",
+                    "delta-counter",
+                    "cumulative-histogram",
+                    "delta-histogram",
+                    "summary"
+                  ],
+                  "description": "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+                  "type": "string"
+                },
+                "filter": {
+                  "type": "string",
+                  "description": "Filter to apply to the aggregation"
+                }
+              },
+              "title": "AggregationQuery"
+            },
+            "description": "Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order."
+          },
+          "formula": {
+            "type": "string",
+            "description": "Formula referencing submitted query outputs, such as `q1 + q2`. References must be within `q1` through `qN` for the submitted queries."
+          }
+        }
+      },
+      "MonitorLinkDashboard": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "dashboardId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the dashboard `dashboardId`.",
+            "enum": [
+              "dashboard"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "dashboardId": {
+            "type": "string",
+            "description": "ID of the dashboard to open."
+          }
+        }
+      },
+      "MonitorLinkService": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "service"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the service page of `service`.",
+            "enum": [
+              "service"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "service": {
+            "type": "string",
+            "description": "Name of the service to open."
+          }
+        }
+      },
+      "MonitorLinkInfrastructure": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "resourceKind",
+          "resourceName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the Kubernetes resource `resourceName` of kind `resourceKind`.",
+            "enum": [
+              "infrastructure"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "resourceKind": {
+            "enum": [
+              "pod",
+              "deployment",
+              "statefulset",
+              "daemonset",
+              "node",
+              "namespace"
+            ],
+            "description": "Kind of the Kubernetes resource to open.",
+            "type": "string"
+          },
+          "resourceName": {
+            "type": "string",
+            "description": "Name of the Kubernetes resource to open."
+          }
+        }
+      },
+      "MonitorLinkUrl": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `url`.",
+            "enum": [
+              "url"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Text of the link."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to open."
+          }
+        }
+      },
+      "InputMonitorLinkLogs": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "query"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `query` in the Log Explorer.",
+            "enum": [
+              "logs"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "query": {
+            "type": "string",
+            "format": "tsuga-query",
+            "minLength": 0,
+            "maxLength": 10000,
+            "description": "Tsuga query the explorer opens with."
+          }
+        }
+      },
+      "InputMonitorLinkTraces": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "query"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `query` in the Trace Explorer.",
+            "enum": [
+              "traces"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "query": {
+            "type": "string",
+            "format": "tsuga-query",
+            "minLength": 0,
+            "maxLength": 10000,
+            "description": "Tsuga query the explorer opens with."
+          }
+        }
+      },
+      "InputMonitorLinkLogPatterns": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "query"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the log patterns of the logs that match `query`.",
+            "enum": [
+              "log-patterns"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "query": {
+            "type": "string",
+            "format": "tsuga-query",
+            "minLength": 0,
+            "maxLength": 10000,
+            "description": "Tsuga query the explorer opens with."
+          }
+        }
+      },
+      "InputMonitorLinkMetrics": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "queries"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `queries` and `formula` in Analytics. The queries read metrics: each aggregate's `field` is a metric name, which a `count` aggregate needs too, and a query without one is rejected.",
+            "enum": [
+              "metrics"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "aggregate"
+              ],
+              "properties": {
+                "aggregate": {
+                  "title": "InputAggregate",
+                  "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                  "type": "object",
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "count": "#/components/schemas/InputAggregateCount",
+                      "unique-count": "#/components/schemas/InputAggregateUniqueCount",
+                      "average": "#/components/schemas/InputAggregateAverage",
+                      "max": "#/components/schemas/InputAggregateMax",
+                      "min": "#/components/schemas/InputAggregateMin",
+                      "sum": "#/components/schemas/InputAggregateSum",
+                      "percentile": "#/components/schemas/InputAggregatePercentile"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InputAggregateCount"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputAggregateUniqueCount"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputAggregateAverage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputAggregateMax"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputAggregateMin"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputAggregateSum"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputAggregatePercentile"
+                    }
+                  ],
+                  "errorMessage": {
+                    "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                  }
+                },
+                "functions": {
+                  "type": "array",
+                  "items": {
+                    "title": "InputFunction",
+                    "description": "Post-processing function applied to an aggregation query result after the aggregate is computed, selected by `type`.",
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "type",
+                      "mapping": {
+                        "per-second": "#/components/schemas/FunctionPerSecond",
+                        "per-minute": "#/components/schemas/FunctionPerMinute",
+                        "per-hour": "#/components/schemas/FunctionPerHour",
+                        "rate": "#/components/schemas/FunctionRate",
+                        "increase": "#/components/schemas/FunctionIncrease",
+                        "log": "#/components/schemas/InputFunctionLog",
+                        "power": "#/components/schemas/FunctionPower",
+                        "sqrt": "#/components/schemas/FunctionSqrt",
+                        "last": "#/components/schemas/FunctionLast",
+                        "time-offset": "#/components/schemas/InputFunctionTimeOffset",
+                        "cumsum": "#/components/schemas/FunctionCumsum"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/FunctionPerSecond"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionPerMinute"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionPerHour"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionRate"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionIncrease"
+                      },
+                      {
+                        "$ref": "#/components/schemas/InputFunctionLog"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionPower"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionSqrt"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionLast"
+                      },
+                      {
+                        "$ref": "#/components/schemas/InputFunctionTimeOffset"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FunctionCumsum"
+                      }
+                    ],
+                    "errorMessage": {
+                      "discriminator": "value of tag \"type\" must be one of: per-second, per-minute, per-hour, rate, increase, log, power, sqrt, last, time-offset, cumsum"
+                    }
+                  },
+                  "maxItems": 10,
+                  "description": "Post-processing functions applied to aggregation results. Defaults to an empty array when omitted."
+                },
+                "fill": {
+                  "type": "object",
+                  "required": [
+                    "mode"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "zero",
+                            "null"
+                          ],
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "type": "string"
+                        }
+                      },
+                      "description": "How missing aggregation points should be filled."
+                    }
+                  },
+                  "description": "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null."
+                },
+                "timeAggregate": {
+                  "enum": [
+                    "avg",
+                    "sum",
+                    "min",
+                    "max",
+                    "last"
+                  ],
+                  "description": "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+                  "type": "string"
+                },
+                "metricKind": {
+                  "enum": [
+                    "gauge",
+                    "cumulative-counter",
+                    "delta-counter",
+                    "cumulative-histogram",
+                    "delta-histogram",
+                    "summary"
+                  ],
+                  "description": "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+                  "type": "string"
+                },
+                "filter": {
+                  "type": "string",
+                  "format": "tsuga-query",
+                  "minLength": 0,
+                  "maxLength": 10000,
+                  "description": "Tsuga query filter to apply to the aggregation. Defaults to an empty string when omitted."
+                }
+              },
+              "title": "AggregationQuery"
+            },
+            "minItems": 1,
+            "maxItems": 15,
+            "description": "Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. For dataSource \"metrics\", each aggregate's `field` is the metric name, not an attribute; to count distinct values of an attribute use unique-count with field \"<metricName>.context.<attribute>\" (e.g. \"system.cpu.utilization.context.host.name\")."
+          },
+          "formula": {
+            "type": "string",
+            "format": "tsuga-formula",
+            "minLength": 0,
+            "maxLength": 250,
+            "errorMessage": {
+              "format": "Must be a simple mathematical formula, and all variables in it should refer to queries (q1, q2, etc.). The formula you provided is invalid: ${0}"
+            },
+            "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`."
+          }
+        }
+      },
+      "InputMonitorLinkDashboard": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "dashboardId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the dashboard `dashboardId`.",
+            "enum": [
+              "dashboard"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "dashboardId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "ID of the dashboard to open."
+          }
+        }
+      },
+      "InputMonitorLinkService": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "service"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the service page of `service`.",
+            "enum": [
+              "service"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "service": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Name of the service to open."
+          }
+        }
+      },
+      "InputMonitorLinkInfrastructure": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "resourceKind",
+          "resourceName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens the Kubernetes resource `resourceName` of kind `resourceKind`.",
+            "enum": [
+              "infrastructure"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "resourceKind": {
+            "enum": [
+              "pod",
+              "deployment",
+              "statefulset",
+              "daemonset",
+              "node",
+              "namespace"
+            ],
+            "description": "Kind of the Kubernetes resource to open.",
+            "type": "string"
+          },
+          "resourceName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Name of the Kubernetes resource to open."
+          }
+        }
+      },
+      "InputMonitorLinkUrl": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Opens `url`.",
+            "enum": [
+              "url"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75,
+            "pattern": "\\S",
+            "errorMessage": {
+              "pattern": "Must not be blank."
+            },
+            "description": "Text of the link."
+          },
+          "url": {
+            "type": "string",
+            "format": "http-link",
+            "maxLength": 3000,
+            "errorMessage": {
+              "format": "Must be an HTTP(S) URL a browser can open."
+            },
+            "description": "URL to open."
+          }
+        }
+      },
       "MonitorConfigurationMetric": {
         "type": "object",
         "required": [
@@ -22477,9 +23356,63 @@
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -22780,9 +23713,63 @@
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -23083,9 +24070,63 @@
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -23386,9 +24427,63 @@
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -23599,7 +24694,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 that range must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days)."
           },
           "conditions": {
             "type": "array",
@@ -23644,6 +24739,60 @@
             ],
             "description": "How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.",
             "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -23752,6 +24901,60 @@
           "proportionAlertThreshold": {
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           },
           "queries": {
             "type": "array",
@@ -24041,6 +25244,60 @@
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "queries": {
             "type": "array",
             "items": {
@@ -24283,6 +25540,60 @@
           "alertOnFirstOccurrence": {
             "type": "boolean",
             "description": "When `true`, every new error pattern alerts on the next evaluation, even if it appeared in a single log. When `false` or omitted, a new pattern alerts only once it has lasted at least 5 minutes and matched at least 20 logs, which filters out one-off errors."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -24342,6 +25653,60 @@
               }
             },
             "description": "Log selection used for error pattern increase detection. All configured fields must match for logs to be included."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -24450,6 +25815,60 @@
           "proportionAlertThreshold": {
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           },
           "queries": {
             "type": "array",
@@ -24739,6 +26158,60 @@
             "type": "integer",
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "queries": {
             "type": "array",
             "items": {
@@ -24961,6 +26434,60 @@
             "enum": [
               "resolve"
             ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -25025,6 +26552,60 @@
               }
             },
             "description": "Workload selection used for faulty deployment detection. All configured fields must match for a workload to be watched."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -25069,6 +26650,60 @@
               }
             },
             "description": "Deployment selection used for faulty deployment detection. All configured fields must match for a deployment to be watched."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/MonitorLinkLogs",
+                  "traces": "#/components/schemas/MonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/MonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/MonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/MonitorLinkDashboard",
+                  "service": "#/components/schemas/MonitorLinkService",
+                  "infrastructure": "#/components/schemas/MonitorLinkInfrastructure",
+                  "url": "#/components/schemas/MonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/MonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -25206,11 +26841,66 @@
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -25534,11 +27224,66 @@
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -25862,11 +27607,66 @@
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -26190,11 +27990,66 @@
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "consecutiveWindows": {
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -26410,7 +28265,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` \u00d7 that range must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days)."
           },
           "conditions": {
             "type": "array",
@@ -26452,6 +28307,61 @@
             ],
             "description": "How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.",
             "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -26565,6 +28475,61 @@
             "minimum": 1,
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           },
           "queries": {
             "type": "array",
@@ -26865,6 +28830,61 @@
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "queries": {
             "type": "array",
             "items": {
@@ -27163,6 +29183,61 @@
             "minimum": 1,
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           },
           "queries": {
             "type": "array",
@@ -27463,6 +29538,61 @@
             "maximum": 99,
             "description": "Percentage threshold used when `aggregationAlertLogic` is `proportion`."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
+          },
           "queries": {
             "type": "array",
             "items": {
@@ -27719,6 +29849,61 @@
           "alertOnFirstOccurrence": {
             "type": "boolean",
             "description": "When `true`, every new error pattern alerts on the next evaluation, even if it appeared in a single log. When `false` or omitted, a new pattern alerts only once it has lasted at least 5 minutes and matched at least 20 logs, which filters out one-off errors."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -27786,6 +29971,61 @@
               }
             },
             "description": "Log selection used for error pattern increase detection. All configured fields must match for logs to be included."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -27832,6 +30072,61 @@
             "enum": [
               "resolve"
             ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -27907,6 +30202,61 @@
               }
             },
             "description": "Workload selection used for faulty deployment detection. All configured fields must match for a workload to be watched. Send an empty object to watch every workload."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -27957,6 +30307,61 @@
               }
             },
             "description": "Deployment selection used for faulty deployment detection. All configured fields must match for a deployment to be watched. Send an empty object to watch every deployment."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "title": "MonitorLink",
+              "description": "Custom link listed on the alert page of a monitor.",
+              "type": "object",
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "logs": "#/components/schemas/InputMonitorLinkLogs",
+                  "traces": "#/components/schemas/InputMonitorLinkTraces",
+                  "log-patterns": "#/components/schemas/InputMonitorLinkLogPatterns",
+                  "metrics": "#/components/schemas/InputMonitorLinkMetrics",
+                  "dashboard": "#/components/schemas/InputMonitorLinkDashboard",
+                  "service": "#/components/schemas/InputMonitorLinkService",
+                  "infrastructure": "#/components/schemas/InputMonitorLinkInfrastructure",
+                  "url": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogs"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkTraces"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkLogPatterns"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkMetrics"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkDashboard"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkService"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkInfrastructure"
+                },
+                {
+                  "$ref": "#/components/schemas/InputMonitorLinkUrl"
+                }
+              ],
+              "errorMessage": {
+                "discriminator": "value of tag \"type\" must be one of: logs, traces, log-patterns, metrics, dashboard, service, infrastructure, url"
+              }
+            },
+            "maxItems": 10,
+            "description": "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases."
           }
         }
       },
@@ -44905,7 +47310,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -47172,7 +49577,7 @@
                 "value": {
                   "type": "string",
                   "maxLength": 256,
-                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                 }
               },
@@ -47276,7 +49681,7 @@
                 "value": {
                   "type": "string",
                   "maxLength": 256,
-                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                 }
               },
@@ -51768,7 +54173,7 @@
               },
               "dashboardId": {
                 "type": "string",
-                "description": "ID of the dashboard linked to this monitor for context when investigating alerts. Caller-supplied. Omitted when no dashboard is linked."
+                "description": "ID of the dashboard linked to this monitor for context when investigating alerts: the dashboard of its first dashboard link, except on a monitor that kept its dashboard with no room left for its link. Omitted when no dashboard is linked."
               },
               "folderId": {
                 "type": "string",
@@ -53143,7 +55548,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -53413,7 +55818,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -54718,7 +57123,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -55290,7 +57695,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -56110,7 +58515,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -56403,7 +58808,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -58960,7 +61365,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -59429,7 +61834,7 @@
                               "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                             }
                           },
-                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
+                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
                         },
                         "tabId": {
                           "type": "string",
@@ -59526,7 +61931,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -60050,7 +62455,7 @@
                               "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                             }
                           },
-                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
+                          "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
                         },
                         "tabId": {
                           "type": "string",
@@ -60147,7 +62552,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -60587,7 +62992,7 @@
                             "description": "Height of the widget in grid rows, where each row is 50 pixels tall. Dashboard validation uses this with `w` and the widget type to reject layouts below the widget minimum."
                           }
                         },
-                        "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2\u00d72 (width\u00d7height) grid units, except note widgets which can go down to 1\u00d71, and group widgets which span the full 12 columns."
+                        "description": "Grid position and size of the widget. Optional; when provided, the size must be at least 2×2 (width×height) grid units, except note widgets which can go down to 1×1, and group widgets which span the full 12 columns."
                       }
                     ],
                     "description": "Grid position and size of the widget. Pass null to remove it."
@@ -60799,7 +63204,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -61086,7 +63491,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -61321,7 +63726,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -61501,7 +63906,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -61788,7 +64193,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -62023,7 +64428,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -63654,7 +66059,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -67252,7 +69657,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -67320,7 +69725,7 @@
                                   "value": {
                                     "type": "string",
                                     "maxLength": 256,
-                                    "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                    "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                     "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                   }
                                 },
@@ -67661,7 +70066,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -67729,7 +70134,7 @@
                                   "value": {
                                     "type": "string",
                                     "maxLength": 256,
-                                    "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                    "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                     "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                   }
                                 },
@@ -68123,7 +70528,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -68455,7 +70860,7 @@
         "tags": [
           "monitors"
         ],
-        "description": "Updates a monitor (alert) by ID, such as its query, thresholds or snooze (`pauseUntil`, which pauses evaluation). Required fields and the submitted configuration are overwritten; omitted `message`, `tags`, `clusterIds`, `pauseUntil`, and `folderId` keep their existing values. Omitted `dashboardId` keeps the dashboard link; send `null` to clear it.",
+        "description": "Updates a monitor (alert) by ID, such as its query, thresholds or snooze (`pauseUntil`, which pauses evaluation). Required fields and the submitted configuration are overwritten, except `configuration.links`: omitting it keeps the stored links. Omitted `message`, `tags`, `clusterIds`, `pauseUntil`, and `folderId` keep their existing values. `dashboardId` and `configuration.links` together set the monitor's dashboard. See [Monitors](/documentation/alert/monitors/index#manage-monitors-outside-the-app).",
         "requestBody": {
           "required": true,
           "content": {
@@ -68506,7 +70911,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -68617,7 +71022,7 @@
                         "maxLength": 250
                       }
                     ],
-                    "description": "ID of the dashboard to link to this monitor for context when investigating alerts. On create: omit or send `null` to leave the monitor unlinked. On update: omit to skip updating this field, send `null` to clear an existing link."
+                    "description": "ID of the dashboard to link to this monitor for context when investigating alerts. Its link goes first among the dashboard links. A request that sends `configuration.links` takes the dashboard from their first dashboard link instead, unless `dashboardId` is a new dashboard, or keeps the current one, omitted or resent, while the monitor has no link to it. Without `configuration.links`: on create, omit or send `null` to leave the monitor unlinked; on update, omit to keep the dashboard, and send `null` to remove its link, which makes the next dashboard link the dashboard. A monitor with no room for the link keeps a dashboard it already has, and rejects a new one with a 400."
                   },
                   "folderId": {
                     "anyOf": [
@@ -68663,7 +71068,7 @@
                     "description": "Cluster IDs where the monitor should be deployed. Empty or omitted means all eligible clusters for cluster-deployed monitor types."
                   }
                 },
-                "description": "Monitor update request. Required fields and the submitted configuration are overwritten; omitted `message`, `tags`, `clusterIds`, `pauseUntil`, and `folderId` keep their existing values. Omitted `dashboardId` keeps the dashboard link; send `null` to clear it."
+                "description": "Monitor update request. Required fields and the submitted configuration are overwritten, except `configuration.links`: omitting it keeps the stored links. Omitted `message`, `tags`, `clusterIds`, `pauseUntil`, and `folderId` keep their existing values. `dashboardId` and `configuration.links` together set the monitor's dashboard. See [Monitors](/documentation/alert/monitors/index#manage-monitors-outside-the-app)."
               },
               "examples": {
                 "example1": {
@@ -68697,7 +71102,24 @@
                           "threshold": 100
                         }
                       ],
-                      "noDataBehavior": "resolve"
+                      "noDataBehavior": "resolve",
+                      "links": [
+                        {
+                          "type": "dashboard",
+                          "label": "API gateway overview",
+                          "dashboardId": "789-abc-def"
+                        },
+                        {
+                          "type": "logs",
+                          "label": "API gateway errors",
+                          "query": "level:ERROR service:api-gateway"
+                        },
+                        {
+                          "type": "url",
+                          "label": "Runbook",
+                          "url": "https://example.com/runbooks/api-gateway-errors"
+                        }
+                      ]
                     },
                     "priority": 1,
                     "owner": "team-123-abc",
@@ -68914,7 +71336,7 @@
               }
             }
           },
-          "description": "Monitor update request. Required fields and the submitted configuration are overwritten; omitted `message`, `tags`, `clusterIds`, `pauseUntil`, and `folderId` keep their existing values. Omitted `dashboardId` keeps the dashboard link; send `null` to clear it."
+          "description": "Monitor update request. Required fields and the submitted configuration are overwritten, except `configuration.links`: omitting it keeps the stored links. Omitted `message`, `tags`, `clusterIds`, `pauseUntil`, and `folderId` keep their existing values. `dashboardId` and `configuration.links` together set the monitor's dashboard. See [Monitors](/documentation/alert/monitors/index#manage-monitors-outside-the-app)."
         },
         "parameters": [
           {
@@ -69120,7 +71542,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -69231,7 +71653,7 @@
                         "maxLength": 250
                       }
                     ],
-                    "description": "ID of the dashboard to link to this monitor for context when investigating alerts. On create: omit or send `null` to leave the monitor unlinked. On update: omit to skip updating this field, send `null` to clear an existing link."
+                    "description": "ID of the dashboard to link to this monitor for context when investigating alerts. Its link goes first among the dashboard links. A request that sends `configuration.links` takes the dashboard from their first dashboard link instead, unless `dashboardId` is a new dashboard, or keeps the current one, omitted or resent, while the monitor has no link to it. Without `configuration.links`: on create, omit or send `null` to leave the monitor unlinked; on update, omit to keep the dashboard, and send `null` to remove its link, which makes the next dashboard link the dashboard. A monitor with no room for the link keeps a dashboard it already has, and rejects a new one with a 400."
                   },
                   "folderId": {
                     "anyOf": [
@@ -69311,7 +71733,24 @@
                           "threshold": 100
                         }
                       ],
-                      "noDataBehavior": "resolve"
+                      "noDataBehavior": "resolve",
+                      "links": [
+                        {
+                          "type": "dashboard",
+                          "label": "API gateway overview",
+                          "dashboardId": "789-abc-def"
+                        },
+                        {
+                          "type": "logs",
+                          "label": "API gateway errors",
+                          "query": "level:ERROR service:api-gateway"
+                        },
+                        {
+                          "type": "url",
+                          "label": "Runbook",
+                          "url": "https://example.com/runbooks/api-gateway-errors"
+                        }
+                      ]
                     },
                     "priority": 1,
                     "owner": "team-123-abc",
@@ -69810,7 +72249,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -70247,7 +72686,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -70698,7 +73137,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -71055,7 +73494,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -71562,7 +74001,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -71772,7 +74211,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -72114,7 +74553,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -72522,7 +74961,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -73575,7 +76014,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -73839,7 +76278,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -74906,7 +77345,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -75216,7 +77655,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -77444,7 +79883,7 @@
                                 "value": {
                                   "type": "string",
                                   "maxLength": 256,
-                                  "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                                   "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                                 }
                               },
@@ -77779,7 +80218,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -77906,7 +80345,7 @@
                         }
                       }
                     },
-                    "description": "Alerts attached to this SLO. The SLO owns its alerts: the set is reconciled to exactly this list \u2014 existing alerts are matched by id, alerts without an id are created, and existing alerts absent from the list are deleted. Send an empty array to clear all alerts."
+                    "description": "Alerts attached to this SLO. The SLO owns its alerts: the set is reconciled to exactly this list — existing alerts are matched by id, alerts without an id are created, and existing alerts absent from the list are deleted. Send an empty array to clear all alerts."
                   }
                 },
                 "description": "SLO update request. Send all required SLO fields and the full alert list. Alerts are reconciled to exactly the provided list: alerts with a known id are updated, alerts without an id are created, and existing alerts absent from the list are deleted. Omit `clusterIds` to preserve the current cluster scope; send an empty array to run on all clusters."
@@ -78172,7 +80611,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -78566,7 +81005,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -78830,7 +81269,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -79909,7 +82348,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
@@ -80132,7 +82571,7 @@
                         "value": {
                           "type": "string",
                           "maxLength": 256,
-                          "pattern": "^[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff](.*[^\\s\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff])?$",
+                          "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
                           "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
                         }
                       },
