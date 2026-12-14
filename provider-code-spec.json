@@ -18066,7 +18066,7 @@
                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                       }
                     ],
-                    "schema_definition": "listvalidator.SizeAtMost(20)"
+                    "schema_definition": "listvalidator.SizeAtMost(10)"
                   }
                 }
               ]

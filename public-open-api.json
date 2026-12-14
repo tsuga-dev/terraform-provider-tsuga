@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261211.26.0+4b99c6a",
+    "version": "20261214.12.0+29a4835",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -3581,6 +3581,14 @@
                 "description": "SAML single sign-on configurations: the identity providers that members of the organization sign in through.",
                 "type": "string"
               },
+              "sensitive-data-scanner-rule": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Sensitive data scanner rules: which data sources each rule scans and how it redacts matches.",
+                "type": "string"
+              },
               "queue": {
                 "type": "string",
                 "description": "Message queues of the catalog, inferred from telemetry.",
@@ -4046,6 +4054,14 @@
                       "write"
                     ],
                     "description": "SAML single sign-on configurations: the identity providers that members of the organization sign in through.",
+                    "type": "string"
+                  },
+                  "sensitive-data-scanner-rule": {
+                    "enum": [
+                      "read",
+                      "write"
+                    ],
+                    "description": "Sensitive data scanner rules: which data sources each rule scans and how it redacts matches.",
                     "type": "string"
                   },
                   "queue": {
@@ -16659,6 +16675,802 @@
                 ]
               }
             ]
+          }
+        }
+      },
+      "SensitiveDataScannerRule": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "category",
+          "example",
+          "logs",
+          "spans"
+        ],
+        "properties": {
+          "key": {
+            "enum": [
+              "amex15_digits",
+              "amex4443_digits",
+              "amex465_digits",
+              "amex87_digits",
+              "diners_card14_digits",
+              "diners_card4442_digits",
+              "diners_card464_digits",
+              "diners_card86_digits",
+              "discover_card16_digits",
+              "discover_card88_digits",
+              "discover_card4444_digits",
+              "jcb_card16_digits",
+              "jcb_card88_digits",
+              "jcb_card4444_digits",
+              "maestro_card16_digits",
+              "maestro_card88_digits",
+              "maestro_card4444_digits",
+              "mastercard16_digits",
+              "mastercard88_digits",
+              "mastercard4444_digits",
+              "visa16_digits",
+              "visa19_digits",
+              "visa88_digits",
+              "visa883_digits",
+              "visa4444_digits",
+              "visa44443_digits",
+              "dropbox_long_lived_api_token",
+              "dropbox_short_lived_api_token",
+              "french_nirpp",
+              "ip_address",
+              "social_security_number",
+              "social_security_number_space",
+              "social_security_number_digits",
+              "email",
+              "one_password_secret_key",
+              "one_password_service_account_token",
+              "adafruit_api_key",
+              "adobe_client_id",
+              "adobe_client_secret",
+              "age_secret_key",
+              "airtable_api_key",
+              "algolia_api_key",
+              "alibaba_access_key_id",
+              "alibaba_secret_key",
+              "anthropic_admin_api_key",
+              "anthropic_api_key",
+              "artifactory_api_key",
+              "artifactory_reference_token",
+              "asana_client_id",
+              "asana_client_secret",
+              "atlassian_api_token",
+              "authress_service_client_access_key",
+              "aws_access_token",
+              "azure_ad_client_secret",
+              "bitbucket_client_id",
+              "bitbucket_client_secret",
+              "beamer_api_token",
+              "codecov_access_token",
+              "clickhouse_cloud_api_secret_key",
+              "clojars_api_token",
+              "cloudflare_api_key",
+              "cloudflare_global_api_key",
+              "cloudflare_origin_ca_key",
+              "cohere_api_token",
+              "confluent_access_token",
+              "confluent_secret_key",
+              "contentful_delivery_api_token",
+              "curl_auth_header",
+              "curl_auth_user",
+              "databricks_api_token",
+              "datadog_access_token",
+              "defined_networking_api_token",
+              "digitalocean_pat",
+              "digitalocean_access_token",
+              "digitalocean_refresh_token",
+              "discord_api_token",
+              "discord_client_id",
+              "discord_client_secret",
+              "doppler_api_token",
+              "dropbox_api_token",
+              "droneci_access_token",
+              "duffel_api_token",
+              "dynatrace_api_token",
+              "easypost_api_token",
+              "easypost_test_api_token",
+              "etsy_access_token",
+              "facebook_secret",
+              "facebook_access_token",
+              "facebook_page_access_token",
+              "fastly_api_token",
+              "finicity_client_secret",
+              "finicity_api_token",
+              "flickr_access_token",
+              "finnhub_access_token",
+              "flutterwave_public_key",
+              "flutterwave_secret_key",
+              "flutterwave_encryption_key",
+              "flyio_access_token",
+              "frameio_api_token",
+              "freshbooks_access_token",
+              "gocardless_api_token",
+              "gcp_api_key",
+              "github_pat",
+              "github_fine_grained_pat",
+              "github_oauth",
+              "github_app_token",
+              "github_refresh_token",
+              "gitlab_cicd_job_token",
+              "gitlab_deploy_token",
+              "gitlab_feature_flag_client_token",
+              "gitlab_feed_token",
+              "gitlab_incoming_mail_token",
+              "gitlab_kubernetes_agent_token",
+              "gitlab_oauth_app_secret",
+              "gitlab_pat",
+              "gitlab_pat_routable",
+              "gitlab_ptt",
+              "gitlab_rrt",
+              "gitlab_runner_authentication_token",
+              "gitlab_runner_authentication_token_routable",
+              "gitlab_scim_token",
+              "gitlab_session_cookie",
+              "gitter_access_token",
+              "grafana_api_key",
+              "grafana_cloud_api_token",
+              "grafana_service_account_token",
+              "harness_api_key",
+              "hashicorp_tf_api_token",
+              "heroku_api_key",
+              "heroku_api_key_v2",
+              "hubspot_api_key",
+              "huggingface_access_token",
+              "huggingface_organization_api_token",
+              "intercom_api_key",
+              "intra42_client_secret",
+              "jfrog_api_key",
+              "jfrog_identity_token",
+              "jwt",
+              "jwt_base64",
+              "launchdarkly_access_token",
+              "linear_api_key",
+              "linear_client_secret",
+              "linkedin_client_id",
+              "linkedin_client_secret",
+              "lob_api_key",
+              "lob_pub_api_key",
+              "mailchimp_api_key",
+              "mailgun_pub_key",
+              "mailgun_private_api_token",
+              "mailgun_signing_key",
+              "mapbox_api_token",
+              "mattermost_access_token",
+              "maxmind_license_key",
+              "cisco_meraki_api_key",
+              "messagebird_api_token",
+              "messagebird_client_id",
+              "netlify_access_token",
+              "new_relic_user_api_key",
+              "new_relic_user_api_id",
+              "new_relic_browser_api_token",
+              "new_relic_insert_key",
+              "notion_api_token",
+              "npm_access_token",
+              "nytimes_access_token",
+              "octopus_deploy_api_key",
+              "okta_access_token",
+              "openai_api_key",
+              "openshift_user_token",
+              "perplexity_api_key",
+              "pgpassword_shell_assignment",
+              "plaid_api_token",
+              "plaid_client_id",
+              "plaid_secret_key",
+              "planetscale_password",
+              "planetscale_api_token",
+              "planetscale_oauth_token",
+              "postman_api_token",
+              "prefect_api_token",
+              "privateai_api_token",
+              "private_key",
+              "pulumi_api_token",
+              "pypi_upload_token",
+              "rapidapi_access_token",
+              "readme_api_token",
+              "rubygems_api_token",
+              "scalingo_api_token",
+              "sendbird_access_id",
+              "sendbird_access_token",
+              "sendgrid_api_token",
+              "sendinblue_api_token",
+              "sentry_access_token",
+              "sentry_org_token",
+              "sentry_user_token",
+              "settlemint_application_access_token",
+              "settlemint_personal_access_token",
+              "settlemint_service_access_token",
+              "shippo_api_token",
+              "shopify_access_token",
+              "shopify_custom_access_token",
+              "shopify_private_app_access_token",
+              "shopify_shared_secret",
+              "sidekiq_secret",
+              "sidekiq_sensitive_url",
+              "slack_bot_token",
+              "slack_user_token",
+              "slack_app_token",
+              "slack_config_access_token",
+              "slack_config_refresh_token",
+              "slack_legacy_bot_token",
+              "slack_legacy_workspace_token",
+              "slack_legacy_token",
+              "slack_webhook_url",
+              "snyk_api_token",
+              "sonar_api_token",
+              "sourcegraph_access_token",
+              "stripe_access_token",
+              "square_access_token",
+              "squarespace_access_token",
+              "sumologic_access_id",
+              "sumologic_access_token",
+              "microsoft_teams_webhook",
+              "telegram_bot_api_token",
+              "travisci_access_token",
+              "twilio_api_key",
+              "twitch_api_token",
+              "twitter_api_key",
+              "twitter_api_secret",
+              "twitter_access_token",
+              "twitter_access_secret",
+              "twitter_bearer_token",
+              "typeform_api_token",
+              "vault_batch_token",
+              "vault_service_token",
+              "yandex_api_key",
+              "yandex_aws_access_token",
+              "yandex_access_token",
+              "zendesk_secret_key",
+              "infracost_api_token",
+              "iban",
+              "aikido_token",
+              "aikido_ci_token",
+              "tsuga_ingestion_key",
+              "tsuga_operation_key",
+              "abuseipdb_api_key1",
+              "aikido_client_secret",
+              "airtable_oauth_token",
+              "airtable_personnal_access_token",
+              "aiven_auth_token",
+              "alibaba_sts_access_key_secret",
+              "amplitude_secret_key",
+              "apify_api_token",
+              "apollo_api_key1",
+              "asaas_api_token",
+              "assemblyai_api_key",
+              "auth0_client_secret1",
+              "aws_amazon_bedrock_api_key_long_lived",
+              "aws_amazon_bedrock_api_key_short_lived",
+              "azure_app_configuration_connection_string",
+              "azure_servicebus_connection_string",
+              "azure_storage_account_key",
+              "bitbucket_data_center_token",
+              "bitly_access_token",
+              "bitrise_access_token",
+              "box_api_access_token",
+              "brave_search_api_key",
+              "browserstack_access_key1",
+              "buildkite_service_token",
+              "buildkite_user_access_token",
+              "canadian_digital_service_notify_api_key",
+              "canva_client_secret",
+              "cartesia_api_key1",
+              "cerebras_api_key",
+              "checkout_secret_key",
+              "circleci_personal_token",
+              "circleci_project_token",
+              "civo_api_key",
+              "clerk_secret_key",
+              "clickup_personal_api_token",
+              "cloudflare_api_key1",
+              "cloudflare_api_key2",
+              "cloudinary_api_secret",
+              "cloudsmith_api_key",
+              "cockroachlabs_cloud_api_key",
+              "configcat_sdk_key",
+              "configcat_sdk_key_extended",
+              "couchbase_capella_api_key",
+              "coveralls_personal_api_token",
+              "crates_io_api_key",
+              "cursor_api_key",
+              "databento_api_key",
+              "datadog_api_key",
+              "datadog_application_key",
+              "datagov_api_key",
+              "datastax_astra_application_token",
+              "deepgram_api_key",
+              "deepseek_api_key",
+              "deno_account_token",
+              "devcycle_client_sdk_key",
+              "devcycle_mobile_sdk_key",
+              "devcycle_server_sdk_key",
+              "devin_personal_api_key",
+              "devin_service_api_key",
+              "devin_service_user_token",
+              "disqus_api_key",
+              "docker_swarm_join_token",
+              "docker_swarm_unlock_key",
+              "dockerhub_organization_access_token",
+              "dockerhub_personal_access_token",
+              "ebay_client_secret",
+              "elastic_cloud_api_key",
+              "elevenlabs_api_key",
+              "endorlabs_api_key",
+              "endorlabs_api_secret",
+              "etsy_open_api_key",
+              "exoscale_api_key",
+              "fal_api_key1",
+              "figma_personal_access_header_token",
+              "figma_personal_access_token",
+              "fullstory_api_key",
+              "gcp_application_default_credentials",
+              "gcp_gemini_api",
+              "gcp_service_account",
+              "generic_credential_uri",
+              "gitea_access_token",
+              "gitlab_incoming_mail_address_token",
+              "gitlab_pat_routable_versioned",
+              "greptile_api_key",
+              "groq_api_key",
+              "gumroad_access_token",
+              "highnote_secret_live_key",
+              "honeycomb_api_key",
+              "hunter_api_key1",
+              "ibm_cloud_user_api_key",
+              "influxdb_api_token",
+              "infomaniak_api_token",
+              "instantly_api_key1",
+              "ionic_personal_access_token",
+              "jumpcloud_api_key",
+              "kagi_api_key",
+              "kimi_api_key",
+              "klaviyo_api_key",
+              "labelbox_api_key",
+              "labelbox_recursion_api_key",
+              "langchain_langsmith_personal_access_token",
+              "langchain_langsmith_service_key",
+              "langfuse_secret_key1",
+              "lark_app_secret",
+              "lichess_personal_access_token",
+              "lighton_paradigm_api_key",
+              "llama_cloud_api_key1",
+              "looker_client_id",
+              "looker_client_secret",
+              "mailersend_api_token",
+              "mapbox_secret_token",
+              "mem0_api_key1",
+              "mercury_production_api_token",
+              "mergify_application_key",
+              "midtrans_production_server_client_key",
+              "minimax_api_key",
+              "miro_access_token",
+              "miro_client_secret",
+              "mistral_api_key",
+              "monday_api_token1",
+              "mongodb_atlas_service_account_secret",
+              "mongodb_connection_string",
+              "mux_access_token_secret1",
+              "neon_api_key",
+              "ngrok_api_key1",
+              "nuget_api_key",
+              "nvidia_api_key",
+              "nylas_api_key1",
+              "ollama_api_key",
+              "onesignal_rich_authentication_token",
+              "onfido_live_api_token_ca",
+              "onfido_live_api_token_eu",
+              "onfido_live_api_token_us",
+              "openrouter_api_key",
+              "openweather_api_key",
+              "opsgenie_api_key1",
+              "ovh_application_secret",
+              "paddle_live_api_key",
+              "pagerduty_authorization_token1",
+              "paypal_client_secret1",
+              "persona_production_api_key",
+              "pinecone_api_key1",
+              "pinecone_api_key2",
+              "pinterest_access_token",
+              "plivo_auth_token",
+              "polar_oauth_access_token",
+              "polar_organization_access_token",
+              "polar_personal_access_token",
+              "polymarket_api_key",
+              "polymarket_private_key",
+              "posthog_personal_api_key",
+              "posthog_project_api_key",
+              "postmark_api_token1",
+              "proof_full_access_api_key",
+              "rainforest_pay_production_api_key",
+              "ramp_client_secret",
+              "razorpay_key_secret1",
+              "redirect_pizza_api_token1",
+              "render_api_key",
+              "replicate_api_token",
+              "resend_api_key1",
+              "retell_api_key1",
+              "rootly_api_key1",
+              "runpod_api_key1",
+              "salesforce_access_token1",
+              "samsara_api_token1",
+              "scaleway_secret_key",
+              "scalr_api_access_token1",
+              "segment_public_api_token1",
+              "slack_session_cookie",
+              "slack_session_token",
+              "snowflake_programmatic_access_token1",
+              "sslmate_api_key1",
+              "stability_ai_api_key",
+              "supabase_management_token",
+              "supabase_project_api_key",
+              "tableau_personal_access_token1",
+              "tailscale_api_key1",
+              "tailscale_auth_key",
+              "tailscale_key",
+              "tailscale_oauth_client_secret",
+              "tailscale_scim_key",
+              "tailscale_webhook_secret",
+              "telnyx_api_v2_key1",
+              "temporal_cloud_api_key1",
+              "thunderstore_api_token1",
+              "togetherai_api_key",
+              "unkey_root_key1",
+              "upcloud_api_token",
+              "upstage_api_key",
+              "upstash_redis_rest_token1",
+              "val_town_api_token1",
+              "vercel_ai_gateway_key",
+              "vercel_api_token",
+              "vercel_app_access_token",
+              "vercel_app_refresh_token",
+              "vercel_integration_token",
+              "vercel_personal_access_token",
+              "virustotal_api_key1",
+              "voyageai_api_key",
+              "vultr_api_key1",
+              "wakatime_api_key1",
+              "wakatime_api_key2",
+              "weatherstack_api_key1",
+              "weights_and_biases_api_key",
+              "weights_and_biases_api_key_v1",
+              "wiz_client_secret1",
+              "woocommerce_consumer_secret1",
+              "workato_developer_api_token1",
+              "workos_production_api_key1",
+              "xai_api_key",
+              "xendit_production_api_key1",
+              "zai_api_key",
+              "zoho_client_secret1",
+              "zoho_oauth_token1",
+              "zoho_zapi_key1",
+              "zuplo_consumer_api_key1"
+            ],
+            "description": "Unique key of the rule in the Tsuga catalog of sensitive data scanner rules.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the rule."
+          },
+          "category": {
+            "enum": [
+              "financial-data",
+              "personal-information",
+              "credential",
+              "device-identifier"
+            ],
+            "description": "Kind of sensitive data the rule detects.",
+            "type": "string"
+          },
+          "example": {
+            "type": "string",
+            "description": "Sample value the rule matches."
+          },
+          "regexp": {
+            "type": "string",
+            "description": "Regular expression that detects the sensitive data."
+          },
+          "logs": {
+            "type": "object",
+            "required": [
+              "isEnabled",
+              "config"
+            ],
+            "properties": {
+              "isEnabled": {
+                "type": "boolean",
+                "description": "Whether the rule scans this data source."
+              },
+              "config": {
+                "description": "What Tsuga does with a match: replace it with a placeholder (`full-redact`), mask part of it (`partial-redact`), replace it with a SHA3-256 hash salted per rule (`hash`), or leave it as is (`no-action`).",
+                "type": "object",
+                "discriminator": {
+                  "propertyName": "type"
+                },
+                "required": [
+                  "type"
+                ],
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "placeholder"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Full redaction: the whole match is replaced with `placeholder`.",
+                        "enum": [
+                          "full-redact"
+                        ]
+                      },
+                      "placeholder": {
+                        "type": "string",
+                        "description": "Text that replaces the whole match."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "subtype",
+                      "maskLength"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Partial redaction: the match is masked with `*`, except for the characters that `subtype` and `maskLength` leave unmasked.",
+                        "enum": [
+                          "partial-redact"
+                        ]
+                      },
+                      "subtype": {
+                        "enum": [
+                          "leave-prefix",
+                          "leave-suffix"
+                        ],
+                        "description": "Part of the match left unmasked: its first characters (`leave-prefix`) or its last characters (`leave-suffix`).",
+                        "type": "string"
+                      },
+                      "maskLength": {
+                        "type": "number",
+                        "description": "Number of characters of the match left unmasked, at its beginning or its end depending on `subtype`. Tsuga replaces the other characters with `*`."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Hashing: the match is replaced with its SHA3-256 hash, salted per rule. The salt is never exposed.",
+                        "enum": [
+                          "hash"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "No action: the match is kept as is, and the rule only adds its attributes to the event.",
+                        "enum": [
+                          "no-action"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "errorMessage": {
+                  "discriminator": "value of tag \"type\" must be one of: full-redact, partial-redact, hash, no-action"
+                }
+              }
+            },
+            "description": "Activation and redaction of the rule on one data source."
+          },
+          "spans": {
+            "type": "object",
+            "required": [
+              "isEnabled",
+              "config"
+            ],
+            "properties": {
+              "isEnabled": {
+                "type": "boolean",
+                "description": "Whether the rule scans this data source."
+              },
+              "config": {
+                "description": "What Tsuga does with a match: replace it with a placeholder (`full-redact`), mask part of it (`partial-redact`), replace it with a SHA3-256 hash salted per rule (`hash`), or leave it as is (`no-action`).",
+                "type": "object",
+                "discriminator": {
+                  "propertyName": "type"
+                },
+                "required": [
+                  "type"
+                ],
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "placeholder"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Full redaction: the whole match is replaced with `placeholder`.",
+                        "enum": [
+                          "full-redact"
+                        ]
+                      },
+                      "placeholder": {
+                        "type": "string",
+                        "description": "Text that replaces the whole match."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "subtype",
+                      "maskLength"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Partial redaction: the match is masked with `*`, except for the characters that `subtype` and `maskLength` leave unmasked.",
+                        "enum": [
+                          "partial-redact"
+                        ]
+                      },
+                      "subtype": {
+                        "enum": [
+                          "leave-prefix",
+                          "leave-suffix"
+                        ],
+                        "description": "Part of the match left unmasked: its first characters (`leave-prefix`) or its last characters (`leave-suffix`).",
+                        "type": "string"
+                      },
+                      "maskLength": {
+                        "type": "number",
+                        "description": "Number of characters of the match left unmasked, at its beginning or its end depending on `subtype`. Tsuga replaces the other characters with `*`."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Hashing: the match is replaced with its SHA3-256 hash, salted per rule. The salt is never exposed.",
+                        "enum": [
+                          "hash"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "No action: the match is kept as is, and the rule only adds its attributes to the event.",
+                        "enum": [
+                          "no-action"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "errorMessage": {
+                  "discriminator": "value of tag \"type\" must be one of: full-redact, partial-redact, hash, no-action"
+                }
+              }
+            },
+            "description": "Activation and redaction of the rule on one data source."
+          }
+        },
+        "description": "Rule of the sensitive data scanner: a built-in detector of one kind of sensitive data, with its activation and redaction on logs and on spans. See [Sensitive data scanner](/documentation/process/sensitive-data-scanner).",
+        "examples": [
+          {
+            "key": "visa16_digits",
+            "name": "Visa (1x16 digits)",
+            "category": "financial-data",
+            "example": "4111111111111111",
+            "regexp": "(?-u:\\b)[02-9](?:[- \\r\\n\\t\\f\\v_]*[0-9]){12,18}(?-u:\\b)",
+            "logs": {
+              "isEnabled": true,
+              "config": {
+                "type": "partial-redact",
+                "subtype": "leave-suffix",
+                "maskLength": 12
+              }
+            },
+            "spans": {
+              "isEnabled": false,
+              "config": {
+                "type": "full-redact",
+                "placeholder": "[REDACTED]"
+              }
+            }
+          }
+        ]
+      },
+      "GetSensitiveDataScannerRuleResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SensitiveDataScannerRule"
+          }
+        }
+      },
+      "QuerySensitiveDataScannerRulesResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SensitiveDataScannerRule"
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ResponseMetadata"
+          }
+        }
+      },
+      "UpdateSensitiveDataScannerRuleResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SensitiveDataScannerRule"
           }
         }
       },
@@ -49014,6 +49826,14 @@
                 "description": "SAML single sign-on configurations: the identity providers that members of the organization sign in through.",
                 "type": "string"
               },
+              "sensitive-data-scanner-rule": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Sensitive data scanner rules: which data sources each rule scans and how it redacts matches.",
+                "type": "string"
+              },
               "queue": {
                 "type": "string",
                 "description": "Message queues of the catalog, inferred from telemetry.",
@@ -54084,6 +54904,14 @@
                         "description": "SAML single sign-on configurations: the identity providers that members of the organization sign in through.",
                         "type": "string"
                       },
+                      "sensitive-data-scanner-rule": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Sensitive data scanner rules: which data sources each rule scans and how it redacts matches.",
+                        "type": "string"
+                      },
                       "queue": {
                         "type": "string",
                         "description": "Message queues of the catalog, inferred from telemetry.",
@@ -54646,6 +55474,14 @@
                           "write"
                         ],
                         "description": "SAML single sign-on configurations: the identity providers that members of the organization sign in through.",
+                        "type": "string"
+                      },
+                      "sensitive-data-scanner-rule": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Sensitive data scanner rules: which data sources each rule scans and how it redacts matches.",
                         "type": "string"
                       },
                       "queue": {
@@ -58670,7 +59506,7 @@
                         }
                       }
                     },
-                    "maxItems": 20,
+                    "maxItems": 10,
                     "description": "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them."
                   },
                   "tags": {
@@ -59291,7 +60127,7 @@
                         }
                       }
                     },
-                    "maxItems": 20,
+                    "maxItems": 10,
                     "description": "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them."
                   },
                   "tags": {
@@ -74707,6 +75543,643 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ParseGrokResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sensitive-data-scanner-rules/{key}": {
+      "get": {
+        "operationId": "getSensitiveDataScannerRule",
+        "tags": [
+          "sensitive-data-scanner"
+        ],
+        "description": "Retrieves one sensitive data scanner rule by key.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "description": "Key of the sensitive data scanner rule. Use the `key` returned by the sensitive data scanner rule query."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSensitiveDataScannerRuleResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSensitiveDataScannerRule",
+        "tags": [
+          "sensitive-data-scanner"
+        ],
+        "description": "Replaces the activation and redaction of a sensitive data scanner rule on logs and on spans. The change applies to newly ingested data of every team, so it requires write access on sensitive data scanner rules, which only an operation key scoped to all teams can hold.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "logs",
+                  "spans"
+                ],
+                "properties": {
+                  "logs": {
+                    "type": "object",
+                    "required": [
+                      "isEnabled",
+                      "config"
+                    ],
+                    "properties": {
+                      "isEnabled": {
+                        "type": "boolean",
+                        "description": "Set whether the rule scans this data source."
+                      },
+                      "config": {
+                        "description": "What Tsuga does with a match: replace it with a placeholder (`full-redact`), mask part of it (`partial-redact`), replace it with a SHA3-256 hash salted per rule (`hash`), or leave it as is (`no-action`).",
+                        "type": "object",
+                        "discriminator": {
+                          "propertyName": "type"
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "placeholder"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "Full redaction: the whole match is replaced with `placeholder`.",
+                                "enum": [
+                                  "full-redact"
+                                ]
+                              },
+                              "placeholder": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 250,
+                                "description": "Text that replaces the whole match."
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "subtype",
+                              "maskLength"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "Partial redaction: the match is masked with `*`, except for the characters that `subtype` and `maskLength` leave unmasked.",
+                                "enum": [
+                                  "partial-redact"
+                                ]
+                              },
+                              "subtype": {
+                                "enum": [
+                                  "leave-prefix",
+                                  "leave-suffix"
+                                ],
+                                "description": "Part of the match left unmasked: its first characters (`leave-prefix`) or its last characters (`leave-suffix`).",
+                                "type": "string"
+                              },
+                              "maskLength": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Number of characters of the match left unmasked, at its beginning or its end depending on `subtype`. Tsuga replaces the other characters with `*`."
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "Hashing: the match is replaced with its SHA3-256 hash, salted per rule. The salt is never exposed.",
+                                "enum": [
+                                  "hash"
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "No action: the match is kept as is, and the rule only adds its attributes to the event.",
+                                "enum": [
+                                  "no-action"
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "errorMessage": {
+                          "discriminator": "value of tag \"type\" must be one of: full-redact, partial-redact, hash, no-action"
+                        }
+                      }
+                    },
+                    "description": "Activation and redaction of the rule on one data source."
+                  },
+                  "spans": {
+                    "type": "object",
+                    "required": [
+                      "isEnabled",
+                      "config"
+                    ],
+                    "properties": {
+                      "isEnabled": {
+                        "type": "boolean",
+                        "description": "Set whether the rule scans this data source."
+                      },
+                      "config": {
+                        "description": "What Tsuga does with a match: replace it with a placeholder (`full-redact`), mask part of it (`partial-redact`), replace it with a SHA3-256 hash salted per rule (`hash`), or leave it as is (`no-action`).",
+                        "type": "object",
+                        "discriminator": {
+                          "propertyName": "type"
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "placeholder"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "Full redaction: the whole match is replaced with `placeholder`.",
+                                "enum": [
+                                  "full-redact"
+                                ]
+                              },
+                              "placeholder": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 250,
+                                "description": "Text that replaces the whole match."
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "subtype",
+                              "maskLength"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "Partial redaction: the match is masked with `*`, except for the characters that `subtype` and `maskLength` leave unmasked.",
+                                "enum": [
+                                  "partial-redact"
+                                ]
+                              },
+                              "subtype": {
+                                "enum": [
+                                  "leave-prefix",
+                                  "leave-suffix"
+                                ],
+                                "description": "Part of the match left unmasked: its first characters (`leave-prefix`) or its last characters (`leave-suffix`).",
+                                "type": "string"
+                              },
+                              "maskLength": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Number of characters of the match left unmasked, at its beginning or its end depending on `subtype`. Tsuga replaces the other characters with `*`."
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "Hashing: the match is replaced with its SHA3-256 hash, salted per rule. The salt is never exposed.",
+                                "enum": [
+                                  "hash"
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "description": "No action: the match is kept as is, and the rule only adds its attributes to the event.",
+                                "enum": [
+                                  "no-action"
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "errorMessage": {
+                          "discriminator": "value of tag \"type\" must be one of: full-redact, partial-redact, hash, no-action"
+                        }
+                      }
+                    },
+                    "description": "Activation and redaction of the rule on one data source."
+                  }
+                },
+                "description": "Sensitive data scanner rule update request. Provide the activation and redaction of the rule on both logs and spans."
+              },
+              "example": {
+                "logs": {
+                  "isEnabled": true,
+                  "config": {
+                    "type": "partial-redact",
+                    "subtype": "leave-suffix",
+                    "maskLength": 12
+                  }
+                },
+                "spans": {
+                  "isEnabled": false,
+                  "config": {
+                    "type": "full-redact",
+                    "placeholder": "[REDACTED]"
+                  }
+                }
+              }
+            }
+          },
+          "description": "Sensitive data scanner rule update request. Provide the activation and redaction of the rule on both logs and spans."
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "description": "Key of the sensitive data scanner rule. Use the `key` returned by the sensitive data scanner rule query."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateSensitiveDataScannerRuleResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sensitive-data-scanner-rules/query": {
+      "post": {
+        "operationId": "querySensitiveDataScannerRules",
+        "tags": [
+          "sensitive-data-scanner"
+        ],
+        "description": "Lists or searches sensitive data scanner rules (PII and secret detection, redaction, masking) by name, category, or redact type, with their activation and redaction on logs and on spans. Tsuga provides the rules: they cannot be created or deleted, only turned on, turned off, or given another redaction. See [Sensitive data scanner](/documentation/process/sensitive-data-scanner).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 100,
+                    "description": "Maximum number of items to return in this page. Omit to use the public API default of 100."
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Zero-based index of the first matching item to return. Increase it with `limit` to request later pages. If `limit` is provided without `offset`, the offset defaults to 0."
+                  },
+                  "dataSource": {
+                    "enum": [
+                      "logs",
+                      "spans"
+                    ],
+                    "description": "Data source whose activation and redact type the activation sort, redact type filter and redact type sort read. Without it, the activation sort reads activation on any data source, and the redact type filter and sort read logs.",
+                    "type": "string"
+                  },
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "searchQuery": {
+                        "type": "object",
+                        "required": [
+                          "value"
+                        ],
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 250,
+                            "description": "Substring matched case-insensitively against rule names."
+                          }
+                        },
+                        "description": "Restrict results to rules whose name contains a text."
+                      },
+                      "categories": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "financial-data",
+                                "personal-information",
+                                "credential",
+                                "device-identifier"
+                              ],
+                              "type": "string"
+                            },
+                            "maxItems": 4,
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Restrict results to rules in any of these categories."
+                      },
+                      "redactTypes": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "full-redact",
+                                "partial-redact",
+                                "hash",
+                                "no-action"
+                              ],
+                              "type": "string"
+                            },
+                            "maxItems": 4,
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Restrict results to rules with any of these redact types on the queried data source."
+                      }
+                    },
+                    "description": "Filters applied to narrow the returned rules."
+                  },
+                  "sort": {
+                    "type": "object",
+                    "required": [
+                      "by",
+                      "direction"
+                    ],
+                    "properties": {
+                      "by": {
+                        "enum": [
+                          "isEnabled",
+                          "name",
+                          "category",
+                          "redactType"
+                        ],
+                        "description": "Field to sort the returned rules by.",
+                        "type": "string"
+                      },
+                      "direction": {
+                        "enum": [
+                          "asc",
+                          "desc"
+                        ],
+                        "description": "Sort direction: ascending or descending.",
+                        "type": "string"
+                      }
+                    },
+                    "description": "Optional sorting applied to the returned rules. Ties are broken by rule key for stable pagination."
+                  }
+                },
+                "description": "Sensitive data scanner rule query request. Use filters, sorting, limit, and offset to page through the rules."
+              },
+              "example": {
+                "dataSource": "logs",
+                "filters": {
+                  "searchQuery": {
+                    "value": "visa"
+                  },
+                  "categories": {
+                    "values": [
+                      "financial-data"
+                    ]
+                  },
+                  "redactTypes": {
+                    "values": [
+                      "no-action"
+                    ]
+                  }
+                },
+                "sort": {
+                  "by": "name",
+                  "direction": "asc"
+                },
+                "limit": 10,
+                "offset": 0
+              }
+            }
+          },
+          "description": "Sensitive data scanner rule query request. Use filters, sorting, limit, and offset to page through the rules."
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuerySensitiveDataScannerRulesResponse"
                 }
               }
             }

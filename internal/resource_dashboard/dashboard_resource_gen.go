@@ -9712,7 +9712,7 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them.",
 				MarkdownDescription: "Ordered tabs splitting the dashboard widgets into separate pages. When omitted or empty, the dashboard shows all its widgets on a single page. Omit on update to keep the current tabs, or pass an empty array to remove them.",
 				Validators: []validator.List{
-					listvalidator.SizeAtMost(20),
+					listvalidator.SizeAtMost(10),
 				},
 			},
 			"tags": schema.ListNestedAttribute{
