@@ -328,20 +328,6 @@ resource "tsuga_dashboard" "dashboard_widgets" {
         }
       }
     }
-    }, {
-    id = "slo-over-time"
-    visualization = {
-      slo_over_time = {
-        slo_id = "slo-123"
-      }
-    }
-    }, {
-    id = "slo-uptime"
-    visualization = {
-      slo_uptime = {
-        slo_id = "slo-123"
-      }
-    }
   }]
   name        = "Widgets"
   owner       = "team-123"

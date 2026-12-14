@@ -778,8 +778,6 @@ Optional:
 - `query_value_connection` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_connection))
 - `query_value_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--query_value_promql))
 - `slo` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--slo))
-- `slo_over_time` (Attributes) Displays the good and bad events, or the per-slice status, of an SLO over the dashboard time range. Experimental. (see [below for nested schema](#nestedatt--graphs--visualization--slo_over_time))
-- `slo_uptime` (Attributes) Displays the SLI percentage of an SLO computed over the dashboard time range, colored against the SLO target. Experimental. (see [below for nested schema](#nestedatt--graphs--visualization--slo_uptime))
 - `table` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--table))
 - `timeline` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeline))
 - `timeseries` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--timeseries))
@@ -2983,22 +2981,6 @@ Required:
 ### Nested Schema for `graphs.visualization.slo.organize_by.team`
 
 
-
-
-<a id="nestedatt--graphs--visualization--slo_over_time"></a>
-### Nested Schema for `graphs.visualization.slo_over_time`
-
-Required:
-
-- `slo_id` (String) Id of the SLO to display
-
-
-<a id="nestedatt--graphs--visualization--slo_uptime"></a>
-### Nested Schema for `graphs.visualization.slo_uptime`
-
-Required:
-
-- `slo_id` (String) Id of the SLO to display
 
 
 <a id="nestedatt--graphs--visualization--table"></a>

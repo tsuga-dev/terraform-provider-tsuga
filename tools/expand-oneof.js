@@ -360,7 +360,6 @@ const RULES = [
   // tsuga_dashboard: every discriminated union below the body gets one block per type (the
   // visualization, its queries' aggregates...), except the normalizers, axis bounds and scales and
   // query functions, which are one object with a `type` enum and the union of the variants' properties.
-  // The two SLO widgets the public spec leaves out are added to the visualization.
   {
     requests: [
       ["/v1/dashboards", "post"],
@@ -369,19 +368,6 @@ const RULES = [
     responses: [["/v1/dashboards/{id}", "get"]],
     apply(dashboard) {
       dashboard.properties = expandDeep(dashboard, [], /(DataNormalizer|Function|AxisBound|AxisScale)/).properties;
-      // The API also serves two experimental SLO widgets that its public spec does not declare.
-      const {visualization} = dashboard.properties.graphs.items.properties;
-      for (const [name, description] of [
-        ["slo_over_time", "Displays the good and bad events, or the per-slice status, of an SLO over the dashboard time range. Experimental."],
-        ["slo_uptime", "Displays the SLI percentage of an SLO computed over the dashboard time range, colored against the SLO target. Experimental."],
-      ]) {
-        visualization.properties[name] = {
-          type: "object",
-          description,
-          required: ["sloId"],
-          properties: {sloId: {type: "string", minLength: 1, maxLength: 250, description: "Id of the SLO to display"}},
-        };
-      }
     },
   },
 ];

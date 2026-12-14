@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** the experimental `slo_over_time` and `slo_uptime` widgets were removed from `tsuga_dashboard`, because the Tsuga API no longer supports them. Remove them from your configuration, or replace them with the `slo` widget.
+
 ## [4.3.2] - 2026-12-11
 
 ### Changed

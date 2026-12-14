@@ -6052,46 +6052,6 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 									},
 									Optional: true,
 								},
-								"slo_over_time": schema.SingleNestedAttribute{
-									Attributes: map[string]schema.Attribute{
-										"slo_id": schema.StringAttribute{
-											Required:            true,
-											Description:         "Id of the SLO to display",
-											MarkdownDescription: "Id of the SLO to display",
-											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 250),
-											},
-										},
-									},
-									CustomType: SloOverTimeType{
-										ObjectType: types.ObjectType{
-											AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
-										},
-									},
-									Optional:            true,
-									Description:         "Displays the good and bad events, or the per-slice status, of an SLO over the dashboard time range. Experimental.",
-									MarkdownDescription: "Displays the good and bad events, or the per-slice status, of an SLO over the dashboard time range. Experimental.",
-								},
-								"slo_uptime": schema.SingleNestedAttribute{
-									Attributes: map[string]schema.Attribute{
-										"slo_id": schema.StringAttribute{
-											Required:            true,
-											Description:         "Id of the SLO to display",
-											MarkdownDescription: "Id of the SLO to display",
-											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 250),
-											},
-										},
-									},
-									CustomType: SloOverTimeType{
-										ObjectType: types.ObjectType{
-											AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
-										},
-									},
-									Optional:            true,
-									Description:         "Displays the SLI percentage of an SLO computed over the dashboard time range, colored against the SLO target. Experimental.",
-									MarkdownDescription: "Displays the SLI percentage of an SLO computed over the dashboard time range, colored against the SLO target. Experimental.",
-								},
 								"table": schema.SingleNestedAttribute{
 									Attributes: map[string]schema.Attribute{
 										"column_sizes": schema.MapAttribute{
@@ -12047,42 +12007,6 @@ func (t VisualizationType) ValueFromObject(ctx context.Context, in basetypes.Obj
 			fmt.Sprintf(`slo expected to be basetypes.ObjectValue, was: %T`, sloAttribute))
 	}
 
-	sloOverTimeAttribute, ok := attributes["slo_over_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`slo_over_time is missing from object`)
-
-		return nil, diags
-	}
-
-	sloOverTimeVal, ok := sloOverTimeAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`slo_over_time expected to be basetypes.ObjectValue, was: %T`, sloOverTimeAttribute))
-	}
-
-	sloUptimeAttribute, ok := attributes["slo_uptime"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`slo_uptime is missing from object`)
-
-		return nil, diags
-	}
-
-	sloUptimeVal, ok := sloUptimeAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`slo_uptime expected to be basetypes.ObjectValue, was: %T`, sloUptimeAttribute))
-	}
-
 	tableAttribute, ok := attributes["table"]
 
 	if !ok {
@@ -12255,8 +12179,6 @@ func (t VisualizationType) ValueFromObject(ctx context.Context, in basetypes.Obj
 		QueryValueConnection: queryValueConnectionVal,
 		QueryValuePromql:     queryValuePromqlVal,
 		Slo:                  sloVal,
-		SloOverTime:          sloOverTimeVal,
-		SloUptime:            sloUptimeVal,
 		Table:                tableVal,
 		Timeline:             timelineVal,
 		Timeseries:           timeseriesVal,
@@ -12746,42 +12668,6 @@ func NewVisualizationValue(attributeTypes map[string]attr.Type, attributes map[s
 			fmt.Sprintf(`slo expected to be basetypes.ObjectValue, was: %T`, sloAttribute))
 	}
 
-	sloOverTimeAttribute, ok := attributes["slo_over_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`slo_over_time is missing from object`)
-
-		return NewVisualizationValueUnknown(), diags
-	}
-
-	sloOverTimeVal, ok := sloOverTimeAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`slo_over_time expected to be basetypes.ObjectValue, was: %T`, sloOverTimeAttribute))
-	}
-
-	sloUptimeAttribute, ok := attributes["slo_uptime"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`slo_uptime is missing from object`)
-
-		return NewVisualizationValueUnknown(), diags
-	}
-
-	sloUptimeVal, ok := sloUptimeAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`slo_uptime expected to be basetypes.ObjectValue, was: %T`, sloUptimeAttribute))
-	}
-
 	tableAttribute, ok := attributes["table"]
 
 	if !ok {
@@ -12954,8 +12840,6 @@ func NewVisualizationValue(attributeTypes map[string]attr.Type, attributes map[s
 		QueryValueConnection: queryValueConnectionVal,
 		QueryValuePromql:     queryValuePromqlVal,
 		Slo:                  sloVal,
-		SloOverTime:          sloOverTimeVal,
-		SloUptime:            sloUptimeVal,
 		Table:                tableVal,
 		Timeline:             timelineVal,
 		Timeseries:           timeseriesVal,
@@ -13059,8 +12943,6 @@ type VisualizationValue struct {
 	QueryValueConnection basetypes.ObjectValue `tfsdk:"query_value_connection"`
 	QueryValuePromql     basetypes.ObjectValue `tfsdk:"query_value_promql"`
 	Slo                  basetypes.ObjectValue `tfsdk:"slo"`
-	SloOverTime          basetypes.ObjectValue `tfsdk:"slo_over_time"`
-	SloUptime            basetypes.ObjectValue `tfsdk:"slo_uptime"`
 	Table                basetypes.ObjectValue `tfsdk:"table"`
 	Timeline             basetypes.ObjectValue `tfsdk:"timeline"`
 	Timeseries           basetypes.ObjectValue `tfsdk:"timeseries"`
@@ -13073,7 +12955,7 @@ type VisualizationValue struct {
 }
 
 func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 33)
+	attrTypes := make(map[string]tftypes.Type, 31)
 
 	var val tftypes.Value
 	var err error
@@ -13147,12 +13029,6 @@ func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 	attrTypes["slo"] = basetypes.ObjectType{
 		AttrTypes: VisualizationSloValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["slo_over_time"] = basetypes.ObjectType{
-		AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["slo_uptime"] = basetypes.ObjectType{
-		AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
 	attrTypes["table"] = basetypes.ObjectType{
 		AttrTypes: TableValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -13182,7 +13058,7 @@ func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 33)
+		vals := make(map[string]tftypes.Value, 31)
 
 		val, err = v.Bar.ToTerraformValue(ctx)
 
@@ -13367,22 +13243,6 @@ func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 		}
 
 		vals["slo"] = val
-
-		val, err = v.SloOverTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["slo_over_time"] = val
-
-		val, err = v.SloUptime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["slo_uptime"] = val
 
 		val, err = v.Table.ToTerraformValue(ctx)
 
@@ -13960,48 +13820,6 @@ func (v VisualizationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 		)
 	}
 
-	var sloOverTime basetypes.ObjectValue
-
-	if v.SloOverTime.IsNull() {
-		sloOverTime = types.ObjectNull(
-			SloOverTimeValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.SloOverTime.IsUnknown() {
-		sloOverTime = types.ObjectUnknown(
-			SloOverTimeValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.SloOverTime.IsNull() && !v.SloOverTime.IsUnknown() {
-		sloOverTime = types.ObjectValueMust(
-			SloOverTimeValue{}.AttributeTypes(ctx),
-			v.SloOverTime.Attributes(),
-		)
-	}
-
-	var sloUptime basetypes.ObjectValue
-
-	if v.SloUptime.IsNull() {
-		sloUptime = types.ObjectNull(
-			SloOverTimeValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.SloUptime.IsUnknown() {
-		sloUptime = types.ObjectUnknown(
-			SloOverTimeValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.SloUptime.IsNull() && !v.SloUptime.IsUnknown() {
-		sloUptime = types.ObjectValueMust(
-			SloOverTimeValue{}.AttributeTypes(ctx),
-			v.SloUptime.Attributes(),
-		)
-	}
-
 	var table basetypes.ObjectValue
 
 	if v.Table.IsNull() {
@@ -14240,12 +14058,6 @@ func (v VisualizationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 		"slo": basetypes.ObjectType{
 			AttrTypes: VisualizationSloValue{}.AttributeTypes(ctx),
 		},
-		"slo_over_time": basetypes.ObjectType{
-			AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
-		},
-		"slo_uptime": basetypes.ObjectType{
-			AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
-		},
 		"table": basetypes.ObjectType{
 			AttrTypes: TableValue{}.AttributeTypes(ctx),
 		},
@@ -14306,8 +14118,6 @@ func (v VisualizationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 			"query_value_connection": queryValueConnection,
 			"query_value_promql":     queryValuePromql,
 			"slo":                    slo,
-			"slo_over_time":          sloOverTime,
-			"slo_uptime":             sloUptime,
 			"table":                  table,
 			"timeline":               timeline,
 			"timeseries":             timeseries,
@@ -14428,14 +14238,6 @@ func (v VisualizationValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.SloOverTime.Equal(other.SloOverTime) {
-		return false
-	}
-
-	if !v.SloUptime.Equal(other.SloUptime) {
-		return false
-	}
-
 	if !v.Table.Equal(other.Table) {
 		return false
 	}
@@ -14549,12 +14351,6 @@ func (v VisualizationValue) AttributeTypes(ctx context.Context) map[string]attr.
 		},
 		"slo": basetypes.ObjectType{
 			AttrTypes: VisualizationSloValue{}.AttributeTypes(ctx),
-		},
-		"slo_over_time": basetypes.ObjectType{
-			AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
-		},
-		"slo_uptime": basetypes.ObjectType{
-			AttrTypes: SloOverTimeValue{}.AttributeTypes(ctx),
 		},
 		"table": basetypes.ObjectType{
 			AttrTypes: TableValue{}.AttributeTypes(ctx),
@@ -45520,330 +45316,6 @@ func (v KeyValue) Type(ctx context.Context) attr.Type {
 func (v KeyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"key": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = SloOverTimeType{}
-
-type SloOverTimeType struct {
-	basetypes.ObjectType
-}
-
-func (t SloOverTimeType) Equal(o attr.Type) bool {
-	other, ok := o.(SloOverTimeType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t SloOverTimeType) String() string {
-	return "SloOverTimeType"
-}
-
-func (t SloOverTimeType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	sloIdAttribute, ok := attributes["slo_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`slo_id is missing from object`)
-
-		return nil, diags
-	}
-
-	sloIdVal, ok := sloIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`slo_id expected to be basetypes.StringValue, was: %T`, sloIdAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return SloOverTimeValue{
-		SloId: sloIdVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSloOverTimeValueNull() SloOverTimeValue {
-	return SloOverTimeValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewSloOverTimeValueUnknown() SloOverTimeValue {
-	return SloOverTimeValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewSloOverTimeValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SloOverTimeValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing SloOverTimeValue Attribute Value",
-				"While creating a SloOverTimeValue value, a missing attribute value was detected. "+
-					"A SloOverTimeValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SloOverTimeValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid SloOverTimeValue Attribute Type",
-				"While creating a SloOverTimeValue value, an invalid attribute value was detected. "+
-					"A SloOverTimeValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SloOverTimeValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("SloOverTimeValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra SloOverTimeValue Attribute Value",
-				"While creating a SloOverTimeValue value, an extra attribute value was detected. "+
-					"A SloOverTimeValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra SloOverTimeValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewSloOverTimeValueUnknown(), diags
-	}
-
-	sloIdAttribute, ok := attributes["slo_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`slo_id is missing from object`)
-
-		return NewSloOverTimeValueUnknown(), diags
-	}
-
-	sloIdVal, ok := sloIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`slo_id expected to be basetypes.StringValue, was: %T`, sloIdAttribute))
-	}
-
-	if diags.HasError() {
-		return NewSloOverTimeValueUnknown(), diags
-	}
-
-	return SloOverTimeValue{
-		SloId: sloIdVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSloOverTimeValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SloOverTimeValue {
-	object, diags := NewSloOverTimeValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewSloOverTimeValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t SloOverTimeType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewSloOverTimeValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewSloOverTimeValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewSloOverTimeValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewSloOverTimeValueMust(SloOverTimeValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t SloOverTimeType) ValueType(ctx context.Context) attr.Value {
-	return SloOverTimeValue{}
-}
-
-var _ basetypes.ObjectValuable = SloOverTimeValue{}
-
-type SloOverTimeValue struct {
-	SloId basetypes.StringValue `tfsdk:"slo_id"`
-	state attr.ValueState
-}
-
-func (v SloOverTimeValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 1)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["slo_id"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 1)
-
-		val, err = v.SloId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["slo_id"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v SloOverTimeValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v SloOverTimeValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v SloOverTimeValue) String() string {
-	return "SloOverTimeValue"
-}
-
-func (v SloOverTimeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"slo_id": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"slo_id": v.SloId,
-		})
-
-	return objVal, diags
-}
-
-func (v SloOverTimeValue) Equal(o attr.Value) bool {
-	other, ok := o.(SloOverTimeValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.SloId.Equal(other.SloId) {
-		return false
-	}
-
-	return true
-}
-
-func (v SloOverTimeValue) Type(ctx context.Context) attr.Type {
-	return SloOverTimeType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v SloOverTimeValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"slo_id": basetypes.StringType{},
 	}
 }
 

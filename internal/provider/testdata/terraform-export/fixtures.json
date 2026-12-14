@@ -1169,20 +1169,6 @@
               }
             }
           }
-        },
-        {
-          "id": "slo-over-time",
-          "visualization": {
-            "type": "slo-over-time",
-            "sloId": "slo-123"
-          }
-        },
-        {
-          "id": "slo-uptime",
-          "visualization": {
-            "type": "slo-uptime",
-            "sloId": "slo-123"
-          }
         }
       ]
     }
