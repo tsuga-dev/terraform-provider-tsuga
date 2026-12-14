@@ -68,8 +68,12 @@ func TestTerraformExportImportRefresh(t *testing.T) {
 			if err := json.Unmarshal(fixture.Resource, &input); err != nil {
 				t.Fatal(err)
 			}
+			idAttribute := "id"
+			if fixture.ResourceType == "tsuga_sensitive_data_scanner_rule" {
+				idAttribute = "key"
+			}
 			var id string
-			if err := json.Unmarshal(input["id"], &id); err != nil {
+			if err := json.Unmarshal(input[idAttribute], &id); err != nil {
 				t.Fatal(err)
 			}
 			if fixture.ResourceType == "tsuga_team_membership" {
@@ -101,7 +105,7 @@ func TestTerraformExportImportRefresh(t *testing.T) {
 				assertStateString(imported.State, "user_id", "user-123")
 				assertStateString(imported.State, "team_id", "team-123")
 			} else {
-				assertStateString(imported.State, "id", id)
+				assertStateString(imported.State, idAttribute, id)
 			}
 			response := resource.ReadResponse{State: imported.State}
 			r.Read(ctx, resource.ReadRequest{State: imported.State}, &response)
@@ -112,10 +116,10 @@ func TestTerraformExportImportRefresh(t *testing.T) {
 				t.Fatal("refresh removed an existing resource")
 			}
 			var expectedID string
-			if err := json.Unmarshal(input["id"], &expectedID); err != nil {
+			if err := json.Unmarshal(input[idAttribute], &expectedID); err != nil {
 				t.Fatal(err)
 			}
-			assertStateString(response.State, "id", expectedID)
+			assertStateString(response.State, idAttribute, expectedID)
 		})
 	}
 }

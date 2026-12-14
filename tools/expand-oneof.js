@@ -340,6 +340,20 @@ const RULES = [
     },
   },
 
+  // tsuga_sensitive_data_scanner_rule: the config of logs and of spans gets one block per type.
+  {
+    requests: [["/v1/sensitive-data-scanner-rules/{key}", "put"]],
+    responses: [
+      ["/v1/sensitive-data-scanner-rules/{key}", "get"],
+      ["/v1/sensitive-data-scanner-rules/{key}", "put"],
+    ],
+    apply(rule) {
+      for (const source of ["logs", "spans"]) {
+        rule.properties[source].properties.config = expandDeep(rule.properties[source].properties.config);
+      }
+    },
+  },
+
   // tsuga_slo: the configuration, and the unions inside it and inside the alerts, get one block per type.
   {
     requests: [

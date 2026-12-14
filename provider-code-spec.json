@@ -44909,6 +44909,353 @@
       }
     },
     {
+      "name": "sensitive_data_scanner_rule",
+      "schema": {
+        "attributes": [
+          {
+            "name": "logs",
+            "single_nested": {
+              "computed_optional_required": "required",
+              "attributes": [
+                {
+                  "name": "config",
+                  "single_nested": {
+                    "computed_optional_required": "required",
+                    "attributes": [
+                      {
+                        "name": "full_redact",
+                        "single_nested": {
+                          "computed_optional_required": "optional",
+                          "attributes": [
+                            {
+                              "name": "placeholder",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Text that replaces the whole match.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "hash",
+                        "single_nested": {
+                          "computed_optional_required": "optional"
+                        }
+                      },
+                      {
+                        "name": "no_action",
+                        "single_nested": {
+                          "computed_optional_required": "optional"
+                        }
+                      },
+                      {
+                        "name": "partial_redact",
+                        "single_nested": {
+                          "computed_optional_required": "optional",
+                          "attributes": [
+                            {
+                              "name": "mask_length",
+                              "int64": {
+                                "computed_optional_required": "required",
+                                "description": "Number of characters of the match left unmasked, at its beginning or its end depending on `subtype`. Tsuga replaces the other characters with `*`.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                        }
+                                      ],
+                                      "schema_definition": "int64validator.AtLeast(0)"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "subtype",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Part of the match left unmasked: its first characters (`leave-prefix`) or its last characters (`leave-suffix`).",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.OneOf(\n\"leave-prefix\",\n\"leave-suffix\",\n)"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "What Tsuga does with a match: replace it with a placeholder (`full-redact`), mask part of it (`partial-redact`), replace it with a SHA3-256 hash salted per rule (`hash`), or leave it as is (`no-action`).",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "terraform-provider-tsuga/internal/validators"
+                            }
+                          ],
+                          "schema_definition": "validators.ExactlyOneOf(\"Invalid config\", \"config type\")"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "is_enabled",
+                  "bool": {
+                    "computed_optional_required": "required",
+                    "description": "Set whether the rule scans this data source."
+                  }
+                }
+              ],
+              "description": "Activation and redaction of the rule on one data source."
+            }
+          },
+          {
+            "name": "spans",
+            "single_nested": {
+              "computed_optional_required": "required",
+              "attributes": [
+                {
+                  "name": "config",
+                  "single_nested": {
+                    "computed_optional_required": "required",
+                    "attributes": [
+                      {
+                        "name": "full_redact",
+                        "single_nested": {
+                          "computed_optional_required": "optional",
+                          "attributes": [
+                            {
+                              "name": "placeholder",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Text that replaces the whole match.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "hash",
+                        "single_nested": {
+                          "computed_optional_required": "optional"
+                        }
+                      },
+                      {
+                        "name": "no_action",
+                        "single_nested": {
+                          "computed_optional_required": "optional"
+                        }
+                      },
+                      {
+                        "name": "partial_redact",
+                        "single_nested": {
+                          "computed_optional_required": "optional",
+                          "attributes": [
+                            {
+                              "name": "mask_length",
+                              "int64": {
+                                "computed_optional_required": "required",
+                                "description": "Number of characters of the match left unmasked, at its beginning or its end depending on `subtype`. Tsuga replaces the other characters with `*`.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                        }
+                                      ],
+                                      "schema_definition": "int64validator.AtLeast(0)"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "subtype",
+                              "string": {
+                                "computed_optional_required": "required",
+                                "description": "Part of the match left unmasked: its first characters (`leave-prefix`) or its last characters (`leave-suffix`).",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.OneOf(\n\"leave-prefix\",\n\"leave-suffix\",\n)"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "What Tsuga does with a match: replace it with a placeholder (`full-redact`), mask part of it (`partial-redact`), replace it with a SHA3-256 hash salted per rule (`hash`), or leave it as is (`no-action`).",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "terraform-provider-tsuga/internal/validators"
+                            }
+                          ],
+                          "schema_definition": "validators.ExactlyOneOf(\"Invalid config\", \"config type\")"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "is_enabled",
+                  "bool": {
+                    "computed_optional_required": "required",
+                    "description": "Set whether the rule scans this data source."
+                  }
+                }
+              ],
+              "description": "Activation and redaction of the rule on one data source."
+            }
+          },
+          {
+            "name": "category",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Kind of sensitive data the rule detects.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "example",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Sample value the rule matches.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "key",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Unique key of the rule in the Tsuga catalog of sensitive data scanner rules.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.RequiresReplace()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Display name of the rule.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "regexp",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Regular expression that detects the sensitive data.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "description": "Activation and redaction of a sensitive data scanner rule on logs and on spans. The rules are a fixed catalog: creating this resource takes over the settings of the existing rule, and destroying it resets them to the defaults (disabled, no action)."
+      }
+    },
+    {
       "name": "slo",
       "schema": {
         "attributes": [

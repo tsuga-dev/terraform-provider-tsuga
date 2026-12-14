@@ -321,3 +321,15 @@ resources:
     delete:
       path: /v1/saml-configs/{id}
       method: DELETE
+  # No create and no delete endpoints: the rules are a fixed catalog, so create and update both
+  # replace the settings of the rule.
+  sensitive_data_scanner_rule:
+    create:
+      path: /v1/sensitive-data-scanner-rules/{key}
+      method: PUT
+    read:
+      path: /v1/sensitive-data-scanner-rules/{key}
+      method: GET
+    update:
+      path: /v1/sensitive-data-scanner-rules/{key}
+      method: PUT

@@ -93,6 +93,10 @@
  *    account_friendly_name plain optional (computed_optional would keep the
  *    stored name when it is dropped from the config, so it could never be
  *    cleared); and adds use_state_for_unknown to `id`, as for the team resource.
+ *  - sensitive_data_scanner_rule resource (the config of logs and of spans is expanded from a
+ *    discriminated oneOf by expand-oneof.js): `key` is required with requires_replace (codegen reads
+ *    it from the response, as there is no create endpoint); the config blocks are plain optional
+ *    with ExactlyOneOf; mask_length is an int64; the read-only rule details use use_state_for_unknown.
  *  - every resource: validators tfplugingen does not generate, derived from the spec: list and
  *    set item constraints (enum, length, excluded literal), bounded numbers (as float64 with
  *    Between) and the `kebab-case` string format.
@@ -422,7 +426,7 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config"];
+const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config"];
 const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
@@ -601,9 +605,42 @@ requireAttr(adaptiveRule, "slo_ids").list.description =
   "SLOs this rule reacts to. Only SLOs over traces or OTel span metrics are eligible. " +
   "Omitting this attribute removes all SLOs from the rule. Set at least one monitor or SLO.";
 
+// sensitive_data_scanner_rule: the rules are a fixed catalog, so `key` names the rule to manage and
+// changing it manages another rule. The read-only details never change for a key.
+const sdsRule = requireResource("sensitive_data_scanner_rule");
+sdsRule.schema.description =
+  "Activation and redaction of a sensitive data scanner rule on logs and on spans. The rules are a fixed catalog: " +
+  "creating this resource takes over the settings of the existing rule, and destroying it resets them to the defaults " +
+  "(disabled, no action).";
+makeOptional(sdsRule, []);
+const sdsKey = requireAttr(sdsRule, "key").string;
+sdsKey.computed_optional_required = "required";
+sdsKey.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.RequiresReplace()");
+for (const name of ["name", "category", "example", "regexp"]) {
+  requireAttr(sdsRule, name).string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
+}
+for (const source of ["logs", "spans"]) {
+  const config = requireEntry(requireAttr(sdsRule, source).single_nested.attributes, "attribute", "config").single_nested;
+  config.validators = exactlyOneOf("Invalid config", "config type");
+  const partialRedact = requireEntry(config.attributes, "attribute", "partial_redact").single_nested;
+  const maskLength = requireEntry(partialRedact.attributes, "attribute", "mask_length");
+  maskLength.int64 = {
+    ...maskLength.number,
+    validators: [
+      {
+        custom: {
+          imports: [{path: "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"}],
+          schema_definition: "int64validator.AtLeast(0)",
+        },
+      },
+    ],
+  };
+  delete maskLength.number;
+}
+
 // The expanded OpenAPI spec (argv[3]) the generic steps below derive validators from, read along
 // the create request body of every resource in generator_config.yml.
-function createRequestPaths() {
+function createOperations() {
   const paths = {};
   let section = null;
   let resource = null;
@@ -613,7 +650,8 @@ function createRequestPaths() {
     if ((m = line.match(/^(\w+):$/))) section = m[1];
     else if (section === "resources" && (m = line.match(/^  (\w+):$/))) resource = m[1];
     else if ((m = line.match(/^    (\w+):$/))) operation = m[1];
-    else if (section === "resources" && operation === "create" && (m = line.match(/^      path: (.+)$/))) paths[resource] = m[1];
+    else if (section === "resources" && operation === "create" && (m = line.match(/^      path: (.+)$/))) paths[resource] = {path: m[1]};
+    else if (section === "resources" && operation === "create" && (m = line.match(/^      method: (.+)$/))) paths[resource].method = m[1].toLowerCase();
   }
   return paths;
 }
@@ -809,8 +847,8 @@ function addSpecValidators(attributes = [], schema) {
   }
 }
 
-for (const [name, apiPath] of Object.entries(createRequestPaths())) {
-  const body = apiSpec.paths[apiPath].post.requestBody.content["application/json"].schema;
+for (const [name, {path: apiPath, method}] of Object.entries(createOperations())) {
+  const body = apiSpec.paths[apiPath][method].requestBody.content["application/json"].schema;
   withPatterns = name === "dashboard";
   addSpecValidators(requireResource(name).schema.attributes, body);
 }

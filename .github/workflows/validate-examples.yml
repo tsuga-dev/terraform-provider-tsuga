@@ -39,6 +39,7 @@ jobs:
           - tsuga_span_route
           - tsuga_rum_route
           - tsuga_rum_public_token
+          - tsuga_sensitive_data_scanner_rule
           - tsuga_slo
           - tsuga_tag_policy
           - tsuga_team

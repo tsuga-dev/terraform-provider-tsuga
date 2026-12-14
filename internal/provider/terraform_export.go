@@ -184,8 +184,11 @@ func exportDiagnostics(diags diag.Diagnostics) error {
 
 func terraformExportImportID(resourceType string, values map[string]tftypes.Value) (string, error) {
 	keys := []string{"id"}
-	if resourceType == "tsuga_team_membership" {
+	switch resourceType {
+	case "tsuga_team_membership":
 		keys = []string{"user_id", "team_id"}
+	case "tsuga_sensitive_data_scanner_rule":
+		keys = []string{"key"}
 	}
 	parts := make([]string, 0, len(keys))
 	for _, key := range keys {

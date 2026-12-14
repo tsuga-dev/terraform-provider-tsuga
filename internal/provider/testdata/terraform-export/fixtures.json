@@ -1335,5 +1335,18 @@
       "certificate": "MIIC",
       "jitConfig": {"type": "disabled"}
     }
+  },
+  {
+    "name": "sensitive-data-scanner-rule",
+    "resourceType": "tsuga_sensitive_data_scanner_rule",
+    "resource": {
+      "key": "email",
+      "name": "Email address",
+      "category": "personal-information",
+      "example": "john.doe@example.com",
+      "regexp": "[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}",
+      "logs": {"isEnabled": true, "config": {"type": "partial-redact", "subtype": "leave-suffix", "maskLength": 4}},
+      "spans": {"isEnabled": false, "config": {"type": "no-action"}}
+    }
   }
 ]
