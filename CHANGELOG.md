@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-15
+
 ### Added
 
 - `tsuga_monitor`: `configuration.<type>.links`, the custom links shown on the monitor's alert page (logs, traces, log patterns, metrics, dashboard, service, infrastructure or URL). Terraform manages the links only when `links` is set: without it, the links added in the Tsuga app, or by Tsuga for the `dashboard_id` dashboard, are kept and never show as a change. Removing `links` from the configuration keeps the monitor's links as they are; `links = []` removes them.
