@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tsuga_monitor`: `configuration.<type>.links`, the custom links shown on the monitor's alert page (logs, traces, log patterns, metrics, dashboard, service, infrastructure or URL). Terraform manages the links only when `links` is set: without it, the links added in the Tsuga app, or by Tsuga for the `dashboard_id` dashboard, are kept and never show as a change. Removing `links` from the configuration keeps the monitor's links as they are; `links = []` removes them.
+- `tsuga_monitor`: when `links` is set, the monitor's dashboard is its first `dashboard` link. A `dashboard_id` set alongside must name that dashboard: the check runs at plan time, or at apply when `dashboard_id` comes from another resource. Without `dashboard_id`, the dashboard follows the links and `dashboard_id` stays unset in Terraform.
+
+### Changed
+
+- `tsuga_monitor`: Terraform stores a monitor's `links` only when the configuration sets them. After upgrading from 4.4.0, the first plan lists as removed the `links` that 4.4.0 stored for a monitor: applying it leaves the monitor's links in Tsuga unchanged, and the next plans show no change.
+
+### Fixed
+
+- `tsuga_monitor`: links are sent with their type and read back in full. With 4.4.0, the Tsuga API rejected creating a monitor with `links`, and updating a monitor that has a dashboard link, such as the one Tsuga adds for `dashboard_id`; a monitor with a URL link failed every plan with "Invalid API response".
+- `tsuga_monitor`: a configuration without `dashboard_id` no longer plans to unlink a dashboard set in the Tsuga app.
+- `tsuga_monitor`: `functions = []` in a query no longer fails the apply with "Provider produced inconsistent result after apply".
+
 ## [4.4.0] - 2026-12-15
 
 ### Added

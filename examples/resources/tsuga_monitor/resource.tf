@@ -32,6 +32,20 @@ resource "tsuga_monitor" "monitor" {
       }]
       no_data_behavior        = "alert"
       aggregation_alert_logic = "each"
+      links = [
+        {
+          logs = {
+            label = "Production logs"
+            query = "context.env:prod"
+          }
+        },
+        {
+          url = {
+            label = "Runbook"
+            url   = "https://example.com/runbooks/no-logs"
+          }
+        },
+      ]
     }
   }
 }

@@ -426,7 +426,7 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config"];
+const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config", "links"];
 const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
@@ -445,12 +445,8 @@ function patchUnionResource(resource, description, apiFilled) {
 const monitor = requireResource("monitor");
 // `pause_until` stays computed so applies don't undo snoozes set from the UI (a snooze cannot be removed from Terraform).
 patchUnionResource(monitor, "Monitor allowing to send alerts based on telemetry data", [
-  "tags", "cluster_ids", "pause_until", "aggregation_alert_logic", "condition_type", "links",
+  "tags", "cluster_ids", "pause_until", "aggregation_alert_logic", "condition_type",
 ]);
-// The API adds a dashboard link for `dashboard_id`, so `links` stays computed.
-walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
-  if (kind === "list_nested" && name === "links") attr.plan_modifiers = planModifier(LIST_PLAN_MODIFIER, "listplanmodifier.UseStateForUnknown()");
-});
 // The spec types numbers as float64-compatible; use Float64 so integral and fractional values round-trip.
 walkAttrs(monitor.schema.attributes, (attr, kind, name, holder) => {
   if (kind === "number") {
@@ -460,9 +456,21 @@ walkAttrs(monitor.schema.attributes, (attr, kind, name, holder) => {
 });
 requireAttr(monitor, "configuration").single_nested.description =
   "Monitor evaluation configuration. Set exactly one block (e.g. `log`, `metric`, `anomaly_log`); it determines the telemetry source, condition shape and evaluation rules.";
+// The spec describes the monitor's `dashboard_id` and `links` for API requests (`dashboardId`,
+// `null`), including combinations the provider rejects, so both are reworded for Terraform users.
+requireAttr(monitor, "dashboard_id").string.description =
+  "ID of the dashboard linked to this monitor for context when investigating alerts. When `links` is set, the monitor's dashboard is its first `dashboard` link: set `dashboard_id` to that link's `dashboard_id`, or leave it out. Without `links`, removing `dashboard_id` unlinks the dashboard, and a monitor that never set it keeps the dashboard chosen in the Tsuga app.";
+walkAttrs(monitor.schema.attributes, (attr, kind, name) => {
+  if (kind === "list_nested" && name === "links") {
+    attr.description =
+      "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.";
+  }
+});
 
-// Optional attributes set to `[]` or `""` are read back as null (flattenMonitorValue), so reject them.
-const EMPTY_ALLOWED = ["field", "functions"];
+// Optional attributes set to `[]` or `""` are read back as null on import and export (flattenAPIValue
+// has no prior there), so reject them. `links = []` removes a monitor's links, while leaving `links`
+// out keeps them.
+const EMPTY_ALLOWED = ["field", "functions", "links"];
 const NON_EMPTY = {
   list: ["listvalidator", "SizeAtLeast"],
   list_nested: ["listvalidator", "SizeAtLeast"],

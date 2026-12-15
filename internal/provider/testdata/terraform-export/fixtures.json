@@ -683,6 +683,39 @@
     }
   },
   {
+    "name": "monitor-links",
+    "resourceType": "tsuga_monitor",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123",
+      "tags": [],
+      "priority": 1,
+      "permissions": "all",
+      "clusterIds": [],
+      "dashboardId": "dashboard-123",
+      "configuration": {
+        "type": "certificate-expiry",
+        "warnBeforeInDays": 30,
+        "cloudAccounts": ["cloud-123"],
+        "aggregationAlertLogic": "each",
+        "noDataBehavior": "resolve",
+        "links": [
+          {
+            "type": "dashboard",
+            "label": "Checkout overview",
+            "dashboardId": "dashboard-123"
+          },
+          {
+            "type": "url",
+            "label": "Runbook",
+            "url": "https://example.com/runbook"
+          }
+        ]
+      }
+    }
+  },
+  {
     "name": "monitor-log-error-pattern",
     "resourceType": "tsuga_monitor",
     "resource": {

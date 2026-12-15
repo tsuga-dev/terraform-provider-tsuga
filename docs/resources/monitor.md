@@ -47,6 +47,20 @@ resource "tsuga_monitor" "monitor" {
       }]
       no_data_behavior        = "alert"
       aggregation_alert_logic = "each"
+      links = [
+        {
+          logs = {
+            label = "Production logs"
+            query = "context.env:prod"
+          }
+        },
+        {
+          url = {
+            label = "Runbook"
+            url   = "https://example.com/runbooks/no-logs"
+          }
+        },
+      ]
     }
   }
 }
@@ -201,7 +215,7 @@ resource "tsuga_monitor" "k8s_faulty_deployment" {
 ### Optional
 
 - `cluster_ids` (List of String) Cluster IDs where the monitor should be deployed. Empty or omitted means all eligible clusters for cluster-deployed monitor types.
-- `dashboard_id` (String) ID of the dashboard linked to this monitor for context when investigating alerts: the dashboard of its first dashboard link, except on a monitor that kept its dashboard with no room left for its link. Omitted when no dashboard is linked.
+- `dashboard_id` (String) ID of the dashboard linked to this monitor for context when investigating alerts. When `links` is set, the monitor's dashboard is its first `dashboard` link: set `dashboard_id` to that link's `dashboard_id`, or leave it out. Without `links`, removing `dashboard_id` unlinks the dashboard, and a monitor that never set it keeps the dashboard chosen in the Tsuga app.
 - `folder_id` (String) ID of the monitor folder containing this monitor. Omitted for unfiled monitors.
 - `message` (String) Caller-supplied message included in notifications triggered by this monitor. Omitted when the monitor was created or last updated without one.
 - `pause_until` (String) Timestamp until which the monitor is snoozed. Omitted when the monitor is not snoozed.
@@ -245,7 +259,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_log--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--anomaly_log--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_log--condition"></a>
@@ -735,7 +749,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--anomaly_metric--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_metric--condition"></a>
@@ -1225,7 +1239,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--anomaly_rum--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_rum--condition"></a>
@@ -1715,7 +1729,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--anomaly_trace--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--anomaly_trace--condition"></a>
@@ -2203,7 +2217,7 @@ Required:
 Optional:
 
 - `cloud_accounts` (List of String) Cloud account IDs whose certificates are checked. Omit to check certificates from all cloud accounts.
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--certificate_expiry--links))
 
 <a id="nestedatt--configuration--certificate_expiry--links"></a>
 ### Nested Schema for `configuration.certificate_expiry.links`
@@ -2485,7 +2499,7 @@ Required:
 
 Optional:
 
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--faulty_deployment--links))
 
 <a id="nestedatt--configuration--faulty_deployment--filter"></a>
 ### Nested Schema for `configuration.faulty_deployment.filter`
@@ -2776,7 +2790,7 @@ Required:
 
 Optional:
 
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--k8s_faulty_deployment--links))
 
 <a id="nestedatt--configuration--k8s_faulty_deployment--filter"></a>
 ### Nested Schema for `configuration.k8s_faulty_deployment.filter`
@@ -3074,7 +3088,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--log--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--log--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--log--conditions"></a>
@@ -3560,7 +3574,7 @@ Required:
 Optional:
 
 - `alert_on_first_occurrence` (Boolean) When `true`, every new error pattern alerts on the next evaluation, even if it appeared in a single log. When `false` or omitted, a new pattern alerts only once it has lasted at least 5 minutes and matched at least 20 logs, which filters out one-off errors.
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--log_error_pattern--links))
 
 <a id="nestedatt--configuration--log_error_pattern--filter"></a>
 ### Nested Schema for `configuration.log_error_pattern.filter`
@@ -3856,7 +3870,7 @@ Required:
 
 Optional:
 
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--log_error_pattern_increase--links))
 
 <a id="nestedatt--configuration--log_error_pattern_increase--filter"></a>
 ### Nested Schema for `configuration.log_error_pattern_increase.filter`
@@ -4156,7 +4170,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--metric--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--metric--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--metric--conditions"></a>
@@ -4642,7 +4656,7 @@ Required:
 Optional:
 
 - `consecutive_windows` (Number) Number of consecutive windows, each as long as the query's longest range (`timeframe` on read), that must all meet the conditions before the monitor alerts, per group. 1 or omitted checks a single window, ending at evaluation time. Above 1, the windows sit on whole multiples of that range counted from the Unix epoch: the runs between two multiples all check the same windows. A window that does not meet the conditions breaks the run. A window where the query returns no value for a group breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × that range must not exceed 4320 minutes (3 days).
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--promql--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--promql--links))
 
 Read-Only:
 
@@ -4946,7 +4960,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--rum--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--rum--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--rum--conditions"></a>
@@ -5435,7 +5449,7 @@ Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
 - `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
-- `links` (Attributes List) Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases. (see [below for nested schema](#nestedatt--configuration--trace--links))
+- `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--trace--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
 <a id="nestedatt--configuration--trace--conditions"></a>

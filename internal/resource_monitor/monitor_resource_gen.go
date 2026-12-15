@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -757,14 +756,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: AnomalyLogLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -1902,14 +1900,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: AnomalyMetricLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -3047,14 +3044,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: AnomalyRumLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -4192,14 +4188,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: AnomalyTraceLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -5264,14 +5259,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: CertificateExpiryLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -5970,14 +5964,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: FaultyDeploymentLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -6681,14 +6674,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: K8sFaultyDeploymentLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -7446,14 +7438,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: ConfigurationLogLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -8556,14 +8547,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: LogErrorPatternLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -9262,14 +9252,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: LogErrorPatternIncreaseLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -10037,14 +10026,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: MetricLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -11140,14 +11128,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: PromqlLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -11931,14 +11918,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: RumLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -13105,14 +13091,13 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 											AttrTypes: TraceLinksValue{}.AttributeTypes(ctx),
 										},
 									},
+									Validators: []validator.Object{
+										validators.ExactlyOneOf("Invalid links", "links type"),
+									},
 								},
 								Optional:            true,
-								Computed:            true,
-								Description:         "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								MarkdownDescription: "Custom links listed on the alert page of this monitor, after the links Tsuga derives from the monitor, in the order of the list. A request's first dashboard link sets the monitor's `dashboardId`, unless `dashboardId` sets a new dashboard, or keeps the current one (omitted or resent, not `null`) while the monitor has no link to it: see `dashboardId`. On update, omitting the list keeps the existing links, and `[]` removes them, except the link to the dashboard `dashboardId` sets or keeps in those two cases.",
-								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
-								},
+								Description:         "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
+								MarkdownDescription: "Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(10),
 								},
@@ -13549,8 +13534,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"dashboard_id": schema.StringAttribute{
 				Optional:            true,
-				Description:         "ID of the dashboard linked to this monitor for context when investigating alerts: the dashboard of its first dashboard link, except on a monitor that kept its dashboard with no room left for its link. Omitted when no dashboard is linked.",
-				MarkdownDescription: "ID of the dashboard linked to this monitor for context when investigating alerts: the dashboard of its first dashboard link, except on a monitor that kept its dashboard with no room left for its link. Omitted when no dashboard is linked.",
+				Description:         "ID of the dashboard linked to this monitor for context when investigating alerts. When `links` is set, the monitor's dashboard is its first `dashboard` link: set `dashboard_id` to that link's `dashboard_id`, or leave it out. Without `links`, removing `dashboard_id` unlinks the dashboard, and a monitor that never set it keeps the dashboard chosen in the Tsuga app.",
+				MarkdownDescription: "ID of the dashboard linked to this monitor for context when investigating alerts. When `links` is set, the monitor's dashboard is its first `dashboard` link: set `dashboard_id` to that link's `dashboard_id`, or leave it out. Without `links`, removing `dashboard_id` unlinks the dashboard, and a monitor that never set it keeps the dashboard chosen in the Tsuga app.",
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 250),
 					stringvalidator.LengthAtLeast(1),
