@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tsuga_sensitive_data_scanner_rule`; the rules are a fixed catalog, so creating the resource takes over an existing rule, and destroying it resets the rule to disabled with no action
 
-### Removed
+### Changed
 
-- **Breaking:** the experimental `slo_over_time` and `slo_uptime` widgets were removed from `tsuga_dashboard`, because the Tsuga API no longer supports them. Remove them from your configuration, or replace them with the `slo` widget.
+- The experimental `slo_over_time` and `slo_uptime` widgets were removed from `tsuga_dashboard`, because the Tsuga API no longer supports them. Remove them from your configuration, or replace them with the `slo` widget.
 
 ## [4.3.2] - 2026-12-11
 
