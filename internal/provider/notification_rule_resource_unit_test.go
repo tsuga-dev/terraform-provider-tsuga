@@ -229,9 +229,9 @@ func TestExpandFlattenNotificationRuleTargets_RateLimit(t *testing.T) {
 	assertJSON(t, raw, `{"id": "email", "config": {"type": "email", "addresses": ["a@example.com"]}, "rateLimit": {"maxMessages": 5, "minutes": 10}}`)
 }
 
-func TestFlattenNotificationRuleTargets_UnsupportedDestinationIsADiagnostic(t *testing.T) {
+func TestFlattenNotificationRuleTargets_UnsupportedDestinationWarns(t *testing.T) {
 	_, diags := flattenNotificationRuleTargets(context.Background(), decodeRule(t, target("x", `{"type": "carrier-pigeon"}`)))
-	if !diags.HasError() || !strings.Contains(diags.Errors()[0].Detail(), "carrier-pigeon") {
+	if diags.HasError() || diags.WarningsCount() == 0 || !strings.Contains(diags.Warnings()[0].Detail(), "carrier-pigeon") {
 		t.Fatalf("expected an unsupported destination diagnostic, got %v", diags)
 	}
 }
@@ -343,4 +343,22 @@ func TestExpandTarget_UnknownComputedFieldsAreNotSent(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertJSON(t, raw, `{"id": "", "config": {"type": "slack", "channel": "C123", "integrationId": "T123"}}`)
+}
+
+func TestFlattenNotificationRuleUnsupportedVariantWarns(t *testing.T) {
+	rule := decodeRule(t, target("t-1", `{"type": "ai-task", "prompt": "x"}`))
+	rule.TeamsFilter = apiclient.Rule_TeamsFilter{}
+	if err := rule.TeamsFilter.UnmarshalJSON([]byte(`{"type": "future-teams"}`)); err != nil {
+		t.Fatal(err)
+	}
+	model, diags := flattenNotificationRule(context.Background(), rule)
+	if diags.HasError() {
+		t.Fatalf("unexpected errors: %v", diags)
+	}
+	if diags.WarningsCount() != 2 {
+		t.Fatalf("want 2 warnings, got %v", diags)
+	}
+	if model.Targets.IsNull() || len(model.Targets.Elements()) != 1 {
+		t.Fatalf("want the target kept, got %v", model.Targets)
+	}
 }

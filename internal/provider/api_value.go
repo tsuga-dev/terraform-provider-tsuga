@@ -235,6 +235,12 @@ func priorMapElements(ctx context.Context, prior attr.Value) map[string]attr.Val
 	return nil
 }
 
+// warnUnsupportedVariant keeps reads forward-compatible: a union variant added to the API after this
+// provider version is reported as a warning instead of failing refresh.
+func warnUnsupportedVariant(diags *diag.Diagnostics, field, kind string) {
+	diags.AddWarning("Unsupported "+field, fmt.Sprintf("The API returned %q, which this provider version does not support; upgrade the provider to manage it", kind))
+}
+
 // flattenAPIValue is the reverse of expandAPIValue. children describes the nested attributes
 // of an object (or of the objects of a list). A missing value is null, and so is an empty string or
 // list for an attribute that is optional and not computed, as the API omits what is not set, unless
@@ -351,7 +357,10 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 			name := strings.ReplaceAll(kind, "-", "_")
 			variant, known := children[name]
 			if !known {
-				diags.AddError("Unknown type", fmt.Sprintf("The API returned %q, which this provider version does not support", kind))
+				warnUnsupportedVariant(&diags, union, kind)
+				if prior != nil {
+					return prior, diags
+				}
 				return nullOf(ctx, typ), diags
 			}
 			v, d := flattenAPIValue(ctx, m, attrTypes[name], nestedAttributes(variant), "", false, priors[name])

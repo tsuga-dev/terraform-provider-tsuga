@@ -304,9 +304,11 @@ func flattenNotificationRule(ctx context.Context, data apiclient.Rule) (resource
 	targets, targetDiags := flattenNotificationRuleTargets(ctx, data)
 	diags.Append(targetDiags...)
 
-	teamsFilterAPI, err := flattenAPITeamsFilter(data.TeamsFilter)
+	teamsFilterAPI, err := flattenAPITeamsFilter(data.TeamsFilter, &diags)
 	if err != nil {
 		diags.AddError("Unsupported teams filter", err.Error())
+	}
+	if diags.HasError() {
 		return resource_notification_rule.NotificationRuleModel{}, diags
 	}
 	filter, filterDiags := teamsfilter.Flatten(ctx, teamsFilterAPI)
@@ -353,12 +355,12 @@ func convertInts[To ~int | ~int64, From ~int](in []From) []To {
 	return out
 }
 
-func flattenAPITeamsFilter(filter apiclient.Rule_TeamsFilter) (teamsfilter.APITeamsFilter, error) {
-	value, err := filter.ValueByDiscriminator()
-	if err != nil {
-		return teamsfilter.APITeamsFilter{}, err
-	}
+func flattenAPITeamsFilter(filter apiclient.Rule_TeamsFilter, diags *diag.Diagnostics) (teamsfilter.APITeamsFilter, error) {
+	value := unionValue(filter, "teams filter", diags)
 	switch v := value.(type) {
+	case nil:
+		kind, _ := filter.Discriminator()
+		return teamsfilter.APITeamsFilter{Type: kind}, nil
 	case apiclient.TeamsFilterSpecificTeams:
 		return teamsfilter.APITeamsFilter{Type: string(v.Type), Teams: v.Teams}, nil
 	case apiclient.TeamsFilterAllTeams:

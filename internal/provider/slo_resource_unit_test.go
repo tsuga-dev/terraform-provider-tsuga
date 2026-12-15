@@ -188,10 +188,10 @@ func TestSloAlertConfigurationIsFlat(t *testing.T) {
 	}
 }
 
-func TestSloFlatten_UnknownConfigurationTypeFails(t *testing.T) {
+func TestSloFlatten_UnknownConfigurationTypeWarns(t *testing.T) {
 	var data map[string]any
 	_ = json.Unmarshal([]byte(`{"id": "s", "configuration": {"type": "does-not-exist"}}`), &data)
-	if _, diags := flattenSlo(context.Background(), data, nil); !diags.HasError() {
-		t.Fatal("expected an error for an unsupported configuration type")
+	if _, diags := flattenSlo(context.Background(), data, nil); diags.HasError() || diags.WarningsCount() == 0 {
+		t.Fatalf("expected a warning for an unsupported configuration type, got %v", diags)
 	}
 }

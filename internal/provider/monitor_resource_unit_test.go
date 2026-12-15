@@ -177,11 +177,11 @@ func TestMonitorRoundTrip_UnionVariantsNeedNoCode(t *testing.T) {
 	}
 }
 
-func TestMonitorFlatten_UnknownTypeFails(t *testing.T) {
+func TestMonitorFlatten_UnknownTypeWarns(t *testing.T) {
 	var data map[string]any
 	_ = json.Unmarshal([]byte(`{"id": "m", "configuration": {"type": "does-not-exist"}}`), &data)
-	if _, diags := flattenMonitor(context.Background(), data, nil); !diags.HasError() {
-		t.Fatal("expected an error for an unsupported configuration type")
+	if _, diags := flattenMonitor(context.Background(), data, nil); diags.HasError() || diags.WarningsCount() == 0 {
+		t.Fatalf("expected a warning for an unsupported configuration type, got %v", diags)
 	}
 }
 

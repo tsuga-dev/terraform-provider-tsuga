@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"terraform-provider-tsuga/internal/apiclient"
 	"terraform-provider-tsuga/internal/resource_notification_rule"
@@ -33,8 +34,26 @@ type inputConfig interface {
 	FromRuleTargetInputWebhook(apiclient.RuleTargetInputWebhook) error
 }
 
-type outputConfig interface {
+type outputConfig = discriminatedUnion
+
+type discriminatedUnion interface {
+	Discriminator() (string, error)
 	ValueByDiscriminator() (any, error)
+}
+
+// unionValue decodes a response union. A variant newer than this provider is a warning and a nil
+// value, so that refresh keeps working; any other decoding failure is an error.
+func unionValue(u discriminatedUnion, field string, diags *diag.Diagnostics) any {
+	value, err := u.ValueByDiscriminator()
+	if err == nil {
+		return value
+	}
+	if kind, kindErr := u.Discriminator(); kindErr == nil && strings.HasPrefix(err.Error(), "unknown discriminator value") {
+		warnUnsupportedVariant(diags, field, kind)
+		return nil
+	}
+	diags.AddError("Invalid "+field, err.Error())
+	return nil
 }
 
 // Every request and response spells the rate limit with the same fields and tags.
@@ -311,9 +330,8 @@ func flattenTargetConfig(ctx context.Context, src outputConfig) (basetypes.Objec
 	var diags diag.Diagnostics
 	configTypes := resource_notification_rule.ConfigValue{}.AttributeTypes(ctx)
 
-	value, err := src.ValueByDiscriminator()
-	if err != nil {
-		diags.AddError("Unsupported notification destination", err.Error())
+	value := unionValue(src, "notification destination", &diags)
+	if diags.HasError() {
 		return types.ObjectNull(configTypes), diags
 	}
 
@@ -403,6 +421,7 @@ func flattenTargetConfig(ctx context.Context, src outputConfig) (basetypes.Objec
 			WebhookType:     types.StringValue(string(v.Type)),
 			Renotify:        renotifyObject(ctx, v.RenotifyConfig),
 		})
+	case nil:
 	default:
 		diags.AddError("Unsupported notification destination", fmt.Sprintf("Unexpected destination type %T.", value))
 	}

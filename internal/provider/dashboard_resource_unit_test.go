@@ -152,13 +152,13 @@ func TestBuildDashboardRequestBody_ClearsOptionalDefaults(t *testing.T) {
 	}
 }
 
-func TestFlattenDashboard_UnknownVisualizationTypeReturnsDiagnostic(t *testing.T) {
+func TestFlattenDashboard_UnknownVisualizationTypeWarns(t *testing.T) {
 	data := map[string]any{
 		"id": "d1", "name": "dash", "owner": "team-1",
 		"graphs": []any{map[string]any{"id": "g1", "visualization": map[string]any{"type": "hologram"}}},
 	}
-	if _, diags := flattenDashboard(context.Background(), data, nil); !diags.HasError() {
-		t.Fatal("expected a diagnostic for an unsupported visualization type")
+	if _, diags := flattenDashboard(context.Background(), data, nil); diags.HasError() || diags.WarningsCount() == 0 {
+		t.Fatalf("expected a warning for an unsupported visualization type, got %v", diags)
 	}
 }
 
