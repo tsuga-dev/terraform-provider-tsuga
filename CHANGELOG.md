@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-15
+
 ### Added
 
 - `tsuga_sensitive_data_scanner_rule`; the rules are a fixed catalog, so creating the resource takes over an existing rule, and destroying it resets the rule to disabled with no action
