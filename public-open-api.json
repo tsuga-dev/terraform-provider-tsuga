@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261214.37.0+f618867",
+    "version": "20261215.15.0+62496b6",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -8713,6 +8713,18 @@
                             },
                             "protectionExpiresAt": {
                               "type": "string"
+                            },
+                            "clusterArn": {
+                              "type": "string",
+                              "description": "ARN of the ECS cluster that runs the task."
+                            },
+                            "launchType": {
+                              "type": "string",
+                              "description": "Launch type of the task, as AWS reports it, for example `EC2`, `FARGATE` or `EXTERNAL`."
+                            },
+                            "taskDefinitionArn": {
+                              "type": "string",
+                              "description": "ARN of the task definition that the task runs. It ends with the family and the revision, for example `task-definition/web-api:42`."
                             }
                           }
                         }
@@ -10046,6 +10058,18 @@
                       },
                       "protectionExpiresAt": {
                         "type": "string"
+                      },
+                      "clusterArn": {
+                        "type": "string",
+                        "description": "ARN of the ECS cluster that runs the task."
+                      },
+                      "launchType": {
+                        "type": "string",
+                        "description": "Launch type of the task, as AWS reports it, for example `EC2`, `FARGATE` or `EXTERNAL`."
+                      },
+                      "taskDefinitionArn": {
+                        "type": "string",
+                        "description": "ARN of the task definition that the task runs. It ends with the family and the revision, for example `task-definition/web-api:42`."
                       }
                     }
                   }
