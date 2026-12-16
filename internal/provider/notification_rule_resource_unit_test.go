@@ -132,6 +132,8 @@ func TestExpandFlattenNotificationRuleTargets_RenotifyOnEveryDestination(t *test
 		{"email", "email", `"addresses": ["a@example.com"]`},
 		{"webhook", "webhook", `"integrationId": "int-123", "integrationName": "name"`},
 		{"pagerduty", "pagerduty", `"integrationId": "int-123", "integrationName": "name"`},
+		{"jira_service_management", "jira-service-management", `"integrationId": "int-123", "integrationName": "name"`},
+		{"rootly", "rootly", `"integrationId": "int-123", "integrationName": "name"`},
 	} {
 		t.Run(c.block, func(t *testing.T) {
 			config := `{"type": "` + c.wireType + `", ` + c.fields + `, "renotifyConfig": ` + renotifyJSON + `}`
@@ -174,6 +176,8 @@ func TestExpandFlattenNotificationRuleTargets_WireTypeAndComputedFields(t *testi
 		{"microsoft_teams", "microsoft-teams"},
 		{"grafana_irm", "grafana-irm"},
 		{"incident_io", "incident-io"},
+		{"jira_service_management", "jira-service-management"},
+		{"rootly", "rootly"},
 		{"squadcast", "squadcast"},
 		{"webhook", "webhook"},
 	} {
@@ -259,7 +263,7 @@ func TestExactlyOneDestination(t *testing.T) {
 		"renotify":  renotifyObject(ctx, nil),
 	})
 	two := types.ObjectValueMust(back.Config.AttributeTypes(ctx), attrs)
-	want := "Exactly one destination must be set, one of: email, google_chat, grafana_irm, incident_io, jira, microsoft_teams, pagerduty, servicenow, slack, squadcast, webhook. Set: email, slack."
+	want := "Exactly one destination must be set, one of: email, google_chat, grafana_irm, incident_io, jira, jira_service_management, microsoft_teams, pagerduty, rootly, servicenow, slack, squadcast, webhook. Set: email, slack."
 	if got := validate(two); got != want {
 		t.Fatalf("expected %q, got %q", want, got)
 	}

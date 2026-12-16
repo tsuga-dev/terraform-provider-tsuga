@@ -155,6 +155,30 @@ func NotificationIntegrationResourceSchema(ctx context.Context) schema.Schema {
 						},
 						Optional: true,
 					},
+					"jira_service_management": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"api_key": schema.StringAttribute{
+								Required:            true,
+								Sensitive:           true,
+								Description:         "API key of an API integration in Jira Service Management. Tsuga creates and closes alerts through that integration.",
+								MarkdownDescription: "API key of an API integration in Jira Service Management. Tsuga creates and closes alerts through that integration.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(1, 250),
+								},
+							},
+							"api_key_last_chars": schema.StringAttribute{
+								Computed:            true,
+								Description:         "Redacted API key: only its last 4 characters, masked as `****1234`.",
+								MarkdownDescription: "Redacted API key: only its last 4 characters, masked as `****1234`.",
+							},
+						},
+						CustomType: JiraServiceManagementType{
+							ObjectType: types.ObjectType{
+								AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional: true,
+					},
 					"microsoft_teams": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"webhook_url": schema.StringAttribute{
@@ -191,6 +215,30 @@ func NotificationIntegrationResourceSchema(ctx context.Context) schema.Schema {
 						CustomType: PagerdutyType{
 							ObjectType: types.ObjectType{
 								AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional: true,
+					},
+					"rootly": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"token": schema.StringAttribute{
+								Required:            true,
+								Sensitive:           true,
+								Description:         "Bearer token of a Generic Webhook alert source in Rootly. Tsuga sends alerts to that source.",
+								MarkdownDescription: "Bearer token of a Generic Webhook alert source in Rootly. Tsuga sends alerts to that source.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(1, 250),
+								},
+							},
+							"token_last_chars": schema.StringAttribute{
+								Computed:            true,
+								Description:         "Redacted bearer token: only its last 4 characters, masked as `****1234`.",
+								MarkdownDescription: "Redacted bearer token: only its last 4 characters, masked as `****1234`.",
+							},
+						},
+						CustomType: RootlyType{
+							ObjectType: types.ObjectType{
+								AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 							},
 						},
 						Optional: true,
@@ -591,6 +639,24 @@ func (t SettingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 			fmt.Sprintf(`jira expected to be basetypes.ObjectValue, was: %T`, jiraAttribute))
 	}
 
+	jiraServiceManagementAttribute, ok := attributes["jira_service_management"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`jira_service_management is missing from object`)
+
+		return nil, diags
+	}
+
+	jiraServiceManagementVal, ok := jiraServiceManagementAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`jira_service_management expected to be basetypes.ObjectValue, was: %T`, jiraServiceManagementAttribute))
+	}
+
 	microsoftTeamsAttribute, ok := attributes["microsoft_teams"]
 
 	if !ok {
@@ -625,6 +691,24 @@ func (t SettingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`pagerduty expected to be basetypes.ObjectValue, was: %T`, pagerdutyAttribute))
+	}
+
+	rootlyAttribute, ok := attributes["rootly"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`rootly is missing from object`)
+
+		return nil, diags
+	}
+
+	rootlyVal, ok := rootlyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`rootly expected to be basetypes.ObjectValue, was: %T`, rootlyAttribute))
 	}
 
 	servicenowAttribute, ok := attributes["servicenow"]
@@ -686,16 +770,18 @@ func (t SettingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 	}
 
 	return SettingValue{
-		GoogleChat:     googleChatVal,
-		GrafanaIrm:     grafanaIrmVal,
-		IncidentIo:     incidentIoVal,
-		Jira:           jiraVal,
-		MicrosoftTeams: microsoftTeamsVal,
-		Pagerduty:      pagerdutyVal,
-		Servicenow:     servicenowVal,
-		Squadcast:      squadcastVal,
-		Webhook:        webhookVal,
-		state:          attr.ValueStateKnown,
+		GoogleChat:            googleChatVal,
+		GrafanaIrm:            grafanaIrmVal,
+		IncidentIo:            incidentIoVal,
+		Jira:                  jiraVal,
+		JiraServiceManagement: jiraServiceManagementVal,
+		MicrosoftTeams:        microsoftTeamsVal,
+		Pagerduty:             pagerdutyVal,
+		Rootly:                rootlyVal,
+		Servicenow:            servicenowVal,
+		Squadcast:             squadcastVal,
+		Webhook:               webhookVal,
+		state:                 attr.ValueStateKnown,
 	}, diags
 }
 
@@ -834,6 +920,24 @@ func NewSettingValue(attributeTypes map[string]attr.Type, attributes map[string]
 			fmt.Sprintf(`jira expected to be basetypes.ObjectValue, was: %T`, jiraAttribute))
 	}
 
+	jiraServiceManagementAttribute, ok := attributes["jira_service_management"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`jira_service_management is missing from object`)
+
+		return NewSettingValueUnknown(), diags
+	}
+
+	jiraServiceManagementVal, ok := jiraServiceManagementAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`jira_service_management expected to be basetypes.ObjectValue, was: %T`, jiraServiceManagementAttribute))
+	}
+
 	microsoftTeamsAttribute, ok := attributes["microsoft_teams"]
 
 	if !ok {
@@ -868,6 +972,24 @@ func NewSettingValue(attributeTypes map[string]attr.Type, attributes map[string]
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`pagerduty expected to be basetypes.ObjectValue, was: %T`, pagerdutyAttribute))
+	}
+
+	rootlyAttribute, ok := attributes["rootly"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`rootly is missing from object`)
+
+		return NewSettingValueUnknown(), diags
+	}
+
+	rootlyVal, ok := rootlyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`rootly expected to be basetypes.ObjectValue, was: %T`, rootlyAttribute))
 	}
 
 	servicenowAttribute, ok := attributes["servicenow"]
@@ -929,16 +1051,18 @@ func NewSettingValue(attributeTypes map[string]attr.Type, attributes map[string]
 	}
 
 	return SettingValue{
-		GoogleChat:     googleChatVal,
-		GrafanaIrm:     grafanaIrmVal,
-		IncidentIo:     incidentIoVal,
-		Jira:           jiraVal,
-		MicrosoftTeams: microsoftTeamsVal,
-		Pagerduty:      pagerdutyVal,
-		Servicenow:     servicenowVal,
-		Squadcast:      squadcastVal,
-		Webhook:        webhookVal,
-		state:          attr.ValueStateKnown,
+		GoogleChat:            googleChatVal,
+		GrafanaIrm:            grafanaIrmVal,
+		IncidentIo:            incidentIoVal,
+		Jira:                  jiraVal,
+		JiraServiceManagement: jiraServiceManagementVal,
+		MicrosoftTeams:        microsoftTeamsVal,
+		Pagerduty:             pagerdutyVal,
+		Rootly:                rootlyVal,
+		Servicenow:            servicenowVal,
+		Squadcast:             squadcastVal,
+		Webhook:               webhookVal,
+		state:                 attr.ValueStateKnown,
 	}, diags
 }
 
@@ -1010,20 +1134,22 @@ func (t SettingType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = SettingValue{}
 
 type SettingValue struct {
-	GoogleChat     basetypes.ObjectValue `tfsdk:"google_chat"`
-	GrafanaIrm     basetypes.ObjectValue `tfsdk:"grafana_irm"`
-	IncidentIo     basetypes.ObjectValue `tfsdk:"incident_io"`
-	Jira           basetypes.ObjectValue `tfsdk:"jira"`
-	MicrosoftTeams basetypes.ObjectValue `tfsdk:"microsoft_teams"`
-	Pagerduty      basetypes.ObjectValue `tfsdk:"pagerduty"`
-	Servicenow     basetypes.ObjectValue `tfsdk:"servicenow"`
-	Squadcast      basetypes.ObjectValue `tfsdk:"squadcast"`
-	Webhook        basetypes.ObjectValue `tfsdk:"webhook"`
-	state          attr.ValueState
+	GoogleChat            basetypes.ObjectValue `tfsdk:"google_chat"`
+	GrafanaIrm            basetypes.ObjectValue `tfsdk:"grafana_irm"`
+	IncidentIo            basetypes.ObjectValue `tfsdk:"incident_io"`
+	Jira                  basetypes.ObjectValue `tfsdk:"jira"`
+	JiraServiceManagement basetypes.ObjectValue `tfsdk:"jira_service_management"`
+	MicrosoftTeams        basetypes.ObjectValue `tfsdk:"microsoft_teams"`
+	Pagerduty             basetypes.ObjectValue `tfsdk:"pagerduty"`
+	Rootly                basetypes.ObjectValue `tfsdk:"rootly"`
+	Servicenow            basetypes.ObjectValue `tfsdk:"servicenow"`
+	Squadcast             basetypes.ObjectValue `tfsdk:"squadcast"`
+	Webhook               basetypes.ObjectValue `tfsdk:"webhook"`
+	state                 attr.ValueState
 }
 
 func (v SettingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 9)
+	attrTypes := make(map[string]tftypes.Type, 11)
 
 	var val tftypes.Value
 	var err error
@@ -1040,11 +1166,17 @@ func (v SettingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 	attrTypes["jira"] = basetypes.ObjectType{
 		AttrTypes: JiraValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["jira_service_management"] = basetypes.ObjectType{
+		AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["microsoft_teams"] = basetypes.ObjectType{
 		AttrTypes: MicrosoftTeamsValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["pagerduty"] = basetypes.ObjectType{
 		AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["rootly"] = basetypes.ObjectType{
+		AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["servicenow"] = basetypes.ObjectType{
 		AttrTypes: ServicenowValue{}.AttributeTypes(ctx),
@@ -1060,7 +1192,7 @@ func (v SettingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 9)
+		vals := make(map[string]tftypes.Value, 11)
 
 		val, err = v.GoogleChat.ToTerraformValue(ctx)
 
@@ -1094,6 +1226,14 @@ func (v SettingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 
 		vals["jira"] = val
 
+		val, err = v.JiraServiceManagement.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["jira_service_management"] = val
+
 		val, err = v.MicrosoftTeams.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -1109,6 +1249,14 @@ func (v SettingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 		}
 
 		vals["pagerduty"] = val
+
+		val, err = v.Rootly.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["rootly"] = val
 
 		val, err = v.Servicenow.ToTerraformValue(ctx)
 
@@ -1247,6 +1395,27 @@ func (v SettingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		)
 	}
 
+	var jiraServiceManagement basetypes.ObjectValue
+
+	if v.JiraServiceManagement.IsNull() {
+		jiraServiceManagement = types.ObjectNull(
+			JiraServiceManagementValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.JiraServiceManagement.IsUnknown() {
+		jiraServiceManagement = types.ObjectUnknown(
+			JiraServiceManagementValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.JiraServiceManagement.IsNull() && !v.JiraServiceManagement.IsUnknown() {
+		jiraServiceManagement = types.ObjectValueMust(
+			JiraServiceManagementValue{}.AttributeTypes(ctx),
+			v.JiraServiceManagement.Attributes(),
+		)
+	}
+
 	var microsoftTeams basetypes.ObjectValue
 
 	if v.MicrosoftTeams.IsNull() {
@@ -1286,6 +1455,27 @@ func (v SettingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		pagerduty = types.ObjectValueMust(
 			PagerdutyValue{}.AttributeTypes(ctx),
 			v.Pagerduty.Attributes(),
+		)
+	}
+
+	var rootly basetypes.ObjectValue
+
+	if v.Rootly.IsNull() {
+		rootly = types.ObjectNull(
+			RootlyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Rootly.IsUnknown() {
+		rootly = types.ObjectUnknown(
+			RootlyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Rootly.IsNull() && !v.Rootly.IsUnknown() {
+		rootly = types.ObjectValueMust(
+			RootlyValue{}.AttributeTypes(ctx),
+			v.Rootly.Attributes(),
 		)
 	}
 
@@ -1365,11 +1555,17 @@ func (v SettingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		"jira": basetypes.ObjectType{
 			AttrTypes: JiraValue{}.AttributeTypes(ctx),
 		},
+		"jira_service_management": basetypes.ObjectType{
+			AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+		},
 		"microsoft_teams": basetypes.ObjectType{
 			AttrTypes: MicrosoftTeamsValue{}.AttributeTypes(ctx),
 		},
 		"pagerduty": basetypes.ObjectType{
 			AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+		},
+		"rootly": basetypes.ObjectType{
+			AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 		},
 		"servicenow": basetypes.ObjectType{
 			AttrTypes: ServicenowValue{}.AttributeTypes(ctx),
@@ -1393,15 +1589,17 @@ func (v SettingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"google_chat":     googleChat,
-			"grafana_irm":     grafanaIrm,
-			"incident_io":     incidentIo,
-			"jira":            jira,
-			"microsoft_teams": microsoftTeams,
-			"pagerduty":       pagerduty,
-			"servicenow":      servicenow,
-			"squadcast":       squadcast,
-			"webhook":         webhook,
+			"google_chat":             googleChat,
+			"grafana_irm":             grafanaIrm,
+			"incident_io":             incidentIo,
+			"jira":                    jira,
+			"jira_service_management": jiraServiceManagement,
+			"microsoft_teams":         microsoftTeams,
+			"pagerduty":               pagerduty,
+			"rootly":                  rootly,
+			"servicenow":              servicenow,
+			"squadcast":               squadcast,
+			"webhook":                 webhook,
 		})
 
 	return objVal, diags
@@ -1438,11 +1636,19 @@ func (v SettingValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.JiraServiceManagement.Equal(other.JiraServiceManagement) {
+		return false
+	}
+
 	if !v.MicrosoftTeams.Equal(other.MicrosoftTeams) {
 		return false
 	}
 
 	if !v.Pagerduty.Equal(other.Pagerduty) {
+		return false
+	}
+
+	if !v.Rootly.Equal(other.Rootly) {
 		return false
 	}
 
@@ -1483,11 +1689,17 @@ func (v SettingValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		"jira": basetypes.ObjectType{
 			AttrTypes: JiraValue{}.AttributeTypes(ctx),
 		},
+		"jira_service_management": basetypes.ObjectType{
+			AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+		},
 		"microsoft_teams": basetypes.ObjectType{
 			AttrTypes: MicrosoftTeamsValue{}.AttributeTypes(ctx),
 		},
 		"pagerduty": basetypes.ObjectType{
 			AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+		},
+		"rootly": basetypes.ObjectType{
+			AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 		},
 		"servicenow": basetypes.ObjectType{
 			AttrTypes: ServicenowValue{}.AttributeTypes(ctx),
@@ -3182,6 +3394,385 @@ func (v JiraValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	}
 }
 
+var _ basetypes.ObjectTypable = JiraServiceManagementType{}
+
+type JiraServiceManagementType struct {
+	basetypes.ObjectType
+}
+
+func (t JiraServiceManagementType) Equal(o attr.Type) bool {
+	other, ok := o.(JiraServiceManagementType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t JiraServiceManagementType) String() string {
+	return "JiraServiceManagementType"
+}
+
+func (t JiraServiceManagementType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	apiKeyAttribute, ok := attributes["api_key"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`api_key is missing from object`)
+
+		return nil, diags
+	}
+
+	apiKeyVal, ok := apiKeyAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`api_key expected to be basetypes.StringValue, was: %T`, apiKeyAttribute))
+	}
+
+	apiKeyLastCharsAttribute, ok := attributes["api_key_last_chars"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`api_key_last_chars is missing from object`)
+
+		return nil, diags
+	}
+
+	apiKeyLastCharsVal, ok := apiKeyLastCharsAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`api_key_last_chars expected to be basetypes.StringValue, was: %T`, apiKeyLastCharsAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return JiraServiceManagementValue{
+		ApiKey:          apiKeyVal,
+		ApiKeyLastChars: apiKeyLastCharsVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewJiraServiceManagementValueNull() JiraServiceManagementValue {
+	return JiraServiceManagementValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewJiraServiceManagementValueUnknown() JiraServiceManagementValue {
+	return JiraServiceManagementValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewJiraServiceManagementValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (JiraServiceManagementValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing JiraServiceManagementValue Attribute Value",
+				"While creating a JiraServiceManagementValue value, a missing attribute value was detected. "+
+					"A JiraServiceManagementValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("JiraServiceManagementValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid JiraServiceManagementValue Attribute Type",
+				"While creating a JiraServiceManagementValue value, an invalid attribute value was detected. "+
+					"A JiraServiceManagementValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("JiraServiceManagementValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("JiraServiceManagementValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra JiraServiceManagementValue Attribute Value",
+				"While creating a JiraServiceManagementValue value, an extra attribute value was detected. "+
+					"A JiraServiceManagementValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra JiraServiceManagementValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	apiKeyAttribute, ok := attributes["api_key"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`api_key is missing from object`)
+
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	apiKeyVal, ok := apiKeyAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`api_key expected to be basetypes.StringValue, was: %T`, apiKeyAttribute))
+	}
+
+	apiKeyLastCharsAttribute, ok := attributes["api_key_last_chars"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`api_key_last_chars is missing from object`)
+
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	apiKeyLastCharsVal, ok := apiKeyLastCharsAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`api_key_last_chars expected to be basetypes.StringValue, was: %T`, apiKeyLastCharsAttribute))
+	}
+
+	if diags.HasError() {
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	return JiraServiceManagementValue{
+		ApiKey:          apiKeyVal,
+		ApiKeyLastChars: apiKeyLastCharsVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewJiraServiceManagementValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) JiraServiceManagementValue {
+	object, diags := NewJiraServiceManagementValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewJiraServiceManagementValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t JiraServiceManagementType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewJiraServiceManagementValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewJiraServiceManagementValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewJiraServiceManagementValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewJiraServiceManagementValueMust(JiraServiceManagementValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t JiraServiceManagementType) ValueType(ctx context.Context) attr.Value {
+	return JiraServiceManagementValue{}
+}
+
+var _ basetypes.ObjectValuable = JiraServiceManagementValue{}
+
+type JiraServiceManagementValue struct {
+	ApiKey          basetypes.StringValue `tfsdk:"api_key"`
+	ApiKeyLastChars basetypes.StringValue `tfsdk:"api_key_last_chars"`
+	state           attr.ValueState
+}
+
+func (v JiraServiceManagementValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["api_key"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["api_key_last_chars"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.ApiKey.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["api_key"] = val
+
+		val, err = v.ApiKeyLastChars.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["api_key_last_chars"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v JiraServiceManagementValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v JiraServiceManagementValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v JiraServiceManagementValue) String() string {
+	return "JiraServiceManagementValue"
+}
+
+func (v JiraServiceManagementValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"api_key":            basetypes.StringType{},
+		"api_key_last_chars": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"api_key":            v.ApiKey,
+			"api_key_last_chars": v.ApiKeyLastChars,
+		})
+
+	return objVal, diags
+}
+
+func (v JiraServiceManagementValue) Equal(o attr.Value) bool {
+	other, ok := o.(JiraServiceManagementValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.ApiKey.Equal(other.ApiKey) {
+		return false
+	}
+
+	if !v.ApiKeyLastChars.Equal(other.ApiKeyLastChars) {
+		return false
+	}
+
+	return true
+}
+
+func (v JiraServiceManagementValue) Type(ctx context.Context) attr.Type {
+	return JiraServiceManagementType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v JiraServiceManagementValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"api_key":            basetypes.StringType{},
+		"api_key_last_chars": basetypes.StringType{},
+	}
+}
+
 var _ basetypes.ObjectTypable = MicrosoftTeamsType{}
 
 type MicrosoftTeamsType struct {
@@ -3937,6 +4528,385 @@ func (v PagerdutyValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 	return map[string]attr.Type{
 		"integration_key":            basetypes.StringType{},
 		"integration_key_last_chars": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = RootlyType{}
+
+type RootlyType struct {
+	basetypes.ObjectType
+}
+
+func (t RootlyType) Equal(o attr.Type) bool {
+	other, ok := o.(RootlyType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t RootlyType) String() string {
+	return "RootlyType"
+}
+
+func (t RootlyType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	tokenAttribute, ok := attributes["token"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`token is missing from object`)
+
+		return nil, diags
+	}
+
+	tokenVal, ok := tokenAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`token expected to be basetypes.StringValue, was: %T`, tokenAttribute))
+	}
+
+	tokenLastCharsAttribute, ok := attributes["token_last_chars"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`token_last_chars is missing from object`)
+
+		return nil, diags
+	}
+
+	tokenLastCharsVal, ok := tokenLastCharsAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`token_last_chars expected to be basetypes.StringValue, was: %T`, tokenLastCharsAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return RootlyValue{
+		Token:          tokenVal,
+		TokenLastChars: tokenLastCharsVal,
+		state:          attr.ValueStateKnown,
+	}, diags
+}
+
+func NewRootlyValueNull() RootlyValue {
+	return RootlyValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewRootlyValueUnknown() RootlyValue {
+	return RootlyValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewRootlyValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (RootlyValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing RootlyValue Attribute Value",
+				"While creating a RootlyValue value, a missing attribute value was detected. "+
+					"A RootlyValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("RootlyValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid RootlyValue Attribute Type",
+				"While creating a RootlyValue value, an invalid attribute value was detected. "+
+					"A RootlyValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("RootlyValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("RootlyValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra RootlyValue Attribute Value",
+				"While creating a RootlyValue value, an extra attribute value was detected. "+
+					"A RootlyValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra RootlyValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewRootlyValueUnknown(), diags
+	}
+
+	tokenAttribute, ok := attributes["token"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`token is missing from object`)
+
+		return NewRootlyValueUnknown(), diags
+	}
+
+	tokenVal, ok := tokenAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`token expected to be basetypes.StringValue, was: %T`, tokenAttribute))
+	}
+
+	tokenLastCharsAttribute, ok := attributes["token_last_chars"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`token_last_chars is missing from object`)
+
+		return NewRootlyValueUnknown(), diags
+	}
+
+	tokenLastCharsVal, ok := tokenLastCharsAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`token_last_chars expected to be basetypes.StringValue, was: %T`, tokenLastCharsAttribute))
+	}
+
+	if diags.HasError() {
+		return NewRootlyValueUnknown(), diags
+	}
+
+	return RootlyValue{
+		Token:          tokenVal,
+		TokenLastChars: tokenLastCharsVal,
+		state:          attr.ValueStateKnown,
+	}, diags
+}
+
+func NewRootlyValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) RootlyValue {
+	object, diags := NewRootlyValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewRootlyValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t RootlyType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewRootlyValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewRootlyValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewRootlyValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewRootlyValueMust(RootlyValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t RootlyType) ValueType(ctx context.Context) attr.Value {
+	return RootlyValue{}
+}
+
+var _ basetypes.ObjectValuable = RootlyValue{}
+
+type RootlyValue struct {
+	Token          basetypes.StringValue `tfsdk:"token"`
+	TokenLastChars basetypes.StringValue `tfsdk:"token_last_chars"`
+	state          attr.ValueState
+}
+
+func (v RootlyValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["token"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["token_last_chars"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Token.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["token"] = val
+
+		val, err = v.TokenLastChars.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["token_last_chars"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v RootlyValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v RootlyValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v RootlyValue) String() string {
+	return "RootlyValue"
+}
+
+func (v RootlyValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"token":            basetypes.StringType{},
+		"token_last_chars": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"token":            v.Token,
+			"token_last_chars": v.TokenLastChars,
+		})
+
+	return objVal, diags
+}
+
+func (v RootlyValue) Equal(o attr.Value) bool {
+	other, ok := o.(RootlyValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Token.Equal(other.Token) {
+		return false
+	}
+
+	if !v.TokenLastChars.Equal(other.TokenLastChars) {
+		return false
+	}
+
+	return true
+}
+
+func (v RootlyValue) Type(ctx context.Context) attr.Type {
+	return RootlyType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v RootlyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"token":            basetypes.StringType{},
+		"token_last_chars": basetypes.StringType{},
 	}
 }
 

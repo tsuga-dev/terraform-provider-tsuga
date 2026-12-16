@@ -365,6 +365,11 @@ func expandIntegrationSetting(ctx context.Context, setting resource_notification
 		putString(result, "apiToken", block.ApiToken)
 		putString(result, "email", block.Email)
 		putString(result, "siteUrl", block.SiteUrl)
+	case isSet(setting.JiraServiceManagement):
+		block, d := typedBlock(ctx, setting.JiraServiceManagement, resource_notification_integration.NewJiraServiceManagementValue)
+		diags.Append(d...)
+		result["type"] = "jira-service-management"
+		putString(result, "apiKey", block.ApiKey)
 	case isSet(setting.MicrosoftTeams):
 		block, d := typedBlock(ctx, setting.MicrosoftTeams, resource_notification_integration.NewMicrosoftTeamsValue)
 		diags.Append(d...)
@@ -375,6 +380,11 @@ func expandIntegrationSetting(ctx context.Context, setting resource_notification
 		diags.Append(d...)
 		result["type"] = "pagerduty"
 		putString(result, "integrationKey", block.IntegrationKey)
+	case isSet(setting.Rootly):
+		block, d := typedBlock(ctx, setting.Rootly, resource_notification_integration.NewRootlyValue)
+		diags.Append(d...)
+		result["type"] = "rootly"
+		putString(result, "token", block.Token)
 	case isSet(setting.Servicenow):
 		block, d := typedBlock(ctx, setting.Servicenow, resource_notification_integration.NewServicenowValue)
 		diags.Append(d...)
@@ -515,15 +525,17 @@ func flattenIntegrationSetting(ctx context.Context, api map[string]interface{}, 
 	var diags diag.Diagnostics
 
 	values := map[string]attr.Value{
-		"google_chat":     nullBlock[resource_notification_integration.GoogleChatValue](ctx),
-		"grafana_irm":     nullBlock[resource_notification_integration.GrafanaIrmValue](ctx),
-		"incident_io":     nullBlock[resource_notification_integration.IncidentIoValue](ctx),
-		"jira":            nullBlock[resource_notification_integration.JiraValue](ctx),
-		"microsoft_teams": nullBlock[resource_notification_integration.MicrosoftTeamsValue](ctx),
-		"pagerduty":       nullBlock[resource_notification_integration.PagerdutyValue](ctx),
-		"servicenow":      nullBlock[resource_notification_integration.ServicenowValue](ctx),
-		"squadcast":       nullBlock[resource_notification_integration.SquadcastValue](ctx),
-		"webhook":         nullBlock[resource_notification_integration.WebhookValue](ctx),
+		"google_chat":             nullBlock[resource_notification_integration.GoogleChatValue](ctx),
+		"grafana_irm":             nullBlock[resource_notification_integration.GrafanaIrmValue](ctx),
+		"incident_io":             nullBlock[resource_notification_integration.IncidentIoValue](ctx),
+		"jira":                    nullBlock[resource_notification_integration.JiraValue](ctx),
+		"jira_service_management": nullBlock[resource_notification_integration.JiraServiceManagementValue](ctx),
+		"microsoft_teams":         nullBlock[resource_notification_integration.MicrosoftTeamsValue](ctx),
+		"pagerduty":               nullBlock[resource_notification_integration.PagerdutyValue](ctx),
+		"rootly":                  nullBlock[resource_notification_integration.RootlyValue](ctx),
+		"servicenow":              nullBlock[resource_notification_integration.ServicenowValue](ctx),
+		"squadcast":               nullBlock[resource_notification_integration.SquadcastValue](ctx),
+		"webhook":                 nullBlock[resource_notification_integration.WebhookValue](ctx),
 	}
 
 	var name string
@@ -559,6 +571,12 @@ func flattenIntegrationSetting(ctx context.Context, api map[string]interface{}, 
 			"email":                apiString(api, "email"),
 			"site_url":             apiString(api, "siteUrl"),
 		})
+	case "jira-service-management":
+		name = "jira_service_management"
+		block, blockDiags = newBlock(ctx, resource_notification_integration.NewJiraServiceManagementValue, map[string]attr.Value{
+			"api_key":            writeOnlySecret,
+			"api_key_last_chars": apiString(api, "apiKeyLastChars"),
+		})
 	case "microsoft-teams":
 		name = "microsoft_teams"
 		block, blockDiags = newBlock(ctx, resource_notification_integration.NewMicrosoftTeamsValue, map[string]attr.Value{
@@ -570,6 +588,12 @@ func flattenIntegrationSetting(ctx context.Context, api map[string]interface{}, 
 		block, blockDiags = newBlock(ctx, resource_notification_integration.NewPagerdutyValue, map[string]attr.Value{
 			"integration_key":            writeOnlySecret,
 			"integration_key_last_chars": apiString(api, "integrationKeyLastChars"),
+		})
+	case "rootly":
+		name = "rootly"
+		block, blockDiags = newBlock(ctx, resource_notification_integration.NewRootlyValue, map[string]attr.Value{
+			"token":            writeOnlySecret,
+			"token_last_chars": apiString(api, "tokenLastChars"),
 		})
 	case "servicenow":
 		name = "servicenow"

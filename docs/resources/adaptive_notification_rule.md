@@ -145,8 +145,10 @@ Optional:
 - `grafana_irm` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--grafana_irm))
 - `incident_io` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--incident_io))
 - `jira` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--jira))
+- `jira_service_management` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--jira_service_management))
 - `microsoft_teams` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--microsoft_teams))
 - `pagerduty` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--pagerduty))
+- `rootly` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--rootly))
 - `servicenow` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--servicenow))
 - `slack` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--slack))
 - `squadcast` (Attributes) (see [below for nested schema](#nestedatt--fallback_target--config--squadcast))
@@ -279,6 +281,33 @@ Read-Only:
 - `type` (String) Jira target backed by a configured Jira integration. Jira targets file one issue per notification and do not support renotification.
 
 
+<a id="nestedatt--fallback_target--config--jira_service_management"></a>
+### Nested Schema for `fallback_target.config.jira_service_management`
+
+Required:
+
+- `integration_id` (String) Identifier of the Jira Service Management integration to use
+
+Optional:
+
+- `renotify` (Attributes) Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition. (see [below for nested schema](#nestedatt--fallback_target--config--jira_service_management--renotify))
+
+Read-Only:
+
+- `integration_name` (String) Human readable name of the Jira Service Management integration
+- `type` (String) Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.
+
+<a id="nestedatt--fallback_target--config--jira_service_management--renotify"></a>
+### Nested Schema for `fallback_target.config.jira_service_management.renotify`
+
+Required:
+
+- `mode` (String) Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.
+- `renotification_states` (List of String) Monitor alert states that trigger repeat notifications while the target remains configured for renotification.
+- `renotify_interval_minutes` (Number) Minimum number of minutes to wait after the previous notification.
+
+
+
 <a id="nestedatt--fallback_target--config--microsoft_teams"></a>
 ### Nested Schema for `fallback_target.config.microsoft_teams`
 
@@ -324,6 +353,33 @@ Read-Only:
 
 <a id="nestedatt--fallback_target--config--pagerduty--renotify"></a>
 ### Nested Schema for `fallback_target.config.pagerduty.renotify`
+
+Required:
+
+- `mode` (String) Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.
+- `renotification_states` (List of String) Monitor alert states that trigger repeat notifications while the target remains configured for renotification.
+- `renotify_interval_minutes` (Number) Minimum number of minutes to wait after the previous notification.
+
+
+
+<a id="nestedatt--fallback_target--config--rootly"></a>
+### Nested Schema for `fallback_target.config.rootly`
+
+Required:
+
+- `integration_id` (String) Identifier of the Rootly integration to use
+
+Optional:
+
+- `renotify` (Attributes) Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition. (see [below for nested schema](#nestedatt--fallback_target--config--rootly--renotify))
+
+Read-Only:
+
+- `integration_name` (String) Human readable name of the Rootly integration
+- `type` (String) Rootly target backed by a configured Rootly integration.
+
+<a id="nestedatt--fallback_target--config--rootly--renotify"></a>
+### Nested Schema for `fallback_target.config.rootly.renotify`
 
 Required:
 

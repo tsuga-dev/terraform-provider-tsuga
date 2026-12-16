@@ -60,3 +60,29 @@ resource "tsuga_notification_integration" "jira" {
     }
   }
 }
+
+# Example: Jira Service Management integration
+resource "tsuga_notification_integration" "jira_service_management" {
+  name            = "jsm-ops"
+  owner           = "abc-123-def"
+  secrets_version = "1"
+
+  setting = {
+    jira_service_management = {
+      api_key = "your-jsm-api-integration-key"
+    }
+  }
+}
+
+# Example: Rootly integration
+resource "tsuga_notification_integration" "rootly" {
+  name            = "rootly-alerts"
+  owner           = "abc-123-def"
+  secrets_version = "1"
+
+  setting = {
+    rootly = {
+      token = "your-rootly-generic-webhook-token"
+    }
+  }
+}

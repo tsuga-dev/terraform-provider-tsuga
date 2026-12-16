@@ -354,6 +354,73 @@ func AdaptiveNotificationRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 								Optional: true,
 							},
+							"jira_service_management": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"integration_id": schema.StringAttribute{
+										Required:            true,
+										Description:         "Identifier of the Jira Service Management integration to use",
+										MarkdownDescription: "Identifier of the Jira Service Management integration to use",
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(1, 250),
+										},
+									},
+									"integration_name": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Human readable name of the Jira Service Management integration",
+										MarkdownDescription: "Human readable name of the Jira Service Management integration",
+									},
+									"renotify": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"mode": schema.StringAttribute{
+												Required:            true,
+												Description:         "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+												MarkdownDescription: "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+												Validators: []validator.String{
+													stringvalidator.OneOf(
+														"each",
+													),
+												},
+											},
+											"renotification_states": schema.ListAttribute{
+												ElementType:         types.StringType,
+												Required:            true,
+												Description:         "Monitor alert states that trigger repeat notifications while the target remains configured for renotification.",
+												MarkdownDescription: "Monitor alert states that trigger repeat notifications while the target remains configured for renotification.",
+												Validators: []validator.List{
+													listvalidator.ValueStringsAre(stringvalidator.OneOf("alert", "alert_no_data")),
+												},
+											},
+											"renotify_interval_minutes": schema.Int64Attribute{
+												Required:            true,
+												Description:         "Minimum number of minutes to wait after the previous notification.",
+												MarkdownDescription: "Minimum number of minutes to wait after the previous notification.",
+												Validators: []validator.Int64{
+													int64validator.AtLeast(1),
+												},
+											},
+										},
+										CustomType: JiraServiceManagementRenotifyType{
+											ObjectType: types.ObjectType{
+												AttrTypes: JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx),
+											},
+										},
+										Optional:            true,
+										Description:         "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.",
+										MarkdownDescription: "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.",
+									},
+									"type": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.",
+										MarkdownDescription: "Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.",
+									},
+								},
+								CustomType: JiraServiceManagementType{
+									ObjectType: types.ObjectType{
+										AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+									},
+								},
+								Optional: true,
+							},
 							"microsoft_teams": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"integration_id": schema.StringAttribute{
@@ -484,6 +551,73 @@ func AdaptiveNotificationRuleResourceSchema(ctx context.Context) schema.Schema {
 								CustomType: PagerdutyType{
 									ObjectType: types.ObjectType{
 										AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+									},
+								},
+								Optional: true,
+							},
+							"rootly": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"integration_id": schema.StringAttribute{
+										Required:            true,
+										Description:         "Identifier of the Rootly integration to use",
+										MarkdownDescription: "Identifier of the Rootly integration to use",
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(1, 250),
+										},
+									},
+									"integration_name": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Human readable name of the Rootly integration",
+										MarkdownDescription: "Human readable name of the Rootly integration",
+									},
+									"renotify": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"mode": schema.StringAttribute{
+												Required:            true,
+												Description:         "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+												MarkdownDescription: "Renotification mode. `each` sends repeat notifications for each matching monitor alert that remains in a configured state.",
+												Validators: []validator.String{
+													stringvalidator.OneOf(
+														"each",
+													),
+												},
+											},
+											"renotification_states": schema.ListAttribute{
+												ElementType:         types.StringType,
+												Required:            true,
+												Description:         "Monitor alert states that trigger repeat notifications while the target remains configured for renotification.",
+												MarkdownDescription: "Monitor alert states that trigger repeat notifications while the target remains configured for renotification.",
+												Validators: []validator.List{
+													listvalidator.ValueStringsAre(stringvalidator.OneOf("alert", "alert_no_data")),
+												},
+											},
+											"renotify_interval_minutes": schema.Int64Attribute{
+												Required:            true,
+												Description:         "Minimum number of minutes to wait after the previous notification.",
+												MarkdownDescription: "Minimum number of minutes to wait after the previous notification.",
+												Validators: []validator.Int64{
+													int64validator.AtLeast(1),
+												},
+											},
+										},
+										CustomType: RootlyRenotifyType{
+											ObjectType: types.ObjectType{
+												AttrTypes: RootlyRenotifyValue{}.AttributeTypes(ctx),
+											},
+										},
+										Optional:            true,
+										Description:         "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.",
+										MarkdownDescription: "Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.",
+									},
+									"type": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Rootly target backed by a configured Rootly integration.",
+										MarkdownDescription: "Rootly target backed by a configured Rootly integration.",
+									},
+								},
+								CustomType: RootlyType{
+									ObjectType: types.ObjectType{
+										AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 									},
 								},
 								Optional: true,
@@ -1514,6 +1648,24 @@ func (t ConfigType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`jira expected to be basetypes.ObjectValue, was: %T`, jiraAttribute))
 	}
 
+	jiraServiceManagementAttribute, ok := attributes["jira_service_management"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`jira_service_management is missing from object`)
+
+		return nil, diags
+	}
+
+	jiraServiceManagementVal, ok := jiraServiceManagementAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`jira_service_management expected to be basetypes.ObjectValue, was: %T`, jiraServiceManagementAttribute))
+	}
+
 	microsoftTeamsAttribute, ok := attributes["microsoft_teams"]
 
 	if !ok {
@@ -1548,6 +1700,24 @@ func (t ConfigType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`pagerduty expected to be basetypes.ObjectValue, was: %T`, pagerdutyAttribute))
+	}
+
+	rootlyAttribute, ok := attributes["rootly"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`rootly is missing from object`)
+
+		return nil, diags
+	}
+
+	rootlyVal, ok := rootlyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`rootly expected to be basetypes.ObjectValue, was: %T`, rootlyAttribute))
 	}
 
 	servicenowAttribute, ok := attributes["servicenow"]
@@ -1627,18 +1797,20 @@ func (t ConfigType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 	}
 
 	return ConfigValue{
-		Email:          emailVal,
-		GoogleChat:     googleChatVal,
-		GrafanaIrm:     grafanaIrmVal,
-		IncidentIo:     incidentIoVal,
-		Jira:           jiraVal,
-		MicrosoftTeams: microsoftTeamsVal,
-		Pagerduty:      pagerdutyVal,
-		Servicenow:     servicenowVal,
-		Slack:          slackVal,
-		Squadcast:      squadcastVal,
-		Webhook:        webhookVal,
-		state:          attr.ValueStateKnown,
+		Email:                 emailVal,
+		GoogleChat:            googleChatVal,
+		GrafanaIrm:            grafanaIrmVal,
+		IncidentIo:            incidentIoVal,
+		Jira:                  jiraVal,
+		JiraServiceManagement: jiraServiceManagementVal,
+		MicrosoftTeams:        microsoftTeamsVal,
+		Pagerduty:             pagerdutyVal,
+		Rootly:                rootlyVal,
+		Servicenow:            servicenowVal,
+		Slack:                 slackVal,
+		Squadcast:             squadcastVal,
+		Webhook:               webhookVal,
+		state:                 attr.ValueStateKnown,
 	}, diags
 }
 
@@ -1795,6 +1967,24 @@ func NewConfigValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`jira expected to be basetypes.ObjectValue, was: %T`, jiraAttribute))
 	}
 
+	jiraServiceManagementAttribute, ok := attributes["jira_service_management"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`jira_service_management is missing from object`)
+
+		return NewConfigValueUnknown(), diags
+	}
+
+	jiraServiceManagementVal, ok := jiraServiceManagementAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`jira_service_management expected to be basetypes.ObjectValue, was: %T`, jiraServiceManagementAttribute))
+	}
+
 	microsoftTeamsAttribute, ok := attributes["microsoft_teams"]
 
 	if !ok {
@@ -1829,6 +2019,24 @@ func NewConfigValue(attributeTypes map[string]attr.Type, attributes map[string]a
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`pagerduty expected to be basetypes.ObjectValue, was: %T`, pagerdutyAttribute))
+	}
+
+	rootlyAttribute, ok := attributes["rootly"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`rootly is missing from object`)
+
+		return NewConfigValueUnknown(), diags
+	}
+
+	rootlyVal, ok := rootlyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`rootly expected to be basetypes.ObjectValue, was: %T`, rootlyAttribute))
 	}
 
 	servicenowAttribute, ok := attributes["servicenow"]
@@ -1908,18 +2116,20 @@ func NewConfigValue(attributeTypes map[string]attr.Type, attributes map[string]a
 	}
 
 	return ConfigValue{
-		Email:          emailVal,
-		GoogleChat:     googleChatVal,
-		GrafanaIrm:     grafanaIrmVal,
-		IncidentIo:     incidentIoVal,
-		Jira:           jiraVal,
-		MicrosoftTeams: microsoftTeamsVal,
-		Pagerduty:      pagerdutyVal,
-		Servicenow:     servicenowVal,
-		Slack:          slackVal,
-		Squadcast:      squadcastVal,
-		Webhook:        webhookVal,
-		state:          attr.ValueStateKnown,
+		Email:                 emailVal,
+		GoogleChat:            googleChatVal,
+		GrafanaIrm:            grafanaIrmVal,
+		IncidentIo:            incidentIoVal,
+		Jira:                  jiraVal,
+		JiraServiceManagement: jiraServiceManagementVal,
+		MicrosoftTeams:        microsoftTeamsVal,
+		Pagerduty:             pagerdutyVal,
+		Rootly:                rootlyVal,
+		Servicenow:            servicenowVal,
+		Slack:                 slackVal,
+		Squadcast:             squadcastVal,
+		Webhook:               webhookVal,
+		state:                 attr.ValueStateKnown,
 	}, diags
 }
 
@@ -1991,22 +2201,24 @@ func (t ConfigType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = ConfigValue{}
 
 type ConfigValue struct {
-	Email          basetypes.ObjectValue `tfsdk:"email"`
-	GoogleChat     basetypes.ObjectValue `tfsdk:"google_chat"`
-	GrafanaIrm     basetypes.ObjectValue `tfsdk:"grafana_irm"`
-	IncidentIo     basetypes.ObjectValue `tfsdk:"incident_io"`
-	Jira           basetypes.ObjectValue `tfsdk:"jira"`
-	MicrosoftTeams basetypes.ObjectValue `tfsdk:"microsoft_teams"`
-	Pagerduty      basetypes.ObjectValue `tfsdk:"pagerduty"`
-	Servicenow     basetypes.ObjectValue `tfsdk:"servicenow"`
-	Slack          basetypes.ObjectValue `tfsdk:"slack"`
-	Squadcast      basetypes.ObjectValue `tfsdk:"squadcast"`
-	Webhook        basetypes.ObjectValue `tfsdk:"webhook"`
-	state          attr.ValueState
+	Email                 basetypes.ObjectValue `tfsdk:"email"`
+	GoogleChat            basetypes.ObjectValue `tfsdk:"google_chat"`
+	GrafanaIrm            basetypes.ObjectValue `tfsdk:"grafana_irm"`
+	IncidentIo            basetypes.ObjectValue `tfsdk:"incident_io"`
+	Jira                  basetypes.ObjectValue `tfsdk:"jira"`
+	JiraServiceManagement basetypes.ObjectValue `tfsdk:"jira_service_management"`
+	MicrosoftTeams        basetypes.ObjectValue `tfsdk:"microsoft_teams"`
+	Pagerduty             basetypes.ObjectValue `tfsdk:"pagerduty"`
+	Rootly                basetypes.ObjectValue `tfsdk:"rootly"`
+	Servicenow            basetypes.ObjectValue `tfsdk:"servicenow"`
+	Slack                 basetypes.ObjectValue `tfsdk:"slack"`
+	Squadcast             basetypes.ObjectValue `tfsdk:"squadcast"`
+	Webhook               basetypes.ObjectValue `tfsdk:"webhook"`
+	state                 attr.ValueState
 }
 
 func (v ConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 11)
+	attrTypes := make(map[string]tftypes.Type, 13)
 
 	var val tftypes.Value
 	var err error
@@ -2026,11 +2238,17 @@ func (v ConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 	attrTypes["jira"] = basetypes.ObjectType{
 		AttrTypes: JiraValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["jira_service_management"] = basetypes.ObjectType{
+		AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["microsoft_teams"] = basetypes.ObjectType{
 		AttrTypes: MicrosoftTeamsValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["pagerduty"] = basetypes.ObjectType{
 		AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["rootly"] = basetypes.ObjectType{
+		AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["servicenow"] = basetypes.ObjectType{
 		AttrTypes: ServicenowValue{}.AttributeTypes(ctx),
@@ -2049,7 +2267,7 @@ func (v ConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 11)
+		vals := make(map[string]tftypes.Value, 13)
 
 		val, err = v.Email.ToTerraformValue(ctx)
 
@@ -2091,6 +2309,14 @@ func (v ConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 
 		vals["jira"] = val
 
+		val, err = v.JiraServiceManagement.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["jira_service_management"] = val
+
 		val, err = v.MicrosoftTeams.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -2106,6 +2332,14 @@ func (v ConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 		}
 
 		vals["pagerduty"] = val
+
+		val, err = v.Rootly.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["rootly"] = val
 
 		val, err = v.Servicenow.ToTerraformValue(ctx)
 
@@ -2273,6 +2507,27 @@ func (v ConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		)
 	}
 
+	var jiraServiceManagement basetypes.ObjectValue
+
+	if v.JiraServiceManagement.IsNull() {
+		jiraServiceManagement = types.ObjectNull(
+			JiraServiceManagementValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.JiraServiceManagement.IsUnknown() {
+		jiraServiceManagement = types.ObjectUnknown(
+			JiraServiceManagementValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.JiraServiceManagement.IsNull() && !v.JiraServiceManagement.IsUnknown() {
+		jiraServiceManagement = types.ObjectValueMust(
+			JiraServiceManagementValue{}.AttributeTypes(ctx),
+			v.JiraServiceManagement.Attributes(),
+		)
+	}
+
 	var microsoftTeams basetypes.ObjectValue
 
 	if v.MicrosoftTeams.IsNull() {
@@ -2312,6 +2567,27 @@ func (v ConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		pagerduty = types.ObjectValueMust(
 			PagerdutyValue{}.AttributeTypes(ctx),
 			v.Pagerduty.Attributes(),
+		)
+	}
+
+	var rootly basetypes.ObjectValue
+
+	if v.Rootly.IsNull() {
+		rootly = types.ObjectNull(
+			RootlyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Rootly.IsUnknown() {
+		rootly = types.ObjectUnknown(
+			RootlyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Rootly.IsNull() && !v.Rootly.IsUnknown() {
+		rootly = types.ObjectValueMust(
+			RootlyValue{}.AttributeTypes(ctx),
+			v.Rootly.Attributes(),
 		)
 	}
 
@@ -2415,11 +2691,17 @@ func (v ConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		"jira": basetypes.ObjectType{
 			AttrTypes: JiraValue{}.AttributeTypes(ctx),
 		},
+		"jira_service_management": basetypes.ObjectType{
+			AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+		},
 		"microsoft_teams": basetypes.ObjectType{
 			AttrTypes: MicrosoftTeamsValue{}.AttributeTypes(ctx),
 		},
 		"pagerduty": basetypes.ObjectType{
 			AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+		},
+		"rootly": basetypes.ObjectType{
+			AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 		},
 		"servicenow": basetypes.ObjectType{
 			AttrTypes: ServicenowValue{}.AttributeTypes(ctx),
@@ -2446,17 +2728,19 @@ func (v ConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"email":           email,
-			"google_chat":     googleChat,
-			"grafana_irm":     grafanaIrm,
-			"incident_io":     incidentIo,
-			"jira":            jira,
-			"microsoft_teams": microsoftTeams,
-			"pagerduty":       pagerduty,
-			"servicenow":      servicenow,
-			"slack":           slack,
-			"squadcast":       squadcast,
-			"webhook":         webhook,
+			"email":                   email,
+			"google_chat":             googleChat,
+			"grafana_irm":             grafanaIrm,
+			"incident_io":             incidentIo,
+			"jira":                    jira,
+			"jira_service_management": jiraServiceManagement,
+			"microsoft_teams":         microsoftTeams,
+			"pagerduty":               pagerduty,
+			"rootly":                  rootly,
+			"servicenow":              servicenow,
+			"slack":                   slack,
+			"squadcast":               squadcast,
+			"webhook":                 webhook,
 		})
 
 	return objVal, diags
@@ -2497,11 +2781,19 @@ func (v ConfigValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.JiraServiceManagement.Equal(other.JiraServiceManagement) {
+		return false
+	}
+
 	if !v.MicrosoftTeams.Equal(other.MicrosoftTeams) {
 		return false
 	}
 
 	if !v.Pagerduty.Equal(other.Pagerduty) {
+		return false
+	}
+
+	if !v.Rootly.Equal(other.Rootly) {
 		return false
 	}
 
@@ -2549,11 +2841,17 @@ func (v ConfigValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		"jira": basetypes.ObjectType{
 			AttrTypes: JiraValue{}.AttributeTypes(ctx),
 		},
+		"jira_service_management": basetypes.ObjectType{
+			AttrTypes: JiraServiceManagementValue{}.AttributeTypes(ctx),
+		},
 		"microsoft_teams": basetypes.ObjectType{
 			AttrTypes: MicrosoftTeamsValue{}.AttributeTypes(ctx),
 		},
 		"pagerduty": basetypes.ObjectType{
 			AttrTypes: PagerdutyValue{}.AttributeTypes(ctx),
+		},
+		"rootly": basetypes.ObjectType{
+			AttrTypes: RootlyValue{}.AttributeTypes(ctx),
 		},
 		"servicenow": basetypes.ObjectType{
 			AttrTypes: ServicenowValue{}.AttributeTypes(ctx),
@@ -7111,6 +7409,984 @@ func (v JiraValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	}
 }
 
+var _ basetypes.ObjectTypable = JiraServiceManagementType{}
+
+type JiraServiceManagementType struct {
+	basetypes.ObjectType
+}
+
+func (t JiraServiceManagementType) Equal(o attr.Type) bool {
+	other, ok := o.(JiraServiceManagementType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t JiraServiceManagementType) String() string {
+	return "JiraServiceManagementType"
+}
+
+func (t JiraServiceManagementType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	integrationIdAttribute, ok := attributes["integration_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_id is missing from object`)
+
+		return nil, diags
+	}
+
+	integrationIdVal, ok := integrationIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_id expected to be basetypes.StringValue, was: %T`, integrationIdAttribute))
+	}
+
+	integrationNameAttribute, ok := attributes["integration_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_name is missing from object`)
+
+		return nil, diags
+	}
+
+	integrationNameVal, ok := integrationNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_name expected to be basetypes.StringValue, was: %T`, integrationNameAttribute))
+	}
+
+	renotifyAttribute, ok := attributes["renotify"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify is missing from object`)
+
+		return nil, diags
+	}
+
+	renotifyVal, ok := renotifyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify expected to be basetypes.ObjectValue, was: %T`, renotifyAttribute))
+	}
+
+	typeAttribute, ok := attributes["type"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`type is missing from object`)
+
+		return nil, diags
+	}
+
+	typeVal, ok := typeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`type expected to be basetypes.StringValue, was: %T`, typeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return JiraServiceManagementValue{
+		IntegrationId:             integrationIdVal,
+		IntegrationName:           integrationNameVal,
+		Renotify:                  renotifyVal,
+		JiraServiceManagementType: typeVal,
+		state:                     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewJiraServiceManagementValueNull() JiraServiceManagementValue {
+	return JiraServiceManagementValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewJiraServiceManagementValueUnknown() JiraServiceManagementValue {
+	return JiraServiceManagementValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewJiraServiceManagementValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (JiraServiceManagementValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing JiraServiceManagementValue Attribute Value",
+				"While creating a JiraServiceManagementValue value, a missing attribute value was detected. "+
+					"A JiraServiceManagementValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("JiraServiceManagementValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid JiraServiceManagementValue Attribute Type",
+				"While creating a JiraServiceManagementValue value, an invalid attribute value was detected. "+
+					"A JiraServiceManagementValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("JiraServiceManagementValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("JiraServiceManagementValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra JiraServiceManagementValue Attribute Value",
+				"While creating a JiraServiceManagementValue value, an extra attribute value was detected. "+
+					"A JiraServiceManagementValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra JiraServiceManagementValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	integrationIdAttribute, ok := attributes["integration_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_id is missing from object`)
+
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	integrationIdVal, ok := integrationIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_id expected to be basetypes.StringValue, was: %T`, integrationIdAttribute))
+	}
+
+	integrationNameAttribute, ok := attributes["integration_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_name is missing from object`)
+
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	integrationNameVal, ok := integrationNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_name expected to be basetypes.StringValue, was: %T`, integrationNameAttribute))
+	}
+
+	renotifyAttribute, ok := attributes["renotify"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify is missing from object`)
+
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	renotifyVal, ok := renotifyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify expected to be basetypes.ObjectValue, was: %T`, renotifyAttribute))
+	}
+
+	typeAttribute, ok := attributes["type"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`type is missing from object`)
+
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	typeVal, ok := typeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`type expected to be basetypes.StringValue, was: %T`, typeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewJiraServiceManagementValueUnknown(), diags
+	}
+
+	return JiraServiceManagementValue{
+		IntegrationId:             integrationIdVal,
+		IntegrationName:           integrationNameVal,
+		Renotify:                  renotifyVal,
+		JiraServiceManagementType: typeVal,
+		state:                     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewJiraServiceManagementValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) JiraServiceManagementValue {
+	object, diags := NewJiraServiceManagementValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewJiraServiceManagementValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t JiraServiceManagementType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewJiraServiceManagementValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewJiraServiceManagementValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewJiraServiceManagementValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewJiraServiceManagementValueMust(JiraServiceManagementValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t JiraServiceManagementType) ValueType(ctx context.Context) attr.Value {
+	return JiraServiceManagementValue{}
+}
+
+var _ basetypes.ObjectValuable = JiraServiceManagementValue{}
+
+type JiraServiceManagementValue struct {
+	IntegrationId             basetypes.StringValue `tfsdk:"integration_id"`
+	IntegrationName           basetypes.StringValue `tfsdk:"integration_name"`
+	Renotify                  basetypes.ObjectValue `tfsdk:"renotify"`
+	JiraServiceManagementType basetypes.StringValue `tfsdk:"type"`
+	state                     attr.ValueState
+}
+
+func (v JiraServiceManagementValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["integration_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["integration_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["renotify"] = basetypes.ObjectType{
+		AttrTypes: JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["type"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 4)
+
+		val, err = v.IntegrationId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["integration_id"] = val
+
+		val, err = v.IntegrationName.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["integration_name"] = val
+
+		val, err = v.Renotify.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["renotify"] = val
+
+		val, err = v.JiraServiceManagementType.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["type"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v JiraServiceManagementValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v JiraServiceManagementValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v JiraServiceManagementValue) String() string {
+	return "JiraServiceManagementValue"
+}
+
+func (v JiraServiceManagementValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var renotify basetypes.ObjectValue
+
+	if v.Renotify.IsNull() {
+		renotify = types.ObjectNull(
+			JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Renotify.IsUnknown() {
+		renotify = types.ObjectUnknown(
+			JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Renotify.IsNull() && !v.Renotify.IsUnknown() {
+		renotify = types.ObjectValueMust(
+			JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx),
+			v.Renotify.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"integration_id":   basetypes.StringType{},
+		"integration_name": basetypes.StringType{},
+		"renotify": basetypes.ObjectType{
+			AttrTypes: JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx),
+		},
+		"type": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"integration_id":   v.IntegrationId,
+			"integration_name": v.IntegrationName,
+			"renotify":         renotify,
+			"type":             v.JiraServiceManagementType,
+		})
+
+	return objVal, diags
+}
+
+func (v JiraServiceManagementValue) Equal(o attr.Value) bool {
+	other, ok := o.(JiraServiceManagementValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.IntegrationId.Equal(other.IntegrationId) {
+		return false
+	}
+
+	if !v.IntegrationName.Equal(other.IntegrationName) {
+		return false
+	}
+
+	if !v.Renotify.Equal(other.Renotify) {
+		return false
+	}
+
+	if !v.JiraServiceManagementType.Equal(other.JiraServiceManagementType) {
+		return false
+	}
+
+	return true
+}
+
+func (v JiraServiceManagementValue) Type(ctx context.Context) attr.Type {
+	return JiraServiceManagementType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v JiraServiceManagementValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"integration_id":   basetypes.StringType{},
+		"integration_name": basetypes.StringType{},
+		"renotify": basetypes.ObjectType{
+			AttrTypes: JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx),
+		},
+		"type": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = JiraServiceManagementRenotifyType{}
+
+type JiraServiceManagementRenotifyType struct {
+	basetypes.ObjectType
+}
+
+func (t JiraServiceManagementRenotifyType) Equal(o attr.Type) bool {
+	other, ok := o.(JiraServiceManagementRenotifyType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t JiraServiceManagementRenotifyType) String() string {
+	return "JiraServiceManagementRenotifyType"
+}
+
+func (t JiraServiceManagementRenotifyType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return nil, diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	renotificationStatesAttribute, ok := attributes["renotification_states"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotification_states is missing from object`)
+
+		return nil, diags
+	}
+
+	renotificationStatesVal, ok := renotificationStatesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotification_states expected to be basetypes.ListValue, was: %T`, renotificationStatesAttribute))
+	}
+
+	renotifyIntervalMinutesAttribute, ok := attributes["renotify_interval_minutes"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify_interval_minutes is missing from object`)
+
+		return nil, diags
+	}
+
+	renotifyIntervalMinutesVal, ok := renotifyIntervalMinutesAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify_interval_minutes expected to be basetypes.Int64Value, was: %T`, renotifyIntervalMinutesAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return JiraServiceManagementRenotifyValue{
+		Mode:                    modeVal,
+		RenotificationStates:    renotificationStatesVal,
+		RenotifyIntervalMinutes: renotifyIntervalMinutesVal,
+		state:                   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewJiraServiceManagementRenotifyValueNull() JiraServiceManagementRenotifyValue {
+	return JiraServiceManagementRenotifyValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewJiraServiceManagementRenotifyValueUnknown() JiraServiceManagementRenotifyValue {
+	return JiraServiceManagementRenotifyValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewJiraServiceManagementRenotifyValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (JiraServiceManagementRenotifyValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing JiraServiceManagementRenotifyValue Attribute Value",
+				"While creating a JiraServiceManagementRenotifyValue value, a missing attribute value was detected. "+
+					"A JiraServiceManagementRenotifyValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("JiraServiceManagementRenotifyValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid JiraServiceManagementRenotifyValue Attribute Type",
+				"While creating a JiraServiceManagementRenotifyValue value, an invalid attribute value was detected. "+
+					"A JiraServiceManagementRenotifyValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("JiraServiceManagementRenotifyValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("JiraServiceManagementRenotifyValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra JiraServiceManagementRenotifyValue Attribute Value",
+				"While creating a JiraServiceManagementRenotifyValue value, an extra attribute value was detected. "+
+					"A JiraServiceManagementRenotifyValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra JiraServiceManagementRenotifyValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewJiraServiceManagementRenotifyValueUnknown(), diags
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return NewJiraServiceManagementRenotifyValueUnknown(), diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	renotificationStatesAttribute, ok := attributes["renotification_states"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotification_states is missing from object`)
+
+		return NewJiraServiceManagementRenotifyValueUnknown(), diags
+	}
+
+	renotificationStatesVal, ok := renotificationStatesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotification_states expected to be basetypes.ListValue, was: %T`, renotificationStatesAttribute))
+	}
+
+	renotifyIntervalMinutesAttribute, ok := attributes["renotify_interval_minutes"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify_interval_minutes is missing from object`)
+
+		return NewJiraServiceManagementRenotifyValueUnknown(), diags
+	}
+
+	renotifyIntervalMinutesVal, ok := renotifyIntervalMinutesAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify_interval_minutes expected to be basetypes.Int64Value, was: %T`, renotifyIntervalMinutesAttribute))
+	}
+
+	if diags.HasError() {
+		return NewJiraServiceManagementRenotifyValueUnknown(), diags
+	}
+
+	return JiraServiceManagementRenotifyValue{
+		Mode:                    modeVal,
+		RenotificationStates:    renotificationStatesVal,
+		RenotifyIntervalMinutes: renotifyIntervalMinutesVal,
+		state:                   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewJiraServiceManagementRenotifyValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) JiraServiceManagementRenotifyValue {
+	object, diags := NewJiraServiceManagementRenotifyValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewJiraServiceManagementRenotifyValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t JiraServiceManagementRenotifyType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewJiraServiceManagementRenotifyValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewJiraServiceManagementRenotifyValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewJiraServiceManagementRenotifyValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewJiraServiceManagementRenotifyValueMust(JiraServiceManagementRenotifyValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t JiraServiceManagementRenotifyType) ValueType(ctx context.Context) attr.Value {
+	return JiraServiceManagementRenotifyValue{}
+}
+
+var _ basetypes.ObjectValuable = JiraServiceManagementRenotifyValue{}
+
+type JiraServiceManagementRenotifyValue struct {
+	Mode                    basetypes.StringValue `tfsdk:"mode"`
+	RenotificationStates    basetypes.ListValue   `tfsdk:"renotification_states"`
+	RenotifyIntervalMinutes basetypes.Int64Value  `tfsdk:"renotify_interval_minutes"`
+	state                   attr.ValueState
+}
+
+func (v JiraServiceManagementRenotifyValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["renotification_states"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+	attrTypes["renotify_interval_minutes"] = basetypes.Int64Type{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Mode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["mode"] = val
+
+		val, err = v.RenotificationStates.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["renotification_states"] = val
+
+		val, err = v.RenotifyIntervalMinutes.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["renotify_interval_minutes"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v JiraServiceManagementRenotifyValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v JiraServiceManagementRenotifyValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v JiraServiceManagementRenotifyValue) String() string {
+	return "JiraServiceManagementRenotifyValue"
+}
+
+func (v JiraServiceManagementRenotifyValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var renotificationStatesVal basetypes.ListValue
+	switch {
+	case v.RenotificationStates.IsUnknown():
+		renotificationStatesVal = types.ListUnknown(types.StringType)
+	case v.RenotificationStates.IsNull():
+		renotificationStatesVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		renotificationStatesVal, d = types.ListValue(types.StringType, v.RenotificationStates.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"mode": basetypes.StringType{},
+			"renotification_states": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"renotify_interval_minutes": basetypes.Int64Type{},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"mode": basetypes.StringType{},
+		"renotification_states": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"renotify_interval_minutes": basetypes.Int64Type{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"mode":                      v.Mode,
+			"renotification_states":     renotificationStatesVal,
+			"renotify_interval_minutes": v.RenotifyIntervalMinutes,
+		})
+
+	return objVal, diags
+}
+
+func (v JiraServiceManagementRenotifyValue) Equal(o attr.Value) bool {
+	other, ok := o.(JiraServiceManagementRenotifyValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Mode.Equal(other.Mode) {
+		return false
+	}
+
+	if !v.RenotificationStates.Equal(other.RenotificationStates) {
+		return false
+	}
+
+	if !v.RenotifyIntervalMinutes.Equal(other.RenotifyIntervalMinutes) {
+		return false
+	}
+
+	return true
+}
+
+func (v JiraServiceManagementRenotifyValue) Type(ctx context.Context) attr.Type {
+	return JiraServiceManagementRenotifyType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v JiraServiceManagementRenotifyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"mode": basetypes.StringType{},
+		"renotification_states": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"renotify_interval_minutes": basetypes.Int64Type{},
+	}
+}
+
 var _ basetypes.ObjectTypable = MicrosoftTeamsType{}
 
 type MicrosoftTeamsType struct {
@@ -9058,6 +10334,984 @@ func (v PagerdutyRenotifyValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v PagerdutyRenotifyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"mode": basetypes.StringType{},
+		"renotification_states": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"renotify_interval_minutes": basetypes.Int64Type{},
+	}
+}
+
+var _ basetypes.ObjectTypable = RootlyType{}
+
+type RootlyType struct {
+	basetypes.ObjectType
+}
+
+func (t RootlyType) Equal(o attr.Type) bool {
+	other, ok := o.(RootlyType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t RootlyType) String() string {
+	return "RootlyType"
+}
+
+func (t RootlyType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	integrationIdAttribute, ok := attributes["integration_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_id is missing from object`)
+
+		return nil, diags
+	}
+
+	integrationIdVal, ok := integrationIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_id expected to be basetypes.StringValue, was: %T`, integrationIdAttribute))
+	}
+
+	integrationNameAttribute, ok := attributes["integration_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_name is missing from object`)
+
+		return nil, diags
+	}
+
+	integrationNameVal, ok := integrationNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_name expected to be basetypes.StringValue, was: %T`, integrationNameAttribute))
+	}
+
+	renotifyAttribute, ok := attributes["renotify"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify is missing from object`)
+
+		return nil, diags
+	}
+
+	renotifyVal, ok := renotifyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify expected to be basetypes.ObjectValue, was: %T`, renotifyAttribute))
+	}
+
+	typeAttribute, ok := attributes["type"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`type is missing from object`)
+
+		return nil, diags
+	}
+
+	typeVal, ok := typeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`type expected to be basetypes.StringValue, was: %T`, typeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return RootlyValue{
+		IntegrationId:   integrationIdVal,
+		IntegrationName: integrationNameVal,
+		Renotify:        renotifyVal,
+		RootlyType:      typeVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewRootlyValueNull() RootlyValue {
+	return RootlyValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewRootlyValueUnknown() RootlyValue {
+	return RootlyValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewRootlyValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (RootlyValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing RootlyValue Attribute Value",
+				"While creating a RootlyValue value, a missing attribute value was detected. "+
+					"A RootlyValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("RootlyValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid RootlyValue Attribute Type",
+				"While creating a RootlyValue value, an invalid attribute value was detected. "+
+					"A RootlyValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("RootlyValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("RootlyValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra RootlyValue Attribute Value",
+				"While creating a RootlyValue value, an extra attribute value was detected. "+
+					"A RootlyValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra RootlyValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewRootlyValueUnknown(), diags
+	}
+
+	integrationIdAttribute, ok := attributes["integration_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_id is missing from object`)
+
+		return NewRootlyValueUnknown(), diags
+	}
+
+	integrationIdVal, ok := integrationIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_id expected to be basetypes.StringValue, was: %T`, integrationIdAttribute))
+	}
+
+	integrationNameAttribute, ok := attributes["integration_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`integration_name is missing from object`)
+
+		return NewRootlyValueUnknown(), diags
+	}
+
+	integrationNameVal, ok := integrationNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`integration_name expected to be basetypes.StringValue, was: %T`, integrationNameAttribute))
+	}
+
+	renotifyAttribute, ok := attributes["renotify"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify is missing from object`)
+
+		return NewRootlyValueUnknown(), diags
+	}
+
+	renotifyVal, ok := renotifyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify expected to be basetypes.ObjectValue, was: %T`, renotifyAttribute))
+	}
+
+	typeAttribute, ok := attributes["type"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`type is missing from object`)
+
+		return NewRootlyValueUnknown(), diags
+	}
+
+	typeVal, ok := typeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`type expected to be basetypes.StringValue, was: %T`, typeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewRootlyValueUnknown(), diags
+	}
+
+	return RootlyValue{
+		IntegrationId:   integrationIdVal,
+		IntegrationName: integrationNameVal,
+		Renotify:        renotifyVal,
+		RootlyType:      typeVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewRootlyValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) RootlyValue {
+	object, diags := NewRootlyValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewRootlyValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t RootlyType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewRootlyValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewRootlyValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewRootlyValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewRootlyValueMust(RootlyValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t RootlyType) ValueType(ctx context.Context) attr.Value {
+	return RootlyValue{}
+}
+
+var _ basetypes.ObjectValuable = RootlyValue{}
+
+type RootlyValue struct {
+	IntegrationId   basetypes.StringValue `tfsdk:"integration_id"`
+	IntegrationName basetypes.StringValue `tfsdk:"integration_name"`
+	Renotify        basetypes.ObjectValue `tfsdk:"renotify"`
+	RootlyType      basetypes.StringValue `tfsdk:"type"`
+	state           attr.ValueState
+}
+
+func (v RootlyValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["integration_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["integration_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["renotify"] = basetypes.ObjectType{
+		AttrTypes: RootlyRenotifyValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["type"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 4)
+
+		val, err = v.IntegrationId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["integration_id"] = val
+
+		val, err = v.IntegrationName.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["integration_name"] = val
+
+		val, err = v.Renotify.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["renotify"] = val
+
+		val, err = v.RootlyType.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["type"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v RootlyValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v RootlyValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v RootlyValue) String() string {
+	return "RootlyValue"
+}
+
+func (v RootlyValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var renotify basetypes.ObjectValue
+
+	if v.Renotify.IsNull() {
+		renotify = types.ObjectNull(
+			RootlyRenotifyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Renotify.IsUnknown() {
+		renotify = types.ObjectUnknown(
+			RootlyRenotifyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Renotify.IsNull() && !v.Renotify.IsUnknown() {
+		renotify = types.ObjectValueMust(
+			RootlyRenotifyValue{}.AttributeTypes(ctx),
+			v.Renotify.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"integration_id":   basetypes.StringType{},
+		"integration_name": basetypes.StringType{},
+		"renotify": basetypes.ObjectType{
+			AttrTypes: RootlyRenotifyValue{}.AttributeTypes(ctx),
+		},
+		"type": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"integration_id":   v.IntegrationId,
+			"integration_name": v.IntegrationName,
+			"renotify":         renotify,
+			"type":             v.RootlyType,
+		})
+
+	return objVal, diags
+}
+
+func (v RootlyValue) Equal(o attr.Value) bool {
+	other, ok := o.(RootlyValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.IntegrationId.Equal(other.IntegrationId) {
+		return false
+	}
+
+	if !v.IntegrationName.Equal(other.IntegrationName) {
+		return false
+	}
+
+	if !v.Renotify.Equal(other.Renotify) {
+		return false
+	}
+
+	if !v.RootlyType.Equal(other.RootlyType) {
+		return false
+	}
+
+	return true
+}
+
+func (v RootlyValue) Type(ctx context.Context) attr.Type {
+	return RootlyType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v RootlyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"integration_id":   basetypes.StringType{},
+		"integration_name": basetypes.StringType{},
+		"renotify": basetypes.ObjectType{
+			AttrTypes: RootlyRenotifyValue{}.AttributeTypes(ctx),
+		},
+		"type": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = RootlyRenotifyType{}
+
+type RootlyRenotifyType struct {
+	basetypes.ObjectType
+}
+
+func (t RootlyRenotifyType) Equal(o attr.Type) bool {
+	other, ok := o.(RootlyRenotifyType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t RootlyRenotifyType) String() string {
+	return "RootlyRenotifyType"
+}
+
+func (t RootlyRenotifyType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return nil, diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	renotificationStatesAttribute, ok := attributes["renotification_states"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotification_states is missing from object`)
+
+		return nil, diags
+	}
+
+	renotificationStatesVal, ok := renotificationStatesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotification_states expected to be basetypes.ListValue, was: %T`, renotificationStatesAttribute))
+	}
+
+	renotifyIntervalMinutesAttribute, ok := attributes["renotify_interval_minutes"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify_interval_minutes is missing from object`)
+
+		return nil, diags
+	}
+
+	renotifyIntervalMinutesVal, ok := renotifyIntervalMinutesAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify_interval_minutes expected to be basetypes.Int64Value, was: %T`, renotifyIntervalMinutesAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return RootlyRenotifyValue{
+		Mode:                    modeVal,
+		RenotificationStates:    renotificationStatesVal,
+		RenotifyIntervalMinutes: renotifyIntervalMinutesVal,
+		state:                   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewRootlyRenotifyValueNull() RootlyRenotifyValue {
+	return RootlyRenotifyValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewRootlyRenotifyValueUnknown() RootlyRenotifyValue {
+	return RootlyRenotifyValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewRootlyRenotifyValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (RootlyRenotifyValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing RootlyRenotifyValue Attribute Value",
+				"While creating a RootlyRenotifyValue value, a missing attribute value was detected. "+
+					"A RootlyRenotifyValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("RootlyRenotifyValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid RootlyRenotifyValue Attribute Type",
+				"While creating a RootlyRenotifyValue value, an invalid attribute value was detected. "+
+					"A RootlyRenotifyValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("RootlyRenotifyValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("RootlyRenotifyValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra RootlyRenotifyValue Attribute Value",
+				"While creating a RootlyRenotifyValue value, an extra attribute value was detected. "+
+					"A RootlyRenotifyValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra RootlyRenotifyValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewRootlyRenotifyValueUnknown(), diags
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return NewRootlyRenotifyValueUnknown(), diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	renotificationStatesAttribute, ok := attributes["renotification_states"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotification_states is missing from object`)
+
+		return NewRootlyRenotifyValueUnknown(), diags
+	}
+
+	renotificationStatesVal, ok := renotificationStatesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotification_states expected to be basetypes.ListValue, was: %T`, renotificationStatesAttribute))
+	}
+
+	renotifyIntervalMinutesAttribute, ok := attributes["renotify_interval_minutes"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`renotify_interval_minutes is missing from object`)
+
+		return NewRootlyRenotifyValueUnknown(), diags
+	}
+
+	renotifyIntervalMinutesVal, ok := renotifyIntervalMinutesAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`renotify_interval_minutes expected to be basetypes.Int64Value, was: %T`, renotifyIntervalMinutesAttribute))
+	}
+
+	if diags.HasError() {
+		return NewRootlyRenotifyValueUnknown(), diags
+	}
+
+	return RootlyRenotifyValue{
+		Mode:                    modeVal,
+		RenotificationStates:    renotificationStatesVal,
+		RenotifyIntervalMinutes: renotifyIntervalMinutesVal,
+		state:                   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewRootlyRenotifyValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) RootlyRenotifyValue {
+	object, diags := NewRootlyRenotifyValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewRootlyRenotifyValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t RootlyRenotifyType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewRootlyRenotifyValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewRootlyRenotifyValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewRootlyRenotifyValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewRootlyRenotifyValueMust(RootlyRenotifyValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t RootlyRenotifyType) ValueType(ctx context.Context) attr.Value {
+	return RootlyRenotifyValue{}
+}
+
+var _ basetypes.ObjectValuable = RootlyRenotifyValue{}
+
+type RootlyRenotifyValue struct {
+	Mode                    basetypes.StringValue `tfsdk:"mode"`
+	RenotificationStates    basetypes.ListValue   `tfsdk:"renotification_states"`
+	RenotifyIntervalMinutes basetypes.Int64Value  `tfsdk:"renotify_interval_minutes"`
+	state                   attr.ValueState
+}
+
+func (v RootlyRenotifyValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["renotification_states"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+	attrTypes["renotify_interval_minutes"] = basetypes.Int64Type{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Mode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["mode"] = val
+
+		val, err = v.RenotificationStates.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["renotification_states"] = val
+
+		val, err = v.RenotifyIntervalMinutes.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["renotify_interval_minutes"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v RootlyRenotifyValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v RootlyRenotifyValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v RootlyRenotifyValue) String() string {
+	return "RootlyRenotifyValue"
+}
+
+func (v RootlyRenotifyValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var renotificationStatesVal basetypes.ListValue
+	switch {
+	case v.RenotificationStates.IsUnknown():
+		renotificationStatesVal = types.ListUnknown(types.StringType)
+	case v.RenotificationStates.IsNull():
+		renotificationStatesVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		renotificationStatesVal, d = types.ListValue(types.StringType, v.RenotificationStates.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"mode": basetypes.StringType{},
+			"renotification_states": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"renotify_interval_minutes": basetypes.Int64Type{},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"mode": basetypes.StringType{},
+		"renotification_states": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"renotify_interval_minutes": basetypes.Int64Type{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"mode":                      v.Mode,
+			"renotification_states":     renotificationStatesVal,
+			"renotify_interval_minutes": v.RenotifyIntervalMinutes,
+		})
+
+	return objVal, diags
+}
+
+func (v RootlyRenotifyValue) Equal(o attr.Value) bool {
+	other, ok := o.(RootlyRenotifyValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Mode.Equal(other.Mode) {
+		return false
+	}
+
+	if !v.RenotificationStates.Equal(other.RenotificationStates) {
+		return false
+	}
+
+	if !v.RenotifyIntervalMinutes.Equal(other.RenotifyIntervalMinutes) {
+		return false
+	}
+
+	return true
+}
+
+func (v RootlyRenotifyValue) Type(ctx context.Context) attr.Type {
+	return RootlyRenotifyType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v RootlyRenotifyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"mode": basetypes.StringType{},
 		"renotification_states": basetypes.ListType{

@@ -26,8 +26,10 @@ type inputConfig interface {
 	FromRuleTargetInputGrafanaIrm(apiclient.RuleTargetInputGrafanaIrm) error
 	FromRuleTargetInputIncidentIo(apiclient.RuleTargetInputIncidentIo) error
 	FromRuleTargetInputJira(apiclient.RuleTargetInputJira) error
+	FromRuleTargetInputJiraServiceManagement(apiclient.RuleTargetInputJiraServiceManagement) error
 	FromRuleTargetInputMicrosoftTeams(apiclient.RuleTargetInputMicrosoftTeams) error
 	FromRuleTargetInputPagerDuty(apiclient.RuleTargetInputPagerDuty) error
+	FromRuleTargetInputRootly(apiclient.RuleTargetInputRootly) error
 	FromRuleTargetInputServiceNow(apiclient.RuleTargetInputServiceNow) error
 	FromRuleTargetInputSlack(apiclient.RuleTargetInputSlack) error
 	FromRuleTargetInputSquadcast(apiclient.RuleTargetInputSquadcast) error
@@ -86,17 +88,19 @@ type (
 	// Every destination has its own renotify type, all with the same fields.
 	renotifyFields resource_notification_rule.EmailRenotifyValue
 
-	emailFields          resource_notification_rule.EmailValue
-	googleChatFields     resource_notification_rule.GoogleChatValue
-	grafanaIrmFields     resource_notification_rule.GrafanaIrmValue
-	incidentIoFields     resource_notification_rule.IncidentIoValue
-	jiraFields           resource_notification_rule.JiraValue
-	microsoftTeamsFields resource_notification_rule.MicrosoftTeamsValue
-	pagerdutyFields      resource_notification_rule.PagerdutyValue
-	servicenowFields     resource_notification_rule.ServicenowValue
-	slackFields          resource_notification_rule.SlackValue
-	squadcastFields      resource_notification_rule.SquadcastValue
-	webhookFields        resource_notification_rule.WebhookValue
+	emailFields                 resource_notification_rule.EmailValue
+	googleChatFields            resource_notification_rule.GoogleChatValue
+	grafanaIrmFields            resource_notification_rule.GrafanaIrmValue
+	incidentIoFields            resource_notification_rule.IncidentIoValue
+	jiraFields                  resource_notification_rule.JiraValue
+	jiraServiceManagementFields resource_notification_rule.JiraServiceManagementValue
+	microsoftTeamsFields        resource_notification_rule.MicrosoftTeamsValue
+	pagerdutyFields             resource_notification_rule.PagerdutyValue
+	rootlyFields                resource_notification_rule.RootlyValue
+	servicenowFields            resource_notification_rule.ServicenowValue
+	slackFields                 resource_notification_rule.SlackValue
+	squadcastFields             resource_notification_rule.SquadcastValue
+	webhookFields               resource_notification_rule.WebhookValue
 )
 
 func grow[T any](dst *[]T) *T {
@@ -207,6 +211,13 @@ func expandTargetConfig(ctx context.Context, cfg basetypes.ObjectValue, dst inpu
 				Type:          apiclient.RuleTargetInputJiraTypeJira,
 			})
 		}},
+		{"jira_service_management", config.JiraServiceManagement, func(o basetypes.ObjectValue) error {
+			value, d := valueOf(o, resource_notification_rule.NewJiraServiceManagementValue)
+			diags.Append(d...)
+			v := apiclient.RuleTargetInputJiraServiceManagement{IntegrationId: value.IntegrationId.ValueString(), Type: apiclient.RuleTargetInputJiraServiceManagementTypeJiraServiceManagement}
+			v.RenotifyConfig = expandRenotify(ctx, value.Renotify, &diags)
+			return dst.FromRuleTargetInputJiraServiceManagement(v)
+		}},
 		{"microsoft_teams", config.MicrosoftTeams, func(o basetypes.ObjectValue) error {
 			value, d := valueOf(o, resource_notification_rule.NewMicrosoftTeamsValue)
 			diags.Append(d...)
@@ -220,6 +231,13 @@ func expandTargetConfig(ctx context.Context, cfg basetypes.ObjectValue, dst inpu
 			v := apiclient.RuleTargetInputPagerDuty{IntegrationId: value.IntegrationId.ValueString(), Type: apiclient.RuleTargetInputPagerDutyTypePagerduty}
 			v.RenotifyConfig = expandRenotify(ctx, value.Renotify, &diags)
 			return dst.FromRuleTargetInputPagerDuty(v)
+		}},
+		{"rootly", config.Rootly, func(o basetypes.ObjectValue) error {
+			value, d := valueOf(o, resource_notification_rule.NewRootlyValue)
+			diags.Append(d...)
+			v := apiclient.RuleTargetInputRootly{IntegrationId: value.IntegrationId.ValueString(), Type: apiclient.RuleTargetInputRootlyTypeRootly}
+			v.RenotifyConfig = expandRenotify(ctx, value.Renotify, &diags)
+			return dst.FromRuleTargetInputRootly(v)
 		}},
 		{"servicenow", config.Servicenow, func(o basetypes.ObjectValue) error {
 			value, d := valueOf(o, resource_notification_rule.NewServicenowValue)
@@ -310,17 +328,19 @@ func stringsOf[T ~string](in []T) []string {
 func nullConfig(ctx context.Context) configFields {
 	null := func(attrTypes map[string]attr.Type) basetypes.ObjectValue { return types.ObjectNull(attrTypes) }
 	return configFields{
-		Email:          null(resource_notification_rule.EmailValue{}.AttributeTypes(ctx)),
-		GoogleChat:     null(resource_notification_rule.GoogleChatValue{}.AttributeTypes(ctx)),
-		GrafanaIrm:     null(resource_notification_rule.GrafanaIrmValue{}.AttributeTypes(ctx)),
-		IncidentIo:     null(resource_notification_rule.IncidentIoValue{}.AttributeTypes(ctx)),
-		Jira:           null(resource_notification_rule.JiraValue{}.AttributeTypes(ctx)),
-		MicrosoftTeams: null(resource_notification_rule.MicrosoftTeamsValue{}.AttributeTypes(ctx)),
-		Pagerduty:      null(resource_notification_rule.PagerdutyValue{}.AttributeTypes(ctx)),
-		Servicenow:     null(resource_notification_rule.ServicenowValue{}.AttributeTypes(ctx)),
-		Slack:          null(resource_notification_rule.SlackValue{}.AttributeTypes(ctx)),
-		Squadcast:      null(resource_notification_rule.SquadcastValue{}.AttributeTypes(ctx)),
-		Webhook:        null(resource_notification_rule.WebhookValue{}.AttributeTypes(ctx)),
+		Email:                 null(resource_notification_rule.EmailValue{}.AttributeTypes(ctx)),
+		GoogleChat:            null(resource_notification_rule.GoogleChatValue{}.AttributeTypes(ctx)),
+		GrafanaIrm:            null(resource_notification_rule.GrafanaIrmValue{}.AttributeTypes(ctx)),
+		IncidentIo:            null(resource_notification_rule.IncidentIoValue{}.AttributeTypes(ctx)),
+		Jira:                  null(resource_notification_rule.JiraValue{}.AttributeTypes(ctx)),
+		JiraServiceManagement: null(resource_notification_rule.JiraServiceManagementValue{}.AttributeTypes(ctx)),
+		MicrosoftTeams:        null(resource_notification_rule.MicrosoftTeamsValue{}.AttributeTypes(ctx)),
+		Pagerduty:             null(resource_notification_rule.PagerdutyValue{}.AttributeTypes(ctx)),
+		Rootly:                null(resource_notification_rule.RootlyValue{}.AttributeTypes(ctx)),
+		Servicenow:            null(resource_notification_rule.ServicenowValue{}.AttributeTypes(ctx)),
+		Slack:                 null(resource_notification_rule.SlackValue{}.AttributeTypes(ctx)),
+		Squadcast:             null(resource_notification_rule.SquadcastValue{}.AttributeTypes(ctx)),
+		Webhook:               null(resource_notification_rule.WebhookValue{}.AttributeTypes(ctx)),
 	}
 }
 
@@ -378,6 +398,13 @@ func flattenTargetConfig(ctx context.Context, src outputConfig) (basetypes.Objec
 			ProjectKey:      types.StringValue(v.ProjectKey),
 			JiraType:        types.StringValue(string(v.Type)),
 		})
+	case apiclient.RuleTargetConfigJiraServiceManagement:
+		config.JiraServiceManagement = block(resource_notification_rule.JiraServiceManagementValue{}.AttributeTypes(ctx), jiraServiceManagementFields{
+			IntegrationId:             types.StringValue(v.IntegrationId),
+			IntegrationName:           types.StringValue(v.IntegrationName),
+			JiraServiceManagementType: types.StringValue(string(v.Type)),
+			Renotify:                  renotifyObject(ctx, v.RenotifyConfig),
+		})
 	case apiclient.RuleTargetConfigMicrosoftTeams:
 		config.MicrosoftTeams = block(resource_notification_rule.MicrosoftTeamsValue{}.AttributeTypes(ctx), microsoftTeamsFields{
 			IntegrationId:      types.StringValue(v.IntegrationId),
@@ -390,6 +417,13 @@ func flattenTargetConfig(ctx context.Context, src outputConfig) (basetypes.Objec
 			IntegrationId:   types.StringValue(v.IntegrationId),
 			IntegrationName: types.StringValue(v.IntegrationName),
 			PagerdutyType:   types.StringValue(string(v.Type)),
+			Renotify:        renotifyObject(ctx, v.RenotifyConfig),
+		})
+	case apiclient.RuleTargetConfigRootly:
+		config.Rootly = block(resource_notification_rule.RootlyValue{}.AttributeTypes(ctx), rootlyFields{
+			IntegrationId:   types.StringValue(v.IntegrationId),
+			IntegrationName: types.StringValue(v.IntegrationName),
+			RootlyType:      types.StringValue(string(v.Type)),
 			Renotify:        renotifyObject(ctx, v.RenotifyConfig),
 		})
 	case apiclient.RuleTargetConfigServiceNow:

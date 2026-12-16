@@ -260,6 +260,75 @@
     }
   },
   {
+    "name": "notification-rule-jira-service-management",
+    "resourceType": "tsuga_notification_rule",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123",
+      "tags": [],
+      "isActive": true,
+      "teamsFilter": {
+        "type": "all-teams"
+      },
+      "prioritiesFilter": [
+        1
+      ],
+      "transitionTypesFilter": [
+        "triggered"
+      ],
+      "clusterIdsFilter": [],
+      "targets": [
+        {
+          "id": "target-1",
+          "config": {
+            "type": "jira-service-management",
+            "integrationId": "integration-123",
+            "integrationName": "Ops on-call",
+            "renotifyConfig": {
+              "mode": "each",
+              "renotificationStates": [
+                "alert"
+              ],
+              "renotifyIntervalMinutes": 60
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "notification-rule-rootly",
+    "resourceType": "tsuga_notification_rule",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123",
+      "tags": [],
+      "isActive": true,
+      "teamsFilter": {
+        "type": "all-teams"
+      },
+      "prioritiesFilter": [
+        1
+      ],
+      "transitionTypesFilter": [
+        "triggered"
+      ],
+      "clusterIdsFilter": [],
+      "targets": [
+        {
+          "id": "target-1",
+          "config": {
+            "type": "rootly",
+            "integrationId": "integration-123",
+            "integrationName": "Ops on-call"
+          }
+        }
+      ]
+    }
+  },
+  {
     "name": "adaptive-notification-rule",
     "resourceType": "tsuga_adaptive_notification_rule",
     "resource": {
@@ -1320,6 +1389,34 @@
       "setting": {
         "type": "pagerduty",
         "integrationKeyLastChars": "cret"
+      }
+    }
+  },
+  {
+    "name": "notification-integration-jira-service-management",
+    "resourceType": "tsuga_notification_integration",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123-abc",
+      "tags": [],
+      "setting": {
+        "type": "jira-service-management",
+        "apiKeyLastChars": "****1234"
+      }
+    }
+  },
+  {
+    "name": "notification-integration-rootly",
+    "resourceType": "tsuga_notification_integration",
+    "resource": {
+      "id": "resource-123",
+      "name": "Example",
+      "owner": "team-123-abc",
+      "tags": [],
+      "setting": {
+        "type": "rootly",
+        "tokenLastChars": "****1234"
       }
     }
   },

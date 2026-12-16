@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tsuga_notification_integration`: `setting.jira_service_management`, an integration with a Jira Service Management API integration, set by its write-only `api_key`; `api_key_last_chars` holds the key's last characters as the API returns them.
+- `tsuga_notification_rule` and `tsuga_adaptive_notification_rule`: a `jira_service_management` destination in `targets` and `fallback_target`, with `integration_id` and an optional `renotify`.
+- `tsuga_notification_integration`: `setting.rootly`, an integration with a Rootly Generic Webhook alert source, set by its write-only `token`; `token_last_chars` holds the token's last characters as the API returns them.
+- `tsuga_notification_rule` and `tsuga_adaptive_notification_rule`: a `rootly` destination in `targets` and `fallback_target`, with `integration_id` and an optional `renotify`.
+
 ## [4.5.0] - 2026-12-15
 
 ### Added

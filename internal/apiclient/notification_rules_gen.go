@@ -259,6 +259,21 @@ func (e RuleTargetConfigJiraType) Valid() bool {
 	}
 }
 
+// Defines values for RuleTargetConfigJiraServiceManagementType.
+const (
+	RuleTargetConfigJiraServiceManagementTypeJiraServiceManagement RuleTargetConfigJiraServiceManagementType = "jira-service-management"
+)
+
+// Valid indicates whether the value is a known member of the RuleTargetConfigJiraServiceManagementType enum.
+func (e RuleTargetConfigJiraServiceManagementType) Valid() bool {
+	switch e {
+	case RuleTargetConfigJiraServiceManagementTypeJiraServiceManagement:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RuleTargetConfigMicrosoftTeamsType.
 const (
 	RuleTargetConfigMicrosoftTeamsTypeMicrosoftTeams RuleTargetConfigMicrosoftTeamsType = "microsoft-teams"
@@ -283,6 +298,21 @@ const (
 func (e RuleTargetConfigPagerDutyType) Valid() bool {
 	switch e {
 	case RuleTargetConfigPagerDutyTypePagerduty:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RuleTargetConfigRootlyType.
+const (
+	RuleTargetConfigRootlyTypeRootly RuleTargetConfigRootlyType = "rootly"
+)
+
+// Valid indicates whether the value is a known member of the RuleTargetConfigRootlyType enum.
+func (e RuleTargetConfigRootlyType) Valid() bool {
+	switch e {
+	case RuleTargetConfigRootlyTypeRootly:
 		return true
 	default:
 		return false
@@ -424,6 +454,21 @@ func (e RuleTargetInputJiraType) Valid() bool {
 	}
 }
 
+// Defines values for RuleTargetInputJiraServiceManagementType.
+const (
+	RuleTargetInputJiraServiceManagementTypeJiraServiceManagement RuleTargetInputJiraServiceManagementType = "jira-service-management"
+)
+
+// Valid indicates whether the value is a known member of the RuleTargetInputJiraServiceManagementType enum.
+func (e RuleTargetInputJiraServiceManagementType) Valid() bool {
+	switch e {
+	case RuleTargetInputJiraServiceManagementTypeJiraServiceManagement:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RuleTargetInputMicrosoftTeamsType.
 const (
 	RuleTargetInputMicrosoftTeamsTypeMicrosoftTeams RuleTargetInputMicrosoftTeamsType = "microsoft-teams"
@@ -448,6 +493,21 @@ const (
 func (e RuleTargetInputPagerDutyType) Valid() bool {
 	switch e {
 	case RuleTargetInputPagerDutyTypePagerduty:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RuleTargetInputRootlyType.
+const (
+	RuleTargetInputRootlyTypeRootly RuleTargetInputRootlyType = "rootly"
+)
+
+// Valid indicates whether the value is a known member of the RuleTargetInputRootlyType enum.
+func (e RuleTargetInputRootlyType) Valid() bool {
+	switch e {
+	case RuleTargetInputRootlyTypeRootly:
 		return true
 	default:
 		return false
@@ -1057,6 +1117,24 @@ type RuleTargetConfigJira struct {
 // RuleTargetConfigJiraType Jira target backed by a configured Jira integration. Jira targets file one issue per notification and do not support renotification.
 type RuleTargetConfigJiraType string
 
+// RuleTargetConfigJiraServiceManagement defines model for RuleTargetConfigJiraServiceManagement.
+type RuleTargetConfigJiraServiceManagement struct {
+	// IntegrationId Identifier of the Jira Service Management integration to use
+	IntegrationId string `json:"integrationId"`
+
+	// IntegrationName Human readable name of the Jira Service Management integration
+	IntegrationName string `json:"integrationName"`
+
+	// RenotifyConfig Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.
+	RenotifyConfig *RenotifyConfig `json:"renotifyConfig,omitempty"`
+
+	// Type Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.
+	Type RuleTargetConfigJiraServiceManagementType `json:"type"`
+}
+
+// RuleTargetConfigJiraServiceManagementType Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.
+type RuleTargetConfigJiraServiceManagementType string
+
 // RuleTargetConfigMicrosoftTeams defines model for RuleTargetConfigMicrosoftTeams.
 type RuleTargetConfigMicrosoftTeams struct {
 	// IntegrationId Identifier of the Microsoft Teams integration to use
@@ -1092,6 +1170,24 @@ type RuleTargetConfigPagerDuty struct {
 
 // RuleTargetConfigPagerDutyType PagerDuty target backed by a configured PagerDuty integration.
 type RuleTargetConfigPagerDutyType string
+
+// RuleTargetConfigRootly defines model for RuleTargetConfigRootly.
+type RuleTargetConfigRootly struct {
+	// IntegrationId Identifier of the Rootly integration to use
+	IntegrationId string `json:"integrationId"`
+
+	// IntegrationName Human readable name of the Rootly integration
+	IntegrationName string `json:"integrationName"`
+
+	// RenotifyConfig Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.
+	RenotifyConfig *RenotifyConfig `json:"renotifyConfig,omitempty"`
+
+	// Type Rootly target backed by a configured Rootly integration.
+	Type RuleTargetConfigRootlyType `json:"type"`
+}
+
+// RuleTargetConfigRootlyType Rootly target backed by a configured Rootly integration.
+type RuleTargetConfigRootlyType string
 
 // RuleTargetConfigServiceNow defines model for RuleTargetConfigServiceNow.
 type RuleTargetConfigServiceNow struct {
@@ -1252,6 +1348,21 @@ type RuleTargetInputJira struct {
 // RuleTargetInputJiraType Jira target backed by a configured Jira integration. Jira targets file one issue per notification and do not support renotification.
 type RuleTargetInputJiraType string
 
+// RuleTargetInputJiraServiceManagement defines model for RuleTargetInputJiraServiceManagement.
+type RuleTargetInputJiraServiceManagement struct {
+	// IntegrationId Identifier of the Jira Service Management integration to use
+	IntegrationId string `json:"integrationId"`
+
+	// RenotifyConfig Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.
+	RenotifyConfig *InputRenotifyConfig `json:"renotifyConfig,omitempty"`
+
+	// Type Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.
+	Type RuleTargetInputJiraServiceManagementType `json:"type"`
+}
+
+// RuleTargetInputJiraServiceManagementType Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.
+type RuleTargetInputJiraServiceManagementType string
+
 // RuleTargetInputMicrosoftTeams defines model for RuleTargetInputMicrosoftTeams.
 type RuleTargetInputMicrosoftTeams struct {
 	// IntegrationId Identifier of the Microsoft Teams integration to use
@@ -1281,6 +1392,21 @@ type RuleTargetInputPagerDuty struct {
 
 // RuleTargetInputPagerDutyType PagerDuty target backed by a configured PagerDuty integration.
 type RuleTargetInputPagerDutyType string
+
+// RuleTargetInputRootly defines model for RuleTargetInputRootly.
+type RuleTargetInputRootly struct {
+	// IntegrationId Identifier of the Rootly integration to use
+	IntegrationId string `json:"integrationId"`
+
+	// RenotifyConfig Configuration for repeat monitor notifications on this target. If omitted, Tsuga sends only the original notification for each alert transition.
+	RenotifyConfig *InputRenotifyConfig `json:"renotifyConfig,omitempty"`
+
+	// Type Rootly target backed by a configured Rootly integration.
+	Type RuleTargetInputRootlyType `json:"type"`
+}
+
+// RuleTargetInputRootlyType Rootly target backed by a configured Rootly integration.
+type RuleTargetInputRootlyType string
 
 // RuleTargetInputServiceNow defines model for RuleTargetInputServiceNow.
 type RuleTargetInputServiceNow struct {
@@ -2005,6 +2131,40 @@ func (t *AdaptiveRule_FallbackTarget_Config) MergeRuleTargetConfigSquadcast(v Ru
 	return err
 }
 
+// AsRuleTargetConfigRootly returns the union data inside the AdaptiveRule_FallbackTarget_Config as a RuleTargetConfigRootly
+func (t AdaptiveRule_FallbackTarget_Config) AsRuleTargetConfigRootly() (RuleTargetConfigRootly, error) {
+	var body RuleTargetConfigRootly
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetConfigRootly overwrites any union data inside the AdaptiveRule_FallbackTarget_Config as the provided RuleTargetConfigRootly
+func (t *AdaptiveRule_FallbackTarget_Config) FromRuleTargetConfigRootly(v RuleTargetConfigRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetConfigRootly performs a merge with any union data inside the AdaptiveRule_FallbackTarget_Config, using the provided RuleTargetConfigRootly
+func (t *AdaptiveRule_FallbackTarget_Config) MergeRuleTargetConfigRootly(v RuleTargetConfigRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsRuleTargetConfigJira returns the union data inside the AdaptiveRule_FallbackTarget_Config as a RuleTargetConfigJira
 func (t AdaptiveRule_FallbackTarget_Config) AsRuleTargetConfigJira() (RuleTargetConfigJira, error) {
 	var body RuleTargetConfigJira
@@ -2039,6 +2199,40 @@ func (t *AdaptiveRule_FallbackTarget_Config) MergeRuleTargetConfigJira(v RuleTar
 	return err
 }
 
+// AsRuleTargetConfigJiraServiceManagement returns the union data inside the AdaptiveRule_FallbackTarget_Config as a RuleTargetConfigJiraServiceManagement
+func (t AdaptiveRule_FallbackTarget_Config) AsRuleTargetConfigJiraServiceManagement() (RuleTargetConfigJiraServiceManagement, error) {
+	var body RuleTargetConfigJiraServiceManagement
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetConfigJiraServiceManagement overwrites any union data inside the AdaptiveRule_FallbackTarget_Config as the provided RuleTargetConfigJiraServiceManagement
+func (t *AdaptiveRule_FallbackTarget_Config) FromRuleTargetConfigJiraServiceManagement(v RuleTargetConfigJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetConfigJiraServiceManagement performs a merge with any union data inside the AdaptiveRule_FallbackTarget_Config, using the provided RuleTargetConfigJiraServiceManagement
+func (t *AdaptiveRule_FallbackTarget_Config) MergeRuleTargetConfigJiraServiceManagement(v RuleTargetConfigJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AdaptiveRule_FallbackTarget_Config) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -2063,10 +2257,14 @@ func (t AdaptiveRule_FallbackTarget_Config) ValueByDiscriminator() (any, error) 
 		return t.AsRuleTargetConfigIncidentIo()
 	case "jira":
 		return t.AsRuleTargetConfigJira()
+	case "jira-service-management":
+		return t.AsRuleTargetConfigJiraServiceManagement()
 	case "microsoft-teams":
 		return t.AsRuleTargetConfigMicrosoftTeams()
 	case "pagerduty":
 		return t.AsRuleTargetConfigPagerDuty()
+	case "rootly":
+		return t.AsRuleTargetConfigRootly()
 	case "servicenow":
 		return t.AsRuleTargetConfigServiceNow()
 	case "slack":
@@ -2430,6 +2628,40 @@ func (t *Rule_Targets_Config) MergeRuleTargetConfigSquadcast(v RuleTargetConfigS
 	return err
 }
 
+// AsRuleTargetConfigRootly returns the union data inside the Rule_Targets_Config as a RuleTargetConfigRootly
+func (t Rule_Targets_Config) AsRuleTargetConfigRootly() (RuleTargetConfigRootly, error) {
+	var body RuleTargetConfigRootly
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetConfigRootly overwrites any union data inside the Rule_Targets_Config as the provided RuleTargetConfigRootly
+func (t *Rule_Targets_Config) FromRuleTargetConfigRootly(v RuleTargetConfigRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetConfigRootly performs a merge with any union data inside the Rule_Targets_Config, using the provided RuleTargetConfigRootly
+func (t *Rule_Targets_Config) MergeRuleTargetConfigRootly(v RuleTargetConfigRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsRuleTargetConfigJira returns the union data inside the Rule_Targets_Config as a RuleTargetConfigJira
 func (t Rule_Targets_Config) AsRuleTargetConfigJira() (RuleTargetConfigJira, error) {
 	var body RuleTargetConfigJira
@@ -2464,6 +2696,40 @@ func (t *Rule_Targets_Config) MergeRuleTargetConfigJira(v RuleTargetConfigJira) 
 	return err
 }
 
+// AsRuleTargetConfigJiraServiceManagement returns the union data inside the Rule_Targets_Config as a RuleTargetConfigJiraServiceManagement
+func (t Rule_Targets_Config) AsRuleTargetConfigJiraServiceManagement() (RuleTargetConfigJiraServiceManagement, error) {
+	var body RuleTargetConfigJiraServiceManagement
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetConfigJiraServiceManagement overwrites any union data inside the Rule_Targets_Config as the provided RuleTargetConfigJiraServiceManagement
+func (t *Rule_Targets_Config) FromRuleTargetConfigJiraServiceManagement(v RuleTargetConfigJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetConfigJiraServiceManagement performs a merge with any union data inside the Rule_Targets_Config, using the provided RuleTargetConfigJiraServiceManagement
+func (t *Rule_Targets_Config) MergeRuleTargetConfigJiraServiceManagement(v RuleTargetConfigJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t Rule_Targets_Config) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -2488,10 +2754,14 @@ func (t Rule_Targets_Config) ValueByDiscriminator() (any, error) {
 		return t.AsRuleTargetConfigIncidentIo()
 	case "jira":
 		return t.AsRuleTargetConfigJira()
+	case "jira-service-management":
+		return t.AsRuleTargetConfigJiraServiceManagement()
 	case "microsoft-teams":
 		return t.AsRuleTargetConfigMicrosoftTeams()
 	case "pagerduty":
 		return t.AsRuleTargetConfigPagerDuty()
+	case "rootly":
+		return t.AsRuleTargetConfigRootly()
 	case "servicenow":
 		return t.AsRuleTargetConfigServiceNow()
 	case "slack":
@@ -2992,6 +3262,40 @@ func (t *CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRule
 	return err
 }
 
+// AsRuleTargetInputRootly returns the union data inside the CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as a RuleTargetInputRootly
+func (t CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) AsRuleTargetInputRootly() (RuleTargetInputRootly, error) {
+	var body RuleTargetInputRootly
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputRootly overwrites any union data inside the CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as the provided RuleTargetInputRootly
+func (t *CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) FromRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputRootly performs a merge with any union data inside the CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config, using the provided RuleTargetInputRootly
+func (t *CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsRuleTargetInputJira returns the union data inside the CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as a RuleTargetInputJira
 func (t CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) AsRuleTargetInputJira() (RuleTargetInputJira, error) {
 	var body RuleTargetInputJira
@@ -3026,6 +3330,40 @@ func (t *CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRule
 	return err
 }
 
+// AsRuleTargetInputJiraServiceManagement returns the union data inside the CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as a RuleTargetInputJiraServiceManagement
+func (t CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) AsRuleTargetInputJiraServiceManagement() (RuleTargetInputJiraServiceManagement, error) {
+	var body RuleTargetInputJiraServiceManagement
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputJiraServiceManagement overwrites any union data inside the CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as the provided RuleTargetInputJiraServiceManagement
+func (t *CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) FromRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputJiraServiceManagement performs a merge with any union data inside the CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config, using the provided RuleTargetInputJiraServiceManagement
+func (t *CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -3050,10 +3388,14 @@ func (t CreateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) ValueByDis
 		return t.AsRuleTargetInputIncidentIo()
 	case "jira":
 		return t.AsRuleTargetInputJira()
+	case "jira-service-management":
+		return t.AsRuleTargetInputJiraServiceManagement()
 	case "microsoft-teams":
 		return t.AsRuleTargetInputMicrosoftTeams()
 	case "pagerduty":
 		return t.AsRuleTargetInputPagerDuty()
+	case "rootly":
+		return t.AsRuleTargetInputRootly()
 	case "servicenow":
 		return t.AsRuleTargetInputServiceNow()
 	case "slack":
@@ -3417,6 +3759,40 @@ func (t *UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRule
 	return err
 }
 
+// AsRuleTargetInputRootly returns the union data inside the UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as a RuleTargetInputRootly
+func (t UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) AsRuleTargetInputRootly() (RuleTargetInputRootly, error) {
+	var body RuleTargetInputRootly
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputRootly overwrites any union data inside the UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as the provided RuleTargetInputRootly
+func (t *UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) FromRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputRootly performs a merge with any union data inside the UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config, using the provided RuleTargetInputRootly
+func (t *UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsRuleTargetInputJira returns the union data inside the UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as a RuleTargetInputJira
 func (t UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) AsRuleTargetInputJira() (RuleTargetInputJira, error) {
 	var body RuleTargetInputJira
@@ -3451,6 +3827,40 @@ func (t *UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRule
 	return err
 }
 
+// AsRuleTargetInputJiraServiceManagement returns the union data inside the UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as a RuleTargetInputJiraServiceManagement
+func (t UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) AsRuleTargetInputJiraServiceManagement() (RuleTargetInputJiraServiceManagement, error) {
+	var body RuleTargetInputJiraServiceManagement
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputJiraServiceManagement overwrites any union data inside the UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config as the provided RuleTargetInputJiraServiceManagement
+func (t *UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) FromRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputJiraServiceManagement performs a merge with any union data inside the UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config, using the provided RuleTargetInputJiraServiceManagement
+func (t *UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) MergeRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -3475,10 +3885,14 @@ func (t UpdateAdaptiveNotificationRuleJSONBody_FallbackTarget_Config) ValueByDis
 		return t.AsRuleTargetInputIncidentIo()
 	case "jira":
 		return t.AsRuleTargetInputJira()
+	case "jira-service-management":
+		return t.AsRuleTargetInputJiraServiceManagement()
 	case "microsoft-teams":
 		return t.AsRuleTargetInputMicrosoftTeams()
 	case "pagerduty":
 		return t.AsRuleTargetInputPagerDuty()
+	case "rootly":
+		return t.AsRuleTargetInputRootly()
 	case "servicenow":
 		return t.AsRuleTargetInputServiceNow()
 	case "slack":
@@ -3842,6 +4256,40 @@ func (t *CreateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputSqua
 	return err
 }
 
+// AsRuleTargetInputRootly returns the union data inside the CreateNotificationRuleJSONBody_Targets_Config as a RuleTargetInputRootly
+func (t CreateNotificationRuleJSONBody_Targets_Config) AsRuleTargetInputRootly() (RuleTargetInputRootly, error) {
+	var body RuleTargetInputRootly
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputRootly overwrites any union data inside the CreateNotificationRuleJSONBody_Targets_Config as the provided RuleTargetInputRootly
+func (t *CreateNotificationRuleJSONBody_Targets_Config) FromRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputRootly performs a merge with any union data inside the CreateNotificationRuleJSONBody_Targets_Config, using the provided RuleTargetInputRootly
+func (t *CreateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsRuleTargetInputJira returns the union data inside the CreateNotificationRuleJSONBody_Targets_Config as a RuleTargetInputJira
 func (t CreateNotificationRuleJSONBody_Targets_Config) AsRuleTargetInputJira() (RuleTargetInputJira, error) {
 	var body RuleTargetInputJira
@@ -3876,6 +4324,40 @@ func (t *CreateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputJira
 	return err
 }
 
+// AsRuleTargetInputJiraServiceManagement returns the union data inside the CreateNotificationRuleJSONBody_Targets_Config as a RuleTargetInputJiraServiceManagement
+func (t CreateNotificationRuleJSONBody_Targets_Config) AsRuleTargetInputJiraServiceManagement() (RuleTargetInputJiraServiceManagement, error) {
+	var body RuleTargetInputJiraServiceManagement
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputJiraServiceManagement overwrites any union data inside the CreateNotificationRuleJSONBody_Targets_Config as the provided RuleTargetInputJiraServiceManagement
+func (t *CreateNotificationRuleJSONBody_Targets_Config) FromRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputJiraServiceManagement performs a merge with any union data inside the CreateNotificationRuleJSONBody_Targets_Config, using the provided RuleTargetInputJiraServiceManagement
+func (t *CreateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t CreateNotificationRuleJSONBody_Targets_Config) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -3900,10 +4382,14 @@ func (t CreateNotificationRuleJSONBody_Targets_Config) ValueByDiscriminator() (a
 		return t.AsRuleTargetInputIncidentIo()
 	case "jira":
 		return t.AsRuleTargetInputJira()
+	case "jira-service-management":
+		return t.AsRuleTargetInputJiraServiceManagement()
 	case "microsoft-teams":
 		return t.AsRuleTargetInputMicrosoftTeams()
 	case "pagerduty":
 		return t.AsRuleTargetInputPagerDuty()
+	case "rootly":
+		return t.AsRuleTargetInputRootly()
 	case "servicenow":
 		return t.AsRuleTargetInputServiceNow()
 	case "slack":
@@ -4404,6 +4890,40 @@ func (t *UpdateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputSqua
 	return err
 }
 
+// AsRuleTargetInputRootly returns the union data inside the UpdateNotificationRuleJSONBody_Targets_Config as a RuleTargetInputRootly
+func (t UpdateNotificationRuleJSONBody_Targets_Config) AsRuleTargetInputRootly() (RuleTargetInputRootly, error) {
+	var body RuleTargetInputRootly
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputRootly overwrites any union data inside the UpdateNotificationRuleJSONBody_Targets_Config as the provided RuleTargetInputRootly
+func (t *UpdateNotificationRuleJSONBody_Targets_Config) FromRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputRootly performs a merge with any union data inside the UpdateNotificationRuleJSONBody_Targets_Config, using the provided RuleTargetInputRootly
+func (t *UpdateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputRootly(v RuleTargetInputRootly) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"rootly"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsRuleTargetInputJira returns the union data inside the UpdateNotificationRuleJSONBody_Targets_Config as a RuleTargetInputJira
 func (t UpdateNotificationRuleJSONBody_Targets_Config) AsRuleTargetInputJira() (RuleTargetInputJira, error) {
 	var body RuleTargetInputJira
@@ -4438,6 +4958,40 @@ func (t *UpdateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputJira
 	return err
 }
 
+// AsRuleTargetInputJiraServiceManagement returns the union data inside the UpdateNotificationRuleJSONBody_Targets_Config as a RuleTargetInputJiraServiceManagement
+func (t UpdateNotificationRuleJSONBody_Targets_Config) AsRuleTargetInputJiraServiceManagement() (RuleTargetInputJiraServiceManagement, error) {
+	var body RuleTargetInputJiraServiceManagement
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuleTargetInputJiraServiceManagement overwrites any union data inside the UpdateNotificationRuleJSONBody_Targets_Config as the provided RuleTargetInputJiraServiceManagement
+func (t *UpdateNotificationRuleJSONBody_Targets_Config) FromRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	t.union = b
+	return err
+}
+
+// MergeRuleTargetInputJiraServiceManagement performs a merge with any union data inside the UpdateNotificationRuleJSONBody_Targets_Config, using the provided RuleTargetInputJiraServiceManagement
+func (t *UpdateNotificationRuleJSONBody_Targets_Config) MergeRuleTargetInputJiraServiceManagement(v RuleTargetInputJiraServiceManagement) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"jira-service-management"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t UpdateNotificationRuleJSONBody_Targets_Config) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -4462,10 +5016,14 @@ func (t UpdateNotificationRuleJSONBody_Targets_Config) ValueByDiscriminator() (a
 		return t.AsRuleTargetInputIncidentIo()
 	case "jira":
 		return t.AsRuleTargetInputJira()
+	case "jira-service-management":
+		return t.AsRuleTargetInputJiraServiceManagement()
 	case "microsoft-teams":
 		return t.AsRuleTargetInputMicrosoftTeams()
 	case "pagerduty":
 		return t.AsRuleTargetInputPagerDuty()
+	case "rootly":
+		return t.AsRuleTargetInputRootly()
 	case "servicenow":
 		return t.AsRuleTargetInputServiceNow()
 	case "slack":

@@ -93,6 +93,42 @@ func TestExpandIntegrationSetting_Pagerduty(t *testing.T) {
 	}
 }
 
+// Integrations set by one secret send it under its API name and read back only its last characters.
+func TestSecretOnlySettings_RoundTrip(t *testing.T) {
+	for _, tc := range []struct {
+		block, apiType, secret, apiSecret string
+	}{
+		{"jira_service_management", "jira-service-management", "api_key", "apiKey"},
+		{"rootly", "rootly", "token", "token"},
+	} {
+		t.Run(tc.block, func(t *testing.T) {
+			got, diags := expandIntegrationSetting(testCtx, settingWith(t, tc.block, map[string]attr.Value{tc.secret: str("secret-1234")}))
+			if diags.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", diags)
+			}
+			if want := (map[string]any{"type": tc.apiType, tc.apiSecret: "secret-1234"}); !mapsEqual(got, want) {
+				t.Fatalf("got %v, want %v", got, want)
+			}
+
+			setting, diags := flattenIntegrationSetting(testCtx, map[string]interface{}{"type": tc.apiType, tc.apiSecret + "LastChars": "****1234"}, resource_notification_integration.SettingValue{})
+			if diags.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", diags)
+			}
+			object, diags := setting.ToObjectValue(testCtx)
+			if diags.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", diags)
+			}
+			block := object.Attributes()[tc.block].(basetypes.ObjectValue).Attributes()
+			if block[tc.secret] != writeOnlySecret {
+				t.Fatalf("got %v, want the write-only placeholder", block[tc.secret])
+			}
+			if !block[tc.secret+"_last_chars"].Equal(str("****1234")) {
+				t.Fatalf("got %v, want the last characters from the API", block[tc.secret+"_last_chars"])
+			}
+		})
+	}
+}
+
 func TestExpandIntegrationSetting_GrafanaIrmSendsUrl(t *testing.T) {
 	got, diags := expandIntegrationSetting(testCtx, settingWith(t, "grafana_irm", map[string]attr.Value{"url": str("https://grafana.example.com/hook")}))
 	if diags.HasError() {
@@ -460,6 +496,12 @@ func TestSchema_MarksSecretsWriteOnly(t *testing.T) {
 	}
 	if pagerduty["integration_key_last_chars"].(schema.StringAttribute).WriteOnly {
 		t.Fatal("integration_key_last_chars must not be write-only")
+	}
+	for block, secret := range map[string]string{"jira_service_management": "api_key", "rootly": "token"} {
+		attr := setting.Attributes[block].(schema.SingleNestedAttribute).Attributes[secret].(schema.StringAttribute)
+		if !attr.WriteOnly || !attr.Sensitive {
+			t.Fatalf("%s %s: writeOnly=%t sensitive=%t, want both", block, secret, attr.WriteOnly, attr.Sensitive)
+		}
 	}
 	if setting.Attributes["jira"].(schema.SingleNestedAttribute).Attributes["email"].(schema.StringAttribute).WriteOnly {
 		t.Fatal("jira email is not a secret")

@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261215.15.0+62496b6",
+    "version": "20261216.27.0+931dc90",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -13973,7 +13973,9 @@
                       "servicenow": "#/components/schemas/RuleTargetConfigServiceNow",
                       "google-chat": "#/components/schemas/RuleTargetConfigGoogleChat",
                       "squadcast": "#/components/schemas/RuleTargetConfigSquadcast",
-                      "jira": "#/components/schemas/RuleTargetConfigJira"
+                      "rootly": "#/components/schemas/RuleTargetConfigRootly",
+                      "jira": "#/components/schemas/RuleTargetConfigJira",
+                      "jira-service-management": "#/components/schemas/RuleTargetConfigJiraServiceManagement"
                     }
                   },
                   "required": [
@@ -14011,11 +14013,17 @@
                       "$ref": "#/components/schemas/RuleTargetConfigSquadcast"
                     },
                     {
+                      "$ref": "#/components/schemas/RuleTargetConfigRootly"
+                    },
+                    {
                       "$ref": "#/components/schemas/RuleTargetConfigJira"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RuleTargetConfigJiraServiceManagement"
                     }
                   ],
                   "errorMessage": {
-                    "discriminator": "value of tag \"type\" must be one of: slack, incident-io, email, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                    "discriminator": "value of tag \"type\" must be one of: slack, incident-io, email, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                   }
                 }
               }
@@ -14270,7 +14278,9 @@
                     "servicenow": "#/components/schemas/RuleTargetConfigServiceNow",
                     "google-chat": "#/components/schemas/RuleTargetConfigGoogleChat",
                     "squadcast": "#/components/schemas/RuleTargetConfigSquadcast",
-                    "jira": "#/components/schemas/RuleTargetConfigJira"
+                    "rootly": "#/components/schemas/RuleTargetConfigRootly",
+                    "jira": "#/components/schemas/RuleTargetConfigJira",
+                    "jira-service-management": "#/components/schemas/RuleTargetConfigJiraServiceManagement"
                   }
                 },
                 "required": [
@@ -14308,11 +14318,17 @@
                     "$ref": "#/components/schemas/RuleTargetConfigSquadcast"
                   },
                   {
+                    "$ref": "#/components/schemas/RuleTargetConfigRootly"
+                  },
+                  {
                     "$ref": "#/components/schemas/RuleTargetConfigJira"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RuleTargetConfigJiraServiceManagement"
                   }
                 ],
                 "errorMessage": {
-                  "discriminator": "value of tag \"type\" must be one of: slack, incident-io, email, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                  "discriminator": "value of tag \"type\" must be one of: slack, incident-io, email, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                 }
               }
             }
@@ -14477,7 +14493,9 @@
                 "servicenow": "#/components/schemas/NotificationIntegrationSettingServicenow",
                 "google-chat": "#/components/schemas/NotificationIntegrationSettingGoogleChat",
                 "squadcast": "#/components/schemas/NotificationIntegrationSettingSquadcast",
-                "jira": "#/components/schemas/NotificationIntegrationSettingJira"
+                "rootly": "#/components/schemas/NotificationIntegrationSettingRootly",
+                "jira": "#/components/schemas/NotificationIntegrationSettingJira",
+                "jira-service-management": "#/components/schemas/NotificationIntegrationSettingJiraServiceManagement"
               }
             },
             "required": [
@@ -14509,11 +14527,17 @@
                 "$ref": "#/components/schemas/NotificationIntegrationSettingSquadcast"
               },
               {
+                "$ref": "#/components/schemas/NotificationIntegrationSettingRootly"
+              },
+              {
                 "$ref": "#/components/schemas/NotificationIntegrationSettingJira"
+              },
+              {
+                "$ref": "#/components/schemas/NotificationIntegrationSettingJiraServiceManagement"
               }
             ],
             "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: incident-io, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+              "discriminator": "value of tag \"type\" must be one of: incident-io, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
             }
           },
           "tags": {
@@ -17858,7 +17882,9 @@
                 "servicenow": "#/components/schemas/RuleTargetConfigServiceNow",
                 "google-chat": "#/components/schemas/RuleTargetConfigGoogleChat",
                 "squadcast": "#/components/schemas/RuleTargetConfigSquadcast",
-                "jira": "#/components/schemas/RuleTargetConfigJira"
+                "rootly": "#/components/schemas/RuleTargetConfigRootly",
+                "jira": "#/components/schemas/RuleTargetConfigJira",
+                "jira-service-management": "#/components/schemas/RuleTargetConfigJiraServiceManagement"
               }
             },
             "required": [
@@ -17896,11 +17922,17 @@
                 "$ref": "#/components/schemas/RuleTargetConfigSquadcast"
               },
               {
+                "$ref": "#/components/schemas/RuleTargetConfigRootly"
+              },
+              {
                 "$ref": "#/components/schemas/RuleTargetConfigJira"
+              },
+              {
+                "$ref": "#/components/schemas/RuleTargetConfigJiraServiceManagement"
               }
             ],
             "errorMessage": {
-              "discriminator": "value of tag \"type\" must be one of: slack, incident-io, email, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+              "discriminator": "value of tag \"type\" must be one of: slack, incident-io, email, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
             }
           },
           "rateLimit": {
@@ -47893,6 +47925,34 @@
           }
         }
       },
+      "RuleTargetConfigRootly": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Rootly target backed by a configured Rootly integration.",
+            "enum": [
+              "rootly"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the Rootly integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Rootly integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
+          }
+        }
+      },
       "RuleTargetConfigJira": {
         "type": "object",
         "required": [
@@ -47933,6 +47993,34 @@
           "closedStatus": {
             "type": "string",
             "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
+          }
+        }
+      },
+      "RuleTargetConfigJiraServiceManagement": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId",
+          "integrationName"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.",
+            "enum": [
+              "jira-service-management"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "description": "Identifier of the Jira Service Management integration to use"
+          },
+          "integrationName": {
+            "type": "string",
+            "description": "Human readable name of the Jira Service Management integration"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/RenotifyConfig"
           }
         }
       },
@@ -48237,6 +48325,31 @@
           }
         }
       },
+      "RuleTargetInputRootly": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Rootly target backed by a configured Rootly integration.",
+            "enum": [
+              "rootly"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the Rootly integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
+          }
+        }
+      },
       "RuleTargetInputJira": {
         "type": "object",
         "required": [
@@ -48282,6 +48395,31 @@
             "minLength": 1,
             "maxLength": 250,
             "description": "Jira status the alert ticket is moved to when the alert resolves. Only takes effect when the rule delivers recovery transitions."
+          }
+        }
+      },
+      "RuleTargetInputJiraServiceManagement": {
+        "type": "object",
+        "required": [
+          "type",
+          "integrationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Jira Service Management target backed by a configured Jira Service Management integration. It creates an alert while the Tsuga alert fires and closes it on recovery.",
+            "enum": [
+              "jira-service-management"
+            ]
+          },
+          "integrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Identifier of the Jira Service Management integration to use"
+          },
+          "renotifyConfig": {
+            "$ref": "#/components/schemas/InputRenotifyConfig"
           }
         }
       },
@@ -53140,6 +53278,26 @@
           }
         }
       },
+      "NotificationIntegrationSettingRootly": {
+        "type": "object",
+        "required": [
+          "type",
+          "tokenLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Send alerts to a Rootly Generic Webhook alert source.",
+            "enum": [
+              "rootly"
+            ]
+          },
+          "tokenLastChars": {
+            "type": "string",
+            "description": "Redacted bearer token: only its last 4 characters, masked as `****1234`."
+          }
+        }
+      },
       "NotificationIntegrationSettingJira": {
         "type": "object",
         "required": [
@@ -53163,6 +53321,26 @@
           },
           "apiTokenLastChars": {
             "type": "string"
+          }
+        }
+      },
+      "NotificationIntegrationSettingJiraServiceManagement": {
+        "type": "object",
+        "required": [
+          "type",
+          "apiKeyLastChars"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Jira Service Management integration, which creates and closes alerts through an API integration.",
+            "enum": [
+              "jira-service-management"
+            ]
+          },
+          "apiKeyLastChars": {
+            "type": "string",
+            "description": "Redacted API key: only its last 4 characters, masked as `****1234`."
           }
         }
       },
@@ -53523,6 +53701,28 @@
           }
         }
       },
+      "InputNotificationIntegrationRootlySetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Send alerts to a Rootly Generic Webhook alert source.",
+            "enum": [
+              "rootly"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Bearer token of a Generic Webhook alert source in Rootly. Tsuga sends alerts to that source."
+          }
+        }
+      },
       "InputNotificationIntegrationJiraSetting": {
         "type": "object",
         "required": [
@@ -53562,6 +53762,28 @@
             "minLength": 1,
             "maxLength": 250,
             "description": "Atlassian API token minted for the account, used as the Basic auth password."
+          }
+        }
+      },
+      "InputNotificationIntegrationJiraServiceManagementSetting": {
+        "type": "object",
+        "required": [
+          "type",
+          "apiKey"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Jira Service Management integration, which creates and closes alerts through an API integration.",
+            "enum": [
+              "jira-service-management"
+            ]
+          },
+          "apiKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "API key of an API integration in Jira Service Management. Tsuga creates and closes alerts through that integration."
           }
         }
       },
@@ -72338,7 +72560,9 @@
                               "servicenow": "#/components/schemas/RuleTargetInputServiceNow",
                               "google-chat": "#/components/schemas/RuleTargetInputGoogleChat",
                               "squadcast": "#/components/schemas/RuleTargetInputSquadcast",
-                              "jira": "#/components/schemas/RuleTargetInputJira"
+                              "rootly": "#/components/schemas/RuleTargetInputRootly",
+                              "jira": "#/components/schemas/RuleTargetInputJira",
+                              "jira-service-management": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                             }
                           },
                           "required": [
@@ -72376,11 +72600,17 @@
                               "$ref": "#/components/schemas/RuleTargetInputSquadcast"
                             },
                             {
+                              "$ref": "#/components/schemas/RuleTargetInputRootly"
+                            },
+                            {
                               "$ref": "#/components/schemas/RuleTargetInputJira"
+                            },
+                            {
+                              "$ref": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                             }
                           ],
                           "errorMessage": {
-                            "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                            "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                           }
                         }
                       }
@@ -72775,7 +73005,9 @@
                               "servicenow": "#/components/schemas/RuleTargetInputServiceNow",
                               "google-chat": "#/components/schemas/RuleTargetInputGoogleChat",
                               "squadcast": "#/components/schemas/RuleTargetInputSquadcast",
-                              "jira": "#/components/schemas/RuleTargetInputJira"
+                              "rootly": "#/components/schemas/RuleTargetInputRootly",
+                              "jira": "#/components/schemas/RuleTargetInputJira",
+                              "jira-service-management": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                             }
                           },
                           "required": [
@@ -72813,11 +73045,17 @@
                               "$ref": "#/components/schemas/RuleTargetInputSquadcast"
                             },
                             {
+                              "$ref": "#/components/schemas/RuleTargetInputRootly"
+                            },
+                            {
                               "$ref": "#/components/schemas/RuleTargetInputJira"
+                            },
+                            {
+                              "$ref": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                             }
                           ],
                           "errorMessage": {
-                            "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                            "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                           }
                         }
                       }
@@ -73244,7 +73482,9 @@
                             "servicenow": "#/components/schemas/RuleTargetInputServiceNow",
                             "google-chat": "#/components/schemas/RuleTargetInputGoogleChat",
                             "squadcast": "#/components/schemas/RuleTargetInputSquadcast",
-                            "jira": "#/components/schemas/RuleTargetInputJira"
+                            "rootly": "#/components/schemas/RuleTargetInputRootly",
+                            "jira": "#/components/schemas/RuleTargetInputJira",
+                            "jira-service-management": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                           }
                         },
                         "required": [
@@ -73282,11 +73522,17 @@
                             "$ref": "#/components/schemas/RuleTargetInputSquadcast"
                           },
                           {
+                            "$ref": "#/components/schemas/RuleTargetInputRootly"
+                          },
+                          {
                             "$ref": "#/components/schemas/RuleTargetInputJira"
+                          },
+                          {
+                            "$ref": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                           }
                         ],
                         "errorMessage": {
-                          "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                          "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                         }
                       }
                     }
@@ -73601,7 +73847,9 @@
                             "servicenow": "#/components/schemas/RuleTargetInputServiceNow",
                             "google-chat": "#/components/schemas/RuleTargetInputGoogleChat",
                             "squadcast": "#/components/schemas/RuleTargetInputSquadcast",
-                            "jira": "#/components/schemas/RuleTargetInputJira"
+                            "rootly": "#/components/schemas/RuleTargetInputRootly",
+                            "jira": "#/components/schemas/RuleTargetInputJira",
+                            "jira-service-management": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                           }
                         },
                         "required": [
@@ -73639,11 +73887,17 @@
                             "$ref": "#/components/schemas/RuleTargetInputSquadcast"
                           },
                           {
+                            "$ref": "#/components/schemas/RuleTargetInputRootly"
+                          },
+                          {
                             "$ref": "#/components/schemas/RuleTargetInputJira"
+                          },
+                          {
+                            "$ref": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                           }
                         ],
                         "errorMessage": {
-                          "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                          "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                         }
                       }
                     }
@@ -73845,7 +74099,7 @@
         "tags": [
           "notification-integrations"
         ],
-        "description": "Lists notification destinations (integrations, contact points) such as PagerDuty, incident.io, Grafana IRM, Squadcast, ServiceNow, Jira, Microsoft Teams, Google Chat or webhooks. Slack integrations do not appear here because they are OAuth-based.",
+        "description": "Lists notification destinations (integrations, contact points) such as PagerDuty, incident.io, Grafana IRM, Squadcast, Rootly, ServiceNow, Jira, Jira Service Management, Microsoft Teams, Google Chat or webhooks. Slack integrations do not appear here because they are OAuth-based.",
         "parameters": [
           {
             "schema": {
@@ -73969,7 +74223,9 @@
                         "servicenow": "#/components/schemas/InputNotificationIntegrationServicenowSetting",
                         "google-chat": "#/components/schemas/InputNotificationIntegrationGoogleChatSetting",
                         "squadcast": "#/components/schemas/InputNotificationIntegrationSquadcastSetting",
-                        "jira": "#/components/schemas/InputNotificationIntegrationJiraSetting"
+                        "rootly": "#/components/schemas/InputNotificationIntegrationRootlySetting",
+                        "jira": "#/components/schemas/InputNotificationIntegrationJiraSetting",
+                        "jira-service-management": "#/components/schemas/InputNotificationIntegrationJiraServiceManagementSetting"
                       }
                     },
                     "required": [
@@ -74001,11 +74257,17 @@
                         "$ref": "#/components/schemas/InputNotificationIntegrationSquadcastSetting"
                       },
                       {
+                        "$ref": "#/components/schemas/InputNotificationIntegrationRootlySetting"
+                      },
+                      {
                         "$ref": "#/components/schemas/InputNotificationIntegrationJiraSetting"
+                      },
+                      {
+                        "$ref": "#/components/schemas/InputNotificationIntegrationJiraServiceManagementSetting"
                       }
                     ],
                     "errorMessage": {
-                      "discriminator": "value of tag \"type\" must be one of: incident-io, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                      "discriminator": "value of tag \"type\" must be one of: incident-io, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                     }
                   },
                   "tags": {
@@ -74258,7 +74520,9 @@
                         "servicenow": "#/components/schemas/InputNotificationIntegrationServicenowSettingUpdate",
                         "google-chat": "#/components/schemas/InputNotificationIntegrationGoogleChatSettingUpdate",
                         "squadcast": "#/components/schemas/InputNotificationIntegrationSquadcastSettingUpdate",
-                        "jira": "#/components/schemas/InputNotificationIntegrationJiraSettingUpdate"
+                        "rootly": "#/components/schemas/InputNotificationIntegrationRootlySetting",
+                        "jira": "#/components/schemas/InputNotificationIntegrationJiraSettingUpdate",
+                        "jira-service-management": "#/components/schemas/InputNotificationIntegrationJiraServiceManagementSetting"
                       }
                     },
                     "required": [
@@ -74290,11 +74554,17 @@
                         "$ref": "#/components/schemas/InputNotificationIntegrationSquadcastSettingUpdate"
                       },
                       {
+                        "$ref": "#/components/schemas/InputNotificationIntegrationRootlySetting"
+                      },
+                      {
                         "$ref": "#/components/schemas/InputNotificationIntegrationJiraSettingUpdate"
+                      },
+                      {
+                        "$ref": "#/components/schemas/InputNotificationIntegrationJiraServiceManagementSetting"
                       }
                     ],
                     "errorMessage": {
-                      "discriminator": "value of tag \"type\" must be one of: incident-io, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                      "discriminator": "value of tag \"type\" must be one of: incident-io, grafana-irm, pagerduty, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                     }
                   }
                 },
@@ -79148,7 +79418,9 @@
                         "servicenow": "#/components/schemas/RuleTargetInputServiceNow",
                         "google-chat": "#/components/schemas/RuleTargetInputGoogleChat",
                         "squadcast": "#/components/schemas/RuleTargetInputSquadcast",
-                        "jira": "#/components/schemas/RuleTargetInputJira"
+                        "rootly": "#/components/schemas/RuleTargetInputRootly",
+                        "jira": "#/components/schemas/RuleTargetInputJira",
+                        "jira-service-management": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                       }
                     },
                     "required": [
@@ -79186,11 +79458,17 @@
                         "$ref": "#/components/schemas/RuleTargetInputSquadcast"
                       },
                       {
+                        "$ref": "#/components/schemas/RuleTargetInputRootly"
+                      },
+                      {
                         "$ref": "#/components/schemas/RuleTargetInputJira"
+                      },
+                      {
+                        "$ref": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                       }
                     ],
                     "errorMessage": {
-                      "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                      "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                     }
                   },
                   "rateLimit": {
@@ -79344,7 +79622,9 @@
                         "servicenow": "#/components/schemas/RuleTargetInputServiceNow",
                         "google-chat": "#/components/schemas/RuleTargetInputGoogleChat",
                         "squadcast": "#/components/schemas/RuleTargetInputSquadcast",
-                        "jira": "#/components/schemas/RuleTargetInputJira"
+                        "rootly": "#/components/schemas/RuleTargetInputRootly",
+                        "jira": "#/components/schemas/RuleTargetInputJira",
+                        "jira-service-management": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                       }
                     },
                     "required": [
@@ -79382,11 +79662,17 @@
                         "$ref": "#/components/schemas/RuleTargetInputSquadcast"
                       },
                       {
+                        "$ref": "#/components/schemas/RuleTargetInputRootly"
+                      },
+                      {
                         "$ref": "#/components/schemas/RuleTargetInputJira"
+                      },
+                      {
+                        "$ref": "#/components/schemas/RuleTargetInputJiraServiceManagement"
                       }
                     ],
                     "errorMessage": {
-                      "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, jira"
+                      "discriminator": "value of tag \"type\" must be one of: slack, incident-io, pagerduty, email, grafana-irm, microsoft-teams, webhook, servicenow, google-chat, squadcast, rootly, jira, jira-service-management"
                     }
                   },
                   "rateLimit": {
