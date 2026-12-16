@@ -19,37 +19,37 @@ export interface ExportResult {
   variables: ExportVariable[];
   warnings: string[];
 }
-export type WasmSource = ArrayBuffer | Uint8Array<ArrayBuffer> | WebAssembly.Module;
+export type WasmSource = ArrayBuffer | Uint8Array<ArrayBuffer> | WebAssembly.Module | Response;
 export interface TerraformExporter {
   /** Pass the single public API resource object, without its data envelope. */
-  exportResource(type: ResourceType, resource: object | string, options?: ExportOptions): ExportResult;
-  /** Release the Go runtime. Calling this more than once is safe. */
+  exportResource(type: ResourceType, resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  /** Release every loaded Go runtime. Calling this more than once is safe. */
   close(): Promise<void>;
-  exportAdaptiveNotificationRule(resource: object | string, options?: ExportOptions): ExportResult;
-  exportCloudAccount(resource: object | string, options?: ExportOptions): ExportResult;
-  exportCustomRole(resource: object | string, options?: ExportOptions): ExportResult;
-  exportCustomUsageTag(resource: object | string, options?: ExportOptions): ExportResult;
-  exportDashboard(resource: object | string, options?: ExportOptions): ExportResult;
-  exportDashboardFolder(resource: object | string, options?: ExportOptions): ExportResult;
-  exportIngestionApiKey(resource: object | string, options?: ExportOptions): ExportResult;
-  exportMetricRoute(resource: object | string, options?: ExportOptions): ExportResult;
-  exportMonitor(resource: object | string, options?: ExportOptions): ExportResult;
-  exportMonitorFolder(resource: object | string, options?: ExportOptions): ExportResult;
-  exportNotificationIntegration(resource: object | string, options?: ExportOptions): ExportResult;
-  exportNotificationRule(resource: object | string, options?: ExportOptions): ExportResult;
-  exportNotificationSilence(resource: object | string, options?: ExportOptions): ExportResult;
-  exportOperationApiKey(resource: object | string, options?: ExportOptions): ExportResult;
-  exportRetentionPolicy(resource: object | string, options?: ExportOptions): ExportResult;
-  exportRoute(resource: object | string, options?: ExportOptions): ExportResult;
-  exportRumPublicToken(resource: object | string, options?: ExportOptions): ExportResult;
-  exportRumRoute(resource: object | string, options?: ExportOptions): ExportResult;
-  exportSamlConfig(resource: object | string, options?: ExportOptions): ExportResult;
-  exportSensitiveDataScannerRule(resource: object | string, options?: ExportOptions): ExportResult;
-  exportSlo(resource: object | string, options?: ExportOptions): ExportResult;
-  exportSpanRoute(resource: object | string, options?: ExportOptions): ExportResult;
-  exportTagPolicy(resource: object | string, options?: ExportOptions): ExportResult;
-  exportTeam(resource: object | string, options?: ExportOptions): ExportResult;
-  exportTeamMembership(resource: object | string, options?: ExportOptions): ExportResult;
+  exportAdaptiveNotificationRule(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportCloudAccount(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportCustomRole(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportCustomUsageTag(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportDashboard(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportDashboardFolder(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportIngestionApiKey(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportMetricRoute(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportMonitor(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportMonitorFolder(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportNotificationIntegration(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportNotificationRule(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportNotificationSilence(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportOperationApiKey(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportRetentionPolicy(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportRoute(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportRumPublicToken(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportRumRoute(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportSamlConfig(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportSensitiveDataScannerRule(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportSlo(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportSpanRoute(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportTagPolicy(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportTeam(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportTeamMembership(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
 }
-/** Loads an isolated Go runtime. Supply bytes/module to override the default WASM asset. */
-export declare function createTerraformExporter(source?: WasmSource): Promise<TerraformExporter>;
+/** Each resource type loads its own WASM lazily. Pass a loader to override the dist/wasm/<type>.wasm fetch, or one WasmSource (e.g. dist/terraform-export.wasm) to serve every type from a single instance. */
+export declare function createTerraformExporter(source?: ((resourceType: ResourceType) => WasmSource | Promise<WasmSource>) | WasmSource): Promise<TerraformExporter>;

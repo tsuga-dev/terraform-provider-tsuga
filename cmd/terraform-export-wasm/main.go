@@ -20,7 +20,7 @@ func exportJSON(input string) (output string) {
 	if err := json.Unmarshal([]byte(input), &request); err != nil {
 		return errorJSON("invalid export request: " + err.Error())
 	}
-	result, err := provider.ExportTerraform(context.Background(), request)
+	result, err := exportTerraform(context.Background(), request)
 	if err != nil {
 		return errorJSON(err.Error())
 	}

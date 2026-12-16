@@ -3,10 +3,10 @@ import {createTerraformExporter, type ExportResult, type ResourceType} from '../
 async function checkBindings() {
   const exporter = await createTerraformExporter();
   const resource = {id:'example', name:'Example', visibility:'public'};
-  const result: ExportResult = exporter.exportTeam(resource, {includeImport:true});
+  const result: ExportResult = await exporter.exportTeam(resource, {includeImport:true});
   const type: ResourceType = 'tsuga_dashboard';
-  exporter.exportResource(type, resource);
-  exporter.exportMonitor('{"id":"monitor"}');
+  await exporter.exportResource(type, resource);
+  await exporter.exportMonitor('{"id":"monitor"}');
   // @ts-expect-error An unknown provider resource must not typecheck.
   exporter.exportResource('tsuga_does_not_exist', resource);
   // @ts-expect-error Options must be typed.

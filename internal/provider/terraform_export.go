@@ -5,8 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"go/token"
 	"io"
 	"math/big"
+	"reflect"
+	"runtime"
 	"sort"
 	"strings"
 
@@ -47,15 +50,33 @@ type jsonResource interface {
 	readJSON(context.Context, io.Reader, *resource.ReadResponse)
 }
 
+func terraformTypeName(ctx context.Context, r resource.Resource) string {
+	var metadata resource.MetadataResponse
+	r.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "tsuga"}, &metadata)
+	return metadata.TypeName
+}
+
 func terraformExportResources(ctx context.Context) map[string]resource.Resource {
 	resources := make(map[string]resource.Resource)
 	for _, factory := range (&tsugaProvider{}).Resources(ctx) {
 		r := factory()
-		var metadata resource.MetadataResponse
-		r.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "tsuga"}, &metadata)
-		resources[metadata.TypeName] = r
+		resources[terraformTypeName(ctx, r)] = r
 	}
 	return resources
+}
+
+// TerraformResourceFactories maps each resource type to its constructor function name.
+func TerraformResourceFactories(ctx context.Context) (map[string]string, error) {
+	factories := make(map[string]string)
+	for _, factory := range (&tsugaProvider{}).Resources(ctx) {
+		name := runtime.FuncForPC(reflect.ValueOf(factory).Pointer()).Name()
+		name, ok := strings.CutPrefix(name, "terraform-provider-tsuga/internal/provider.")
+		if !ok || !token.IsIdentifier(name) {
+			return nil, fmt.Errorf("resource factory %q is not a package-level function", name)
+		}
+		factories[terraformTypeName(ctx, factory())] = name
+	}
+	return factories, nil
 }
 
 func TerraformResourceTypes(ctx context.Context) ([]string, error) {
@@ -72,6 +93,16 @@ func TerraformResourceTypes(ctx context.Context) ([]string, error) {
 }
 
 func ExportTerraform(ctx context.Context, req TerraformExportRequest) (TerraformExportResult, error) {
+	for _, factory := range (&tsugaProvider{}).Resources(ctx) {
+		if terraformTypeName(ctx, factory()) == req.ResourceType {
+			return ExportTerraformResource(ctx, factory, req)
+		}
+	}
+	return TerraformExportResult{Variables: []TerraformExportVariable{}, Warnings: []string{}}, fmt.Errorf("unsupported Terraform resource %q", req.ResourceType)
+}
+
+// ExportTerraformResource must not reference the full registry so linkers can drop other resources.
+func ExportTerraformResource(ctx context.Context, factory func() resource.Resource, req TerraformExportRequest) (TerraformExportResult, error) {
 	result := TerraformExportResult{Variables: []TerraformExportVariable{}, Warnings: []string{}}
 	name := req.ResourceName
 	if name == "" {
@@ -80,8 +111,8 @@ func ExportTerraform(ctx context.Context, req TerraformExportRequest) (Terraform
 	if !hclsyntax.ValidIdentifier(name) {
 		return result, fmt.Errorf("invalid Terraform resource name %q", name)
 	}
-	r, ok := terraformExportResources(ctx)[req.ResourceType].(jsonResource)
-	if !ok {
+	r, ok := factory().(jsonResource)
+	if !ok || terraformTypeName(ctx, r) != req.ResourceType {
 		return result, fmt.Errorf("unsupported Terraform resource %q", req.ResourceType)
 	}
 	var input map[string]json.RawMessage

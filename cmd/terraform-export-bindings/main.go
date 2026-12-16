@@ -19,12 +19,23 @@ func main() {
 }
 
 func generate() error {
-	if len(os.Args) != 2 {
-		return fmt.Errorf("usage: terraform-export-bindings OUTPUT_DIRECTORY")
+	if len(os.Args) != 3 {
+		return fmt.Errorf("usage: terraform-export-bindings OUTPUT_DIRECTORY FACTORIES_JSON")
 	}
 	directory := os.Args[1]
 	resources, err := provider.TerraformResourceTypes(context.Background())
 	if err != nil {
+		return err
+	}
+	factories, err := provider.TerraformResourceFactories(context.Background())
+	if err != nil {
+		return err
+	}
+	manifest, err := json.Marshal(factories)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(os.Args[2], manifest, 0644); err != nil {
 		return err
 	}
 	encoded, err := json.Marshal(resources)
@@ -62,11 +73,11 @@ export interface ExportResult {
   variables: ExportVariable[];
   warnings: string[];
 }
-export type WasmSource = ArrayBuffer | Uint8Array<ArrayBuffer> | WebAssembly.Module;
+export type WasmSource = ArrayBuffer | Uint8Array<ArrayBuffer> | WebAssembly.Module | Response;
 export interface TerraformExporter {
   /** Pass the single public API resource object, without its data envelope. */
-  exportResource(type: ResourceType, resource: object | string, options?: ExportOptions): ExportResult;
-  /** Release the Go runtime. Calling this more than once is safe. */
+  exportResource(type: ResourceType, resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  /** Release every loaded Go runtime. Calling this more than once is safe. */
   close(): Promise<void>;
 `)
 	for _, name := range resources {
@@ -76,10 +87,10 @@ export interface TerraformExporter {
 			method += strings.ToUpper(part[:1]) + part[1:]
 		}
 		fmt.Fprintf(&js, "    %s: (resource, options) => exportResource(%q, resource, options),\n", method, name)
-		fmt.Fprintf(&ts, "  %s(resource: object | string, options?: ExportOptions): ExportResult;\n", method)
+		fmt.Fprintf(&ts, "  %s(resource: object | string, options?: ExportOptions): Promise<ExportResult>;\n", method)
 	}
 	js.WriteString("  };\n}\n")
-	ts.WriteString("}\n/** Loads an isolated Go runtime. Supply bytes/module to override the default WASM asset. */\nexport declare function createTerraformExporter(source?: WasmSource): Promise<TerraformExporter>;\n")
+	ts.WriteString("}\n/** Each resource type loads its own WASM lazily. Pass a loader to override the dist/wasm/<type>.wasm fetch, or one WasmSource (e.g. dist/terraform-export.wasm) to serve every type from a single instance. */\nexport declare function createTerraformExporter(source?: ((resourceType: ResourceType) => WasmSource | Promise<WasmSource>) | WasmSource): Promise<TerraformExporter>;\n")
 	if err := os.MkdirAll(directory, 0755); err != nil {
 		return err
 	}

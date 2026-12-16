@@ -190,6 +190,10 @@ func TestTerraformExportFixtures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	factories, err := TerraformResourceFactories(context.Background())
+	if err != nil || len(factories) != len(names) {
+		t.Fatalf("factories %v, err %v; want one per %v", factories, err, names)
+	}
 	var actual []string
 	for name := range covered {
 		actual = append(actual, name)

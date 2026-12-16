@@ -10,7 +10,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/browser.js"
     },
-    "./terraform-export.wasm": "./dist/terraform-export.wasm"
+    "./terraform-export.wasm": "./dist/terraform-export.wasm",
+    "./wasm/*": "./dist/wasm/*"
   },
   "scripts": {
     "build": "node build.mjs",
