@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-16
+
 ### Added
 
 - `tsuga_notification_integration`: `setting.jira_service_management`, an integration with a Jira Service Management API integration, set by its write-only `api_key`; `api_key_last_chars` holds the key's last characters as the API returns them.
