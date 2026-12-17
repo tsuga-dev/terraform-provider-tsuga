@@ -34,9 +34,14 @@ go tool -modfile=tools/go.mod tfplugingen-framework generate resources \
 	--input ./provider-code-spec.json \
 	--output ./internal
 
-# tsuga_dashboard repeats nested shapes in every visualization: keep one Go type per shape.
-node ./tools/dedupe-generated-types.js ./internal/resource_dashboard/dashboard_resource_gen.go
-gofmt -w ./internal/resource_dashboard/dashboard_resource_gen.go
+# Resources repeat nested shapes (dashboard visualizations, monitor links...): keep one Go type per
+# shape. The Terraform export wasm compiles every resource, so each copy ships to browsers.
+# The hand-written code of notification rules and integrations names the per-target types it would merge.
+for gen in ./internal/resource_*/*_resource_gen.go; do
+	case "$gen" in */resource_notification_rule/* | */resource_notification_integration/*) continue ;; esac
+	node ./tools/dedupe-generated-types.js "$gen"
+	gofmt -w "$gen"
+done
 
 # Resources without hand-written code run on the shared CRUD runtime of internal/provider/crud_resource.go.
 go run -C tools ./gen-resources ../generator_config.yml ../public-open-api.json ../internal ../internal/provider/resources_gen.go

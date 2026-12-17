@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The provider binary is about 45% smaller (84 MB to 47 MB).
+
 ## [4.6.0] - 2026-12-16
 
 ### Added

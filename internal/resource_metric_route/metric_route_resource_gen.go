@@ -361,9 +361,9 @@ func MetricRouteResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 										},
-										CustomType: MapperTagsType{
+										CustomType: CreatorTagsType{
 											ObjectType: types.ObjectType{
-												AttrTypes: MapperTagsValue{}.AttributeTypes(ctx),
+												AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 											},
 										},
 									},
@@ -475,9 +475,9 @@ func MetricRouteResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 										},
-										CustomType: ParseAttributeTagsType{
+										CustomType: CreatorTagsType{
 											ObjectType: types.ObjectType{
-												AttrTypes: ParseAttributeTagsValue{}.AttributeTypes(ctx),
+												AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 											},
 										},
 									},
@@ -4220,7 +4220,7 @@ func (v MapperValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 		AttrTypes: MapperParamsValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["tags"] = basetypes.ListType{
-		ElemType: MapperTagsValue{}.Type(ctx),
+		ElemType: CreatorTagsValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["updated_at"] = basetypes.StringType{}.TerraformType(ctx)
 
@@ -4321,9 +4321,9 @@ func (v MapperValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	}
 
 	tags := types.ListValueMust(
-		MapperTagsType{
+		CreatorTagsType{
 			basetypes.ObjectType{
-				AttrTypes: MapperTagsValue{}.AttributeTypes(ctx),
+				AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Tags.Elements(),
@@ -4331,9 +4331,9 @@ func (v MapperValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 
 	if v.Tags.IsNull() {
 		tags = types.ListNull(
-			MapperTagsType{
+			CreatorTagsType{
 				basetypes.ObjectType{
-					AttrTypes: MapperTagsValue{}.AttributeTypes(ctx),
+					AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -4341,9 +4341,9 @@ func (v MapperValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 
 	if v.Tags.IsUnknown() {
 		tags = types.ListUnknown(
-			MapperTagsType{
+			CreatorTagsType{
 				basetypes.ObjectType{
-					AttrTypes: MapperTagsValue{}.AttributeTypes(ctx),
+					AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -4356,7 +4356,7 @@ func (v MapperValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 			AttrTypes: MapperParamsValue{}.AttributeTypes(ctx),
 		},
 		"tags": basetypes.ListType{
-			ElemType: MapperTagsValue{}.Type(ctx),
+			ElemType: CreatorTagsValue{}.Type(ctx),
 		},
 		"updated_at": basetypes.StringType{},
 	}
@@ -4436,7 +4436,7 @@ func (v MapperValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 			AttrTypes: MapperParamsValue{}.AttributeTypes(ctx),
 		},
 		"tags": basetypes.ListType{
-			ElemType: MapperTagsValue{}.Type(ctx),
+			ElemType: CreatorTagsValue{}.Type(ctx),
 		},
 		"updated_at": basetypes.StringType{},
 	}
@@ -5641,385 +5641,6 @@ func (v AttributesValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 	}
 }
 
-var _ basetypes.ObjectTypable = MapperTagsType{}
-
-type MapperTagsType struct {
-	basetypes.ObjectType
-}
-
-func (t MapperTagsType) Equal(o attr.Type) bool {
-	other, ok := o.(MapperTagsType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t MapperTagsType) String() string {
-	return "MapperTagsType"
-}
-
-func (t MapperTagsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	keyAttribute, ok := attributes["key"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`key is missing from object`)
-
-		return nil, diags
-	}
-
-	keyVal, ok := keyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`key expected to be basetypes.StringValue, was: %T`, keyAttribute))
-	}
-
-	valueAttribute, ok := attributes["value"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`value is missing from object`)
-
-		return nil, diags
-	}
-
-	valueVal, ok := valueAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`value expected to be basetypes.StringValue, was: %T`, valueAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return MapperTagsValue{
-		Key:   keyVal,
-		Value: valueVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewMapperTagsValueNull() MapperTagsValue {
-	return MapperTagsValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewMapperTagsValueUnknown() MapperTagsValue {
-	return MapperTagsValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewMapperTagsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (MapperTagsValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing MapperTagsValue Attribute Value",
-				"While creating a MapperTagsValue value, a missing attribute value was detected. "+
-					"A MapperTagsValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("MapperTagsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid MapperTagsValue Attribute Type",
-				"While creating a MapperTagsValue value, an invalid attribute value was detected. "+
-					"A MapperTagsValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("MapperTagsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("MapperTagsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra MapperTagsValue Attribute Value",
-				"While creating a MapperTagsValue value, an extra attribute value was detected. "+
-					"A MapperTagsValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra MapperTagsValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewMapperTagsValueUnknown(), diags
-	}
-
-	keyAttribute, ok := attributes["key"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`key is missing from object`)
-
-		return NewMapperTagsValueUnknown(), diags
-	}
-
-	keyVal, ok := keyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`key expected to be basetypes.StringValue, was: %T`, keyAttribute))
-	}
-
-	valueAttribute, ok := attributes["value"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`value is missing from object`)
-
-		return NewMapperTagsValueUnknown(), diags
-	}
-
-	valueVal, ok := valueAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`value expected to be basetypes.StringValue, was: %T`, valueAttribute))
-	}
-
-	if diags.HasError() {
-		return NewMapperTagsValueUnknown(), diags
-	}
-
-	return MapperTagsValue{
-		Key:   keyVal,
-		Value: valueVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewMapperTagsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) MapperTagsValue {
-	object, diags := NewMapperTagsValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewMapperTagsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t MapperTagsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewMapperTagsValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewMapperTagsValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewMapperTagsValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewMapperTagsValueMust(MapperTagsValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t MapperTagsType) ValueType(ctx context.Context) attr.Value {
-	return MapperTagsValue{}
-}
-
-var _ basetypes.ObjectValuable = MapperTagsValue{}
-
-type MapperTagsValue struct {
-	Key   basetypes.StringValue `tfsdk:"key"`
-	Value basetypes.StringValue `tfsdk:"value"`
-	state attr.ValueState
-}
-
-func (v MapperTagsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["key"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["value"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Key.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["key"] = val
-
-		val, err = v.Value.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["value"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v MapperTagsValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v MapperTagsValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v MapperTagsValue) String() string {
-	return "MapperTagsValue"
-}
-
-func (v MapperTagsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"key":   basetypes.StringType{},
-		"value": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"key":   v.Key,
-			"value": v.Value,
-		})
-
-	return objVal, diags
-}
-
-func (v MapperTagsValue) Equal(o attr.Value) bool {
-	other, ok := o.(MapperTagsValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Key.Equal(other.Key) {
-		return false
-	}
-
-	if !v.Value.Equal(other.Value) {
-		return false
-	}
-
-	return true
-}
-
-func (v MapperTagsValue) Type(ctx context.Context) attr.Type {
-	return MapperTagsType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v MapperTagsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"key":   basetypes.StringType{},
-		"value": basetypes.StringType{},
-	}
-}
-
 var _ basetypes.ObjectTypable = ParseAttributeType{}
 
 type ParseAttributeType struct {
@@ -6404,7 +6025,7 @@ func (v ParseAttributeValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 		AttrTypes: ParseAttributeParamsValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["tags"] = basetypes.ListType{
-		ElemType: ParseAttributeTagsValue{}.Type(ctx),
+		ElemType: CreatorTagsValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["updated_at"] = basetypes.StringType{}.TerraformType(ctx)
 
@@ -6505,9 +6126,9 @@ func (v ParseAttributeValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 	}
 
 	tags := types.ListValueMust(
-		ParseAttributeTagsType{
+		CreatorTagsType{
 			basetypes.ObjectType{
-				AttrTypes: ParseAttributeTagsValue{}.AttributeTypes(ctx),
+				AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Tags.Elements(),
@@ -6515,9 +6136,9 @@ func (v ParseAttributeValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Tags.IsNull() {
 		tags = types.ListNull(
-			ParseAttributeTagsType{
+			CreatorTagsType{
 				basetypes.ObjectType{
-					AttrTypes: ParseAttributeTagsValue{}.AttributeTypes(ctx),
+					AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -6525,9 +6146,9 @@ func (v ParseAttributeValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Tags.IsUnknown() {
 		tags = types.ListUnknown(
-			ParseAttributeTagsType{
+			CreatorTagsType{
 				basetypes.ObjectType{
-					AttrTypes: ParseAttributeTagsValue{}.AttributeTypes(ctx),
+					AttrTypes: CreatorTagsValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -6540,7 +6161,7 @@ func (v ParseAttributeValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			AttrTypes: ParseAttributeParamsValue{}.AttributeTypes(ctx),
 		},
 		"tags": basetypes.ListType{
-			ElemType: ParseAttributeTagsValue{}.Type(ctx),
+			ElemType: CreatorTagsValue{}.Type(ctx),
 		},
 		"updated_at": basetypes.StringType{},
 	}
@@ -6620,7 +6241,7 @@ func (v ParseAttributeValue) AttributeTypes(ctx context.Context) map[string]attr
 			AttrTypes: ParseAttributeParamsValue{}.AttributeTypes(ctx),
 		},
 		"tags": basetypes.ListType{
-			ElemType: ParseAttributeTagsValue{}.Type(ctx),
+			ElemType: CreatorTagsValue{}.Type(ctx),
 		},
 		"updated_at": basetypes.StringType{},
 	}
@@ -7174,385 +6795,6 @@ func (v ParseAttributeParamsValue) AttributeTypes(ctx context.Context) map[strin
 			ElemType: types.StringType,
 		},
 		"subtype": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = ParseAttributeTagsType{}
-
-type ParseAttributeTagsType struct {
-	basetypes.ObjectType
-}
-
-func (t ParseAttributeTagsType) Equal(o attr.Type) bool {
-	other, ok := o.(ParseAttributeTagsType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t ParseAttributeTagsType) String() string {
-	return "ParseAttributeTagsType"
-}
-
-func (t ParseAttributeTagsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	keyAttribute, ok := attributes["key"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`key is missing from object`)
-
-		return nil, diags
-	}
-
-	keyVal, ok := keyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`key expected to be basetypes.StringValue, was: %T`, keyAttribute))
-	}
-
-	valueAttribute, ok := attributes["value"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`value is missing from object`)
-
-		return nil, diags
-	}
-
-	valueVal, ok := valueAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`value expected to be basetypes.StringValue, was: %T`, valueAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return ParseAttributeTagsValue{
-		Key:   keyVal,
-		Value: valueVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewParseAttributeTagsValueNull() ParseAttributeTagsValue {
-	return ParseAttributeTagsValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewParseAttributeTagsValueUnknown() ParseAttributeTagsValue {
-	return ParseAttributeTagsValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewParseAttributeTagsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ParseAttributeTagsValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing ParseAttributeTagsValue Attribute Value",
-				"While creating a ParseAttributeTagsValue value, a missing attribute value was detected. "+
-					"A ParseAttributeTagsValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ParseAttributeTagsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid ParseAttributeTagsValue Attribute Type",
-				"While creating a ParseAttributeTagsValue value, an invalid attribute value was detected. "+
-					"A ParseAttributeTagsValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ParseAttributeTagsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("ParseAttributeTagsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra ParseAttributeTagsValue Attribute Value",
-				"While creating a ParseAttributeTagsValue value, an extra attribute value was detected. "+
-					"A ParseAttributeTagsValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra ParseAttributeTagsValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewParseAttributeTagsValueUnknown(), diags
-	}
-
-	keyAttribute, ok := attributes["key"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`key is missing from object`)
-
-		return NewParseAttributeTagsValueUnknown(), diags
-	}
-
-	keyVal, ok := keyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`key expected to be basetypes.StringValue, was: %T`, keyAttribute))
-	}
-
-	valueAttribute, ok := attributes["value"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`value is missing from object`)
-
-		return NewParseAttributeTagsValueUnknown(), diags
-	}
-
-	valueVal, ok := valueAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`value expected to be basetypes.StringValue, was: %T`, valueAttribute))
-	}
-
-	if diags.HasError() {
-		return NewParseAttributeTagsValueUnknown(), diags
-	}
-
-	return ParseAttributeTagsValue{
-		Key:   keyVal,
-		Value: valueVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewParseAttributeTagsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ParseAttributeTagsValue {
-	object, diags := NewParseAttributeTagsValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewParseAttributeTagsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t ParseAttributeTagsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewParseAttributeTagsValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewParseAttributeTagsValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewParseAttributeTagsValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewParseAttributeTagsValueMust(ParseAttributeTagsValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t ParseAttributeTagsType) ValueType(ctx context.Context) attr.Value {
-	return ParseAttributeTagsValue{}
-}
-
-var _ basetypes.ObjectValuable = ParseAttributeTagsValue{}
-
-type ParseAttributeTagsValue struct {
-	Key   basetypes.StringValue `tfsdk:"key"`
-	Value basetypes.StringValue `tfsdk:"value"`
-	state attr.ValueState
-}
-
-func (v ParseAttributeTagsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["key"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["value"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Key.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["key"] = val
-
-		val, err = v.Value.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["value"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v ParseAttributeTagsValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v ParseAttributeTagsValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v ParseAttributeTagsValue) String() string {
-	return "ParseAttributeTagsValue"
-}
-
-func (v ParseAttributeTagsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"key":   basetypes.StringType{},
-		"value": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"key":   v.Key,
-			"value": v.Value,
-		})
-
-	return objVal, diags
-}
-
-func (v ParseAttributeTagsValue) Equal(o attr.Value) bool {
-	other, ok := o.(ParseAttributeTagsValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Key.Equal(other.Key) {
-		return false
-	}
-
-	if !v.Value.Equal(other.Value) {
-		return false
-	}
-
-	return true
-}
-
-func (v ParseAttributeTagsValue) Type(ctx context.Context) attr.Type {
-	return ParseAttributeTagsType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v ParseAttributeTagsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"key":   basetypes.StringType{},
-		"value": basetypes.StringType{},
 	}
 }
 

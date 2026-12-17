@@ -81,9 +81,9 @@ func SensitiveDataScannerRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"no_action": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{},
-								CustomType: LogsConfigNoActionType{
+								CustomType: LogsConfigHashType{
 									ObjectType: types.ObjectType{
-										AttrTypes: LogsConfigNoActionValue{}.AttributeTypes(ctx),
+										AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 									},
 								},
 								Optional: true,
@@ -176,27 +176,27 @@ func SensitiveDataScannerRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 								},
-								CustomType: SpansConfigFullRedactType{
+								CustomType: LogsConfigFullRedactType{
 									ObjectType: types.ObjectType{
-										AttrTypes: SpansConfigFullRedactValue{}.AttributeTypes(ctx),
+										AttrTypes: LogsConfigFullRedactValue{}.AttributeTypes(ctx),
 									},
 								},
 								Optional: true,
 							},
 							"hash": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{},
-								CustomType: SpansConfigHashType{
+								CustomType: LogsConfigHashType{
 									ObjectType: types.ObjectType{
-										AttrTypes: SpansConfigHashValue{}.AttributeTypes(ctx),
+										AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 									},
 								},
 								Optional: true,
 							},
 							"no_action": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{},
-								CustomType: SpansConfigNoActionType{
+								CustomType: LogsConfigHashType{
 									ObjectType: types.ObjectType{
-										AttrTypes: SpansConfigNoActionValue{}.AttributeTypes(ctx),
+										AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 									},
 								},
 								Optional: true,
@@ -1025,7 +1025,7 @@ func (v LogsConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["no_action"] = basetypes.ObjectType{
-		AttrTypes: LogsConfigNoActionValue{}.AttributeTypes(ctx),
+		AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["partial_redact"] = basetypes.ObjectType{
 		AttrTypes: LogsConfigPartialRedactValue{}.AttributeTypes(ctx),
@@ -1144,19 +1144,19 @@ func (v LogsConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if v.NoAction.IsNull() {
 		noAction = types.ObjectNull(
-			LogsConfigNoActionValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.NoAction.IsUnknown() {
 		noAction = types.ObjectUnknown(
-			LogsConfigNoActionValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.NoAction.IsNull() && !v.NoAction.IsUnknown() {
 		noAction = types.ObjectValueMust(
-			LogsConfigNoActionValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 			v.NoAction.Attributes(),
 		)
 	}
@@ -1190,7 +1190,7 @@ func (v LogsConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"no_action": basetypes.ObjectType{
-			AttrTypes: LogsConfigNoActionValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"partial_redact": basetypes.ObjectType{
 			AttrTypes: LogsConfigPartialRedactValue{}.AttributeTypes(ctx),
@@ -1268,7 +1268,7 @@ func (v LogsConfigValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"no_action": basetypes.ObjectType{
-			AttrTypes: LogsConfigNoActionValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"partial_redact": basetypes.ObjectType{
 			AttrTypes: LogsConfigPartialRedactValue{}.AttributeTypes(ctx),
@@ -1857,266 +1857,6 @@ func (v LogsConfigHashValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v LogsConfigHashValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{}
-}
-
-var _ basetypes.ObjectTypable = LogsConfigNoActionType{}
-
-type LogsConfigNoActionType struct {
-	basetypes.ObjectType
-}
-
-func (t LogsConfigNoActionType) Equal(o attr.Type) bool {
-	other, ok := o.(LogsConfigNoActionType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t LogsConfigNoActionType) String() string {
-	return "LogsConfigNoActionType"
-}
-
-func (t LogsConfigNoActionType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return LogsConfigNoActionValue{
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewLogsConfigNoActionValueNull() LogsConfigNoActionValue {
-	return LogsConfigNoActionValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewLogsConfigNoActionValueUnknown() LogsConfigNoActionValue {
-	return LogsConfigNoActionValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewLogsConfigNoActionValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (LogsConfigNoActionValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing LogsConfigNoActionValue Attribute Value",
-				"While creating a LogsConfigNoActionValue value, a missing attribute value was detected. "+
-					"A LogsConfigNoActionValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("LogsConfigNoActionValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid LogsConfigNoActionValue Attribute Type",
-				"While creating a LogsConfigNoActionValue value, an invalid attribute value was detected. "+
-					"A LogsConfigNoActionValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("LogsConfigNoActionValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("LogsConfigNoActionValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra LogsConfigNoActionValue Attribute Value",
-				"While creating a LogsConfigNoActionValue value, an extra attribute value was detected. "+
-					"A LogsConfigNoActionValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra LogsConfigNoActionValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewLogsConfigNoActionValueUnknown(), diags
-	}
-
-	if diags.HasError() {
-		return NewLogsConfigNoActionValueUnknown(), diags
-	}
-
-	return LogsConfigNoActionValue{
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewLogsConfigNoActionValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) LogsConfigNoActionValue {
-	object, diags := NewLogsConfigNoActionValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewLogsConfigNoActionValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t LogsConfigNoActionType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewLogsConfigNoActionValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewLogsConfigNoActionValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewLogsConfigNoActionValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewLogsConfigNoActionValueMust(LogsConfigNoActionValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t LogsConfigNoActionType) ValueType(ctx context.Context) attr.Value {
-	return LogsConfigNoActionValue{}
-}
-
-var _ basetypes.ObjectValuable = LogsConfigNoActionValue{}
-
-type LogsConfigNoActionValue struct {
-	state attr.ValueState
-}
-
-func (v LogsConfigNoActionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 0)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 0)
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v LogsConfigNoActionValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v LogsConfigNoActionValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v LogsConfigNoActionValue) String() string {
-	return "LogsConfigNoActionValue"
-}
-
-func (v LogsConfigNoActionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{})
-
-	return objVal, diags
-}
-
-func (v LogsConfigNoActionValue) Equal(o attr.Value) bool {
-	other, ok := o.(LogsConfigNoActionValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	return true
-}
-
-func (v LogsConfigNoActionValue) Type(ctx context.Context) attr.Type {
-	return LogsConfigNoActionType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v LogsConfigNoActionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{}
 }
 
@@ -3245,13 +2985,13 @@ func (v SpansConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	var err error
 
 	attrTypes["full_redact"] = basetypes.ObjectType{
-		AttrTypes: SpansConfigFullRedactValue{}.AttributeTypes(ctx),
+		AttrTypes: LogsConfigFullRedactValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["hash"] = basetypes.ObjectType{
-		AttrTypes: SpansConfigHashValue{}.AttributeTypes(ctx),
+		AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["no_action"] = basetypes.ObjectType{
-		AttrTypes: SpansConfigNoActionValue{}.AttributeTypes(ctx),
+		AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["partial_redact"] = basetypes.ObjectType{
 		AttrTypes: SpansConfigPartialRedactValue{}.AttributeTypes(ctx),
@@ -3328,19 +3068,19 @@ func (v SpansConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 
 	if v.FullRedact.IsNull() {
 		fullRedact = types.ObjectNull(
-			SpansConfigFullRedactValue{}.AttributeTypes(ctx),
+			LogsConfigFullRedactValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.FullRedact.IsUnknown() {
 		fullRedact = types.ObjectUnknown(
-			SpansConfigFullRedactValue{}.AttributeTypes(ctx),
+			LogsConfigFullRedactValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.FullRedact.IsNull() && !v.FullRedact.IsUnknown() {
 		fullRedact = types.ObjectValueMust(
-			SpansConfigFullRedactValue{}.AttributeTypes(ctx),
+			LogsConfigFullRedactValue{}.AttributeTypes(ctx),
 			v.FullRedact.Attributes(),
 		)
 	}
@@ -3349,19 +3089,19 @@ func (v SpansConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 
 	if v.Hash.IsNull() {
 		hash = types.ObjectNull(
-			SpansConfigHashValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Hash.IsUnknown() {
 		hash = types.ObjectUnknown(
-			SpansConfigHashValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Hash.IsNull() && !v.Hash.IsUnknown() {
 		hash = types.ObjectValueMust(
-			SpansConfigHashValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 			v.Hash.Attributes(),
 		)
 	}
@@ -3370,19 +3110,19 @@ func (v SpansConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 
 	if v.NoAction.IsNull() {
 		noAction = types.ObjectNull(
-			SpansConfigNoActionValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.NoAction.IsUnknown() {
 		noAction = types.ObjectUnknown(
-			SpansConfigNoActionValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.NoAction.IsNull() && !v.NoAction.IsUnknown() {
 		noAction = types.ObjectValueMust(
-			SpansConfigNoActionValue{}.AttributeTypes(ctx),
+			LogsConfigHashValue{}.AttributeTypes(ctx),
 			v.NoAction.Attributes(),
 		)
 	}
@@ -3410,13 +3150,13 @@ func (v SpansConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 
 	attributeTypes := map[string]attr.Type{
 		"full_redact": basetypes.ObjectType{
-			AttrTypes: SpansConfigFullRedactValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigFullRedactValue{}.AttributeTypes(ctx),
 		},
 		"hash": basetypes.ObjectType{
-			AttrTypes: SpansConfigHashValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"no_action": basetypes.ObjectType{
-			AttrTypes: SpansConfigNoActionValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"partial_redact": basetypes.ObjectType{
 			AttrTypes: SpansConfigPartialRedactValue{}.AttributeTypes(ctx),
@@ -3488,862 +3228,18 @@ func (v SpansConfigValue) Type(ctx context.Context) attr.Type {
 func (v SpansConfigValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"full_redact": basetypes.ObjectType{
-			AttrTypes: SpansConfigFullRedactValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigFullRedactValue{}.AttributeTypes(ctx),
 		},
 		"hash": basetypes.ObjectType{
-			AttrTypes: SpansConfigHashValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"no_action": basetypes.ObjectType{
-			AttrTypes: SpansConfigNoActionValue{}.AttributeTypes(ctx),
+			AttrTypes: LogsConfigHashValue{}.AttributeTypes(ctx),
 		},
 		"partial_redact": basetypes.ObjectType{
 			AttrTypes: SpansConfigPartialRedactValue{}.AttributeTypes(ctx),
 		},
 	}
-}
-
-var _ basetypes.ObjectTypable = SpansConfigFullRedactType{}
-
-type SpansConfigFullRedactType struct {
-	basetypes.ObjectType
-}
-
-func (t SpansConfigFullRedactType) Equal(o attr.Type) bool {
-	other, ok := o.(SpansConfigFullRedactType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t SpansConfigFullRedactType) String() string {
-	return "SpansConfigFullRedactType"
-}
-
-func (t SpansConfigFullRedactType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	placeholderAttribute, ok := attributes["placeholder"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`placeholder is missing from object`)
-
-		return nil, diags
-	}
-
-	placeholderVal, ok := placeholderAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`placeholder expected to be basetypes.StringValue, was: %T`, placeholderAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return SpansConfigFullRedactValue{
-		Placeholder: placeholderVal,
-		state:       attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSpansConfigFullRedactValueNull() SpansConfigFullRedactValue {
-	return SpansConfigFullRedactValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewSpansConfigFullRedactValueUnknown() SpansConfigFullRedactValue {
-	return SpansConfigFullRedactValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewSpansConfigFullRedactValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SpansConfigFullRedactValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing SpansConfigFullRedactValue Attribute Value",
-				"While creating a SpansConfigFullRedactValue value, a missing attribute value was detected. "+
-					"A SpansConfigFullRedactValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SpansConfigFullRedactValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid SpansConfigFullRedactValue Attribute Type",
-				"While creating a SpansConfigFullRedactValue value, an invalid attribute value was detected. "+
-					"A SpansConfigFullRedactValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SpansConfigFullRedactValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("SpansConfigFullRedactValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra SpansConfigFullRedactValue Attribute Value",
-				"While creating a SpansConfigFullRedactValue value, an extra attribute value was detected. "+
-					"A SpansConfigFullRedactValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra SpansConfigFullRedactValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewSpansConfigFullRedactValueUnknown(), diags
-	}
-
-	placeholderAttribute, ok := attributes["placeholder"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`placeholder is missing from object`)
-
-		return NewSpansConfigFullRedactValueUnknown(), diags
-	}
-
-	placeholderVal, ok := placeholderAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`placeholder expected to be basetypes.StringValue, was: %T`, placeholderAttribute))
-	}
-
-	if diags.HasError() {
-		return NewSpansConfigFullRedactValueUnknown(), diags
-	}
-
-	return SpansConfigFullRedactValue{
-		Placeholder: placeholderVal,
-		state:       attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSpansConfigFullRedactValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SpansConfigFullRedactValue {
-	object, diags := NewSpansConfigFullRedactValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewSpansConfigFullRedactValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t SpansConfigFullRedactType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewSpansConfigFullRedactValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewSpansConfigFullRedactValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewSpansConfigFullRedactValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewSpansConfigFullRedactValueMust(SpansConfigFullRedactValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t SpansConfigFullRedactType) ValueType(ctx context.Context) attr.Value {
-	return SpansConfigFullRedactValue{}
-}
-
-var _ basetypes.ObjectValuable = SpansConfigFullRedactValue{}
-
-type SpansConfigFullRedactValue struct {
-	Placeholder basetypes.StringValue `tfsdk:"placeholder"`
-	state       attr.ValueState
-}
-
-func (v SpansConfigFullRedactValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 1)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["placeholder"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 1)
-
-		val, err = v.Placeholder.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["placeholder"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v SpansConfigFullRedactValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v SpansConfigFullRedactValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v SpansConfigFullRedactValue) String() string {
-	return "SpansConfigFullRedactValue"
-}
-
-func (v SpansConfigFullRedactValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"placeholder": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"placeholder": v.Placeholder,
-		})
-
-	return objVal, diags
-}
-
-func (v SpansConfigFullRedactValue) Equal(o attr.Value) bool {
-	other, ok := o.(SpansConfigFullRedactValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Placeholder.Equal(other.Placeholder) {
-		return false
-	}
-
-	return true
-}
-
-func (v SpansConfigFullRedactValue) Type(ctx context.Context) attr.Type {
-	return SpansConfigFullRedactType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v SpansConfigFullRedactValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"placeholder": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = SpansConfigHashType{}
-
-type SpansConfigHashType struct {
-	basetypes.ObjectType
-}
-
-func (t SpansConfigHashType) Equal(o attr.Type) bool {
-	other, ok := o.(SpansConfigHashType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t SpansConfigHashType) String() string {
-	return "SpansConfigHashType"
-}
-
-func (t SpansConfigHashType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return SpansConfigHashValue{
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSpansConfigHashValueNull() SpansConfigHashValue {
-	return SpansConfigHashValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewSpansConfigHashValueUnknown() SpansConfigHashValue {
-	return SpansConfigHashValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewSpansConfigHashValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SpansConfigHashValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing SpansConfigHashValue Attribute Value",
-				"While creating a SpansConfigHashValue value, a missing attribute value was detected. "+
-					"A SpansConfigHashValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SpansConfigHashValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid SpansConfigHashValue Attribute Type",
-				"While creating a SpansConfigHashValue value, an invalid attribute value was detected. "+
-					"A SpansConfigHashValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SpansConfigHashValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("SpansConfigHashValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra SpansConfigHashValue Attribute Value",
-				"While creating a SpansConfigHashValue value, an extra attribute value was detected. "+
-					"A SpansConfigHashValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra SpansConfigHashValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewSpansConfigHashValueUnknown(), diags
-	}
-
-	if diags.HasError() {
-		return NewSpansConfigHashValueUnknown(), diags
-	}
-
-	return SpansConfigHashValue{
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSpansConfigHashValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SpansConfigHashValue {
-	object, diags := NewSpansConfigHashValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewSpansConfigHashValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t SpansConfigHashType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewSpansConfigHashValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewSpansConfigHashValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewSpansConfigHashValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewSpansConfigHashValueMust(SpansConfigHashValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t SpansConfigHashType) ValueType(ctx context.Context) attr.Value {
-	return SpansConfigHashValue{}
-}
-
-var _ basetypes.ObjectValuable = SpansConfigHashValue{}
-
-type SpansConfigHashValue struct {
-	state attr.ValueState
-}
-
-func (v SpansConfigHashValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 0)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 0)
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v SpansConfigHashValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v SpansConfigHashValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v SpansConfigHashValue) String() string {
-	return "SpansConfigHashValue"
-}
-
-func (v SpansConfigHashValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{})
-
-	return objVal, diags
-}
-
-func (v SpansConfigHashValue) Equal(o attr.Value) bool {
-	other, ok := o.(SpansConfigHashValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	return true
-}
-
-func (v SpansConfigHashValue) Type(ctx context.Context) attr.Type {
-	return SpansConfigHashType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v SpansConfigHashValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{}
-}
-
-var _ basetypes.ObjectTypable = SpansConfigNoActionType{}
-
-type SpansConfigNoActionType struct {
-	basetypes.ObjectType
-}
-
-func (t SpansConfigNoActionType) Equal(o attr.Type) bool {
-	other, ok := o.(SpansConfigNoActionType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t SpansConfigNoActionType) String() string {
-	return "SpansConfigNoActionType"
-}
-
-func (t SpansConfigNoActionType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return SpansConfigNoActionValue{
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSpansConfigNoActionValueNull() SpansConfigNoActionValue {
-	return SpansConfigNoActionValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewSpansConfigNoActionValueUnknown() SpansConfigNoActionValue {
-	return SpansConfigNoActionValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewSpansConfigNoActionValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SpansConfigNoActionValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing SpansConfigNoActionValue Attribute Value",
-				"While creating a SpansConfigNoActionValue value, a missing attribute value was detected. "+
-					"A SpansConfigNoActionValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SpansConfigNoActionValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid SpansConfigNoActionValue Attribute Type",
-				"While creating a SpansConfigNoActionValue value, an invalid attribute value was detected. "+
-					"A SpansConfigNoActionValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SpansConfigNoActionValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("SpansConfigNoActionValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra SpansConfigNoActionValue Attribute Value",
-				"While creating a SpansConfigNoActionValue value, an extra attribute value was detected. "+
-					"A SpansConfigNoActionValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra SpansConfigNoActionValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewSpansConfigNoActionValueUnknown(), diags
-	}
-
-	if diags.HasError() {
-		return NewSpansConfigNoActionValueUnknown(), diags
-	}
-
-	return SpansConfigNoActionValue{
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSpansConfigNoActionValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SpansConfigNoActionValue {
-	object, diags := NewSpansConfigNoActionValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewSpansConfigNoActionValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t SpansConfigNoActionType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewSpansConfigNoActionValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewSpansConfigNoActionValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewSpansConfigNoActionValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewSpansConfigNoActionValueMust(SpansConfigNoActionValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t SpansConfigNoActionType) ValueType(ctx context.Context) attr.Value {
-	return SpansConfigNoActionValue{}
-}
-
-var _ basetypes.ObjectValuable = SpansConfigNoActionValue{}
-
-type SpansConfigNoActionValue struct {
-	state attr.ValueState
-}
-
-func (v SpansConfigNoActionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 0)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 0)
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v SpansConfigNoActionValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v SpansConfigNoActionValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v SpansConfigNoActionValue) String() string {
-	return "SpansConfigNoActionValue"
-}
-
-func (v SpansConfigNoActionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{})
-
-	return objVal, diags
-}
-
-func (v SpansConfigNoActionValue) Equal(o attr.Value) bool {
-	other, ok := o.(SpansConfigNoActionValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	return true
-}
-
-func (v SpansConfigNoActionValue) Type(ctx context.Context) attr.Type {
-	return SpansConfigNoActionType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v SpansConfigNoActionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{}
 }
 
 var _ basetypes.ObjectTypable = SpansConfigPartialRedactType{}

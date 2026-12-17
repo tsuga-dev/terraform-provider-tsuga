@@ -165,9 +165,9 @@ func NotificationSilenceResourceSchema(ctx context.Context) schema.Schema {
 													MarkdownDescription: "Local start time for this recurring silence window on this day, using the schedule time zone.",
 												},
 											},
-											CustomType: MondayType{
+											CustomType: FridayType{
 												ObjectType: types.ObjectType{
-													AttrTypes: MondayValue{}.AttributeTypes(ctx),
+													AttrTypes: FridayValue{}.AttributeTypes(ctx),
 												},
 											},
 										},
@@ -192,9 +192,9 @@ func NotificationSilenceResourceSchema(ctx context.Context) schema.Schema {
 													MarkdownDescription: "Local start time for this recurring silence window on this day, using the schedule time zone.",
 												},
 											},
-											CustomType: SaturdayType{
+											CustomType: FridayType{
 												ObjectType: types.ObjectType{
-													AttrTypes: SaturdayValue{}.AttributeTypes(ctx),
+													AttrTypes: FridayValue{}.AttributeTypes(ctx),
 												},
 											},
 										},
@@ -219,9 +219,9 @@ func NotificationSilenceResourceSchema(ctx context.Context) schema.Schema {
 													MarkdownDescription: "Local start time for this recurring silence window on this day, using the schedule time zone.",
 												},
 											},
-											CustomType: SundayType{
+											CustomType: FridayType{
 												ObjectType: types.ObjectType{
-													AttrTypes: SundayValue{}.AttributeTypes(ctx),
+													AttrTypes: FridayValue{}.AttributeTypes(ctx),
 												},
 											},
 										},
@@ -246,9 +246,9 @@ func NotificationSilenceResourceSchema(ctx context.Context) schema.Schema {
 													MarkdownDescription: "Local start time for this recurring silence window on this day, using the schedule time zone.",
 												},
 											},
-											CustomType: ThursdayType{
+											CustomType: FridayType{
 												ObjectType: types.ObjectType{
-													AttrTypes: ThursdayValue{}.AttributeTypes(ctx),
+													AttrTypes: FridayValue{}.AttributeTypes(ctx),
 												},
 											},
 										},
@@ -273,9 +273,9 @@ func NotificationSilenceResourceSchema(ctx context.Context) schema.Schema {
 													MarkdownDescription: "Local start time for this recurring silence window on this day, using the schedule time zone.",
 												},
 											},
-											CustomType: TuesdayType{
+											CustomType: FridayType{
 												ObjectType: types.ObjectType{
-													AttrTypes: TuesdayValue{}.AttributeTypes(ctx),
+													AttrTypes: FridayValue{}.AttributeTypes(ctx),
 												},
 											},
 										},
@@ -300,9 +300,9 @@ func NotificationSilenceResourceSchema(ctx context.Context) schema.Schema {
 													MarkdownDescription: "Local start time for this recurring silence window on this day, using the schedule time zone.",
 												},
 											},
-											CustomType: WednesdayType{
+											CustomType: FridayType{
 												ObjectType: types.ObjectType{
-													AttrTypes: WednesdayValue{}.AttributeTypes(ctx),
+													AttrTypes: FridayValue{}.AttributeTypes(ctx),
 												},
 											},
 										},
@@ -2171,22 +2171,22 @@ func (v WeeklyScheduleValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 		ElemType: FridayValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["monday"] = basetypes.ListType{
-		ElemType: MondayValue{}.Type(ctx),
+		ElemType: FridayValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["saturday"] = basetypes.ListType{
-		ElemType: SaturdayValue{}.Type(ctx),
+		ElemType: FridayValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["sunday"] = basetypes.ListType{
-		ElemType: SundayValue{}.Type(ctx),
+		ElemType: FridayValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["thursday"] = basetypes.ListType{
-		ElemType: ThursdayValue{}.Type(ctx),
+		ElemType: FridayValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["tuesday"] = basetypes.ListType{
-		ElemType: TuesdayValue{}.Type(ctx),
+		ElemType: FridayValue{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["wednesday"] = basetypes.ListType{
-		ElemType: WednesdayValue{}.Type(ctx),
+		ElemType: FridayValue{}.Type(ctx),
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
@@ -2310,9 +2310,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 	}
 
 	monday := types.ListValueMust(
-		MondayType{
+		FridayType{
 			basetypes.ObjectType{
-				AttrTypes: MondayValue{}.AttributeTypes(ctx),
+				AttrTypes: FridayValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Monday.Elements(),
@@ -2320,9 +2320,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Monday.IsNull() {
 		monday = types.ListNull(
-			MondayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: MondayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -2330,18 +2330,18 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Monday.IsUnknown() {
 		monday = types.ListUnknown(
-			MondayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: MondayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
 	saturday := types.ListValueMust(
-		SaturdayType{
+		FridayType{
 			basetypes.ObjectType{
-				AttrTypes: SaturdayValue{}.AttributeTypes(ctx),
+				AttrTypes: FridayValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Saturday.Elements(),
@@ -2349,9 +2349,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Saturday.IsNull() {
 		saturday = types.ListNull(
-			SaturdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: SaturdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -2359,18 +2359,18 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Saturday.IsUnknown() {
 		saturday = types.ListUnknown(
-			SaturdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: SaturdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
 	sunday := types.ListValueMust(
-		SundayType{
+		FridayType{
 			basetypes.ObjectType{
-				AttrTypes: SundayValue{}.AttributeTypes(ctx),
+				AttrTypes: FridayValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Sunday.Elements(),
@@ -2378,9 +2378,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Sunday.IsNull() {
 		sunday = types.ListNull(
-			SundayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: SundayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -2388,18 +2388,18 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Sunday.IsUnknown() {
 		sunday = types.ListUnknown(
-			SundayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: SundayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
 	thursday := types.ListValueMust(
-		ThursdayType{
+		FridayType{
 			basetypes.ObjectType{
-				AttrTypes: ThursdayValue{}.AttributeTypes(ctx),
+				AttrTypes: FridayValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Thursday.Elements(),
@@ -2407,9 +2407,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Thursday.IsNull() {
 		thursday = types.ListNull(
-			ThursdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: ThursdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -2417,18 +2417,18 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Thursday.IsUnknown() {
 		thursday = types.ListUnknown(
-			ThursdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: ThursdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
 	tuesday := types.ListValueMust(
-		TuesdayType{
+		FridayType{
 			basetypes.ObjectType{
-				AttrTypes: TuesdayValue{}.AttributeTypes(ctx),
+				AttrTypes: FridayValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Tuesday.Elements(),
@@ -2436,9 +2436,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Tuesday.IsNull() {
 		tuesday = types.ListNull(
-			TuesdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: TuesdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -2446,18 +2446,18 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Tuesday.IsUnknown() {
 		tuesday = types.ListUnknown(
-			TuesdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: TuesdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
 	wednesday := types.ListValueMust(
-		WednesdayType{
+		FridayType{
 			basetypes.ObjectType{
-				AttrTypes: WednesdayValue{}.AttributeTypes(ctx),
+				AttrTypes: FridayValue{}.AttributeTypes(ctx),
 			},
 		},
 		v.Wednesday.Elements(),
@@ -2465,9 +2465,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Wednesday.IsNull() {
 		wednesday = types.ListNull(
-			WednesdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: WednesdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -2475,9 +2475,9 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	if v.Wednesday.IsUnknown() {
 		wednesday = types.ListUnknown(
-			WednesdayType{
+			FridayType{
 				basetypes.ObjectType{
-					AttrTypes: WednesdayValue{}.AttributeTypes(ctx),
+					AttrTypes: FridayValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
@@ -2488,22 +2488,22 @@ func (v WeeklyScheduleValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			ElemType: FridayValue{}.Type(ctx),
 		},
 		"monday": basetypes.ListType{
-			ElemType: MondayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"saturday": basetypes.ListType{
-			ElemType: SaturdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"sunday": basetypes.ListType{
-			ElemType: SundayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"thursday": basetypes.ListType{
-			ElemType: ThursdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"tuesday": basetypes.ListType{
-			ElemType: TuesdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"wednesday": basetypes.ListType{
-			ElemType: WednesdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 	}
 
@@ -2590,22 +2590,22 @@ func (v WeeklyScheduleValue) AttributeTypes(ctx context.Context) map[string]attr
 			ElemType: FridayValue{}.Type(ctx),
 		},
 		"monday": basetypes.ListType{
-			ElemType: MondayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"saturday": basetypes.ListType{
-			ElemType: SaturdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"sunday": basetypes.ListType{
-			ElemType: SundayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"thursday": basetypes.ListType{
-			ElemType: ThursdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"tuesday": basetypes.ListType{
-			ElemType: TuesdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 		"wednesday": basetypes.ListType{
-			ElemType: WednesdayValue{}.Type(ctx),
+			ElemType: FridayValue{}.Type(ctx),
 		},
 	}
 }
@@ -2983,2280 +2983,6 @@ func (v FridayValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v FridayValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = MondayType{}
-
-type MondayType struct {
-	basetypes.ObjectType
-}
-
-func (t MondayType) Equal(o attr.Type) bool {
-	other, ok := o.(MondayType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t MondayType) String() string {
-	return "MondayType"
-}
-
-func (t MondayType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return nil, diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return nil, diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return MondayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewMondayValueNull() MondayValue {
-	return MondayValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewMondayValueUnknown() MondayValue {
-	return MondayValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewMondayValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (MondayValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing MondayValue Attribute Value",
-				"While creating a MondayValue value, a missing attribute value was detected. "+
-					"A MondayValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("MondayValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid MondayValue Attribute Type",
-				"While creating a MondayValue value, an invalid attribute value was detected. "+
-					"A MondayValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("MondayValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("MondayValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra MondayValue Attribute Value",
-				"While creating a MondayValue value, an extra attribute value was detected. "+
-					"A MondayValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra MondayValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewMondayValueUnknown(), diags
-	}
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return NewMondayValueUnknown(), diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return NewMondayValueUnknown(), diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewMondayValueUnknown(), diags
-	}
-
-	return MondayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewMondayValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) MondayValue {
-	object, diags := NewMondayValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewMondayValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t MondayType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewMondayValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewMondayValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewMondayValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewMondayValueMust(MondayValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t MondayType) ValueType(ctx context.Context) attr.Value {
-	return MondayValue{}
-}
-
-var _ basetypes.ObjectValuable = MondayValue{}
-
-type MondayValue struct {
-	EndTime   basetypes.StringValue `tfsdk:"end_time"`
-	StartTime basetypes.StringValue `tfsdk:"start_time"`
-	state     attr.ValueState
-}
-
-func (v MondayValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["end_time"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["start_time"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.EndTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["end_time"] = val
-
-		val, err = v.StartTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["start_time"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v MondayValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v MondayValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v MondayValue) String() string {
-	return "MondayValue"
-}
-
-func (v MondayValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"end_time":   v.EndTime,
-			"start_time": v.StartTime,
-		})
-
-	return objVal, diags
-}
-
-func (v MondayValue) Equal(o attr.Value) bool {
-	other, ok := o.(MondayValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.EndTime.Equal(other.EndTime) {
-		return false
-	}
-
-	if !v.StartTime.Equal(other.StartTime) {
-		return false
-	}
-
-	return true
-}
-
-func (v MondayValue) Type(ctx context.Context) attr.Type {
-	return MondayType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v MondayValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = SaturdayType{}
-
-type SaturdayType struct {
-	basetypes.ObjectType
-}
-
-func (t SaturdayType) Equal(o attr.Type) bool {
-	other, ok := o.(SaturdayType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t SaturdayType) String() string {
-	return "SaturdayType"
-}
-
-func (t SaturdayType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return nil, diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return nil, diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return SaturdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSaturdayValueNull() SaturdayValue {
-	return SaturdayValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewSaturdayValueUnknown() SaturdayValue {
-	return SaturdayValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewSaturdayValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SaturdayValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing SaturdayValue Attribute Value",
-				"While creating a SaturdayValue value, a missing attribute value was detected. "+
-					"A SaturdayValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SaturdayValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid SaturdayValue Attribute Type",
-				"While creating a SaturdayValue value, an invalid attribute value was detected. "+
-					"A SaturdayValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SaturdayValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("SaturdayValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra SaturdayValue Attribute Value",
-				"While creating a SaturdayValue value, an extra attribute value was detected. "+
-					"A SaturdayValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra SaturdayValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewSaturdayValueUnknown(), diags
-	}
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return NewSaturdayValueUnknown(), diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return NewSaturdayValueUnknown(), diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewSaturdayValueUnknown(), diags
-	}
-
-	return SaturdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSaturdayValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SaturdayValue {
-	object, diags := NewSaturdayValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewSaturdayValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t SaturdayType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewSaturdayValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewSaturdayValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewSaturdayValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewSaturdayValueMust(SaturdayValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t SaturdayType) ValueType(ctx context.Context) attr.Value {
-	return SaturdayValue{}
-}
-
-var _ basetypes.ObjectValuable = SaturdayValue{}
-
-type SaturdayValue struct {
-	EndTime   basetypes.StringValue `tfsdk:"end_time"`
-	StartTime basetypes.StringValue `tfsdk:"start_time"`
-	state     attr.ValueState
-}
-
-func (v SaturdayValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["end_time"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["start_time"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.EndTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["end_time"] = val
-
-		val, err = v.StartTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["start_time"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v SaturdayValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v SaturdayValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v SaturdayValue) String() string {
-	return "SaturdayValue"
-}
-
-func (v SaturdayValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"end_time":   v.EndTime,
-			"start_time": v.StartTime,
-		})
-
-	return objVal, diags
-}
-
-func (v SaturdayValue) Equal(o attr.Value) bool {
-	other, ok := o.(SaturdayValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.EndTime.Equal(other.EndTime) {
-		return false
-	}
-
-	if !v.StartTime.Equal(other.StartTime) {
-		return false
-	}
-
-	return true
-}
-
-func (v SaturdayValue) Type(ctx context.Context) attr.Type {
-	return SaturdayType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v SaturdayValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = SundayType{}
-
-type SundayType struct {
-	basetypes.ObjectType
-}
-
-func (t SundayType) Equal(o attr.Type) bool {
-	other, ok := o.(SundayType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t SundayType) String() string {
-	return "SundayType"
-}
-
-func (t SundayType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return nil, diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return nil, diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return SundayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSundayValueNull() SundayValue {
-	return SundayValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewSundayValueUnknown() SundayValue {
-	return SundayValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewSundayValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SundayValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing SundayValue Attribute Value",
-				"While creating a SundayValue value, a missing attribute value was detected. "+
-					"A SundayValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SundayValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid SundayValue Attribute Type",
-				"While creating a SundayValue value, an invalid attribute value was detected. "+
-					"A SundayValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SundayValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("SundayValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra SundayValue Attribute Value",
-				"While creating a SundayValue value, an extra attribute value was detected. "+
-					"A SundayValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra SundayValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewSundayValueUnknown(), diags
-	}
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return NewSundayValueUnknown(), diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return NewSundayValueUnknown(), diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewSundayValueUnknown(), diags
-	}
-
-	return SundayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewSundayValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SundayValue {
-	object, diags := NewSundayValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewSundayValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t SundayType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewSundayValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewSundayValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewSundayValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewSundayValueMust(SundayValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t SundayType) ValueType(ctx context.Context) attr.Value {
-	return SundayValue{}
-}
-
-var _ basetypes.ObjectValuable = SundayValue{}
-
-type SundayValue struct {
-	EndTime   basetypes.StringValue `tfsdk:"end_time"`
-	StartTime basetypes.StringValue `tfsdk:"start_time"`
-	state     attr.ValueState
-}
-
-func (v SundayValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["end_time"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["start_time"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.EndTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["end_time"] = val
-
-		val, err = v.StartTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["start_time"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v SundayValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v SundayValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v SundayValue) String() string {
-	return "SundayValue"
-}
-
-func (v SundayValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"end_time":   v.EndTime,
-			"start_time": v.StartTime,
-		})
-
-	return objVal, diags
-}
-
-func (v SundayValue) Equal(o attr.Value) bool {
-	other, ok := o.(SundayValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.EndTime.Equal(other.EndTime) {
-		return false
-	}
-
-	if !v.StartTime.Equal(other.StartTime) {
-		return false
-	}
-
-	return true
-}
-
-func (v SundayValue) Type(ctx context.Context) attr.Type {
-	return SundayType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v SundayValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = ThursdayType{}
-
-type ThursdayType struct {
-	basetypes.ObjectType
-}
-
-func (t ThursdayType) Equal(o attr.Type) bool {
-	other, ok := o.(ThursdayType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t ThursdayType) String() string {
-	return "ThursdayType"
-}
-
-func (t ThursdayType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return nil, diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return nil, diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return ThursdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewThursdayValueNull() ThursdayValue {
-	return ThursdayValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewThursdayValueUnknown() ThursdayValue {
-	return ThursdayValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewThursdayValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ThursdayValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing ThursdayValue Attribute Value",
-				"While creating a ThursdayValue value, a missing attribute value was detected. "+
-					"A ThursdayValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ThursdayValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid ThursdayValue Attribute Type",
-				"While creating a ThursdayValue value, an invalid attribute value was detected. "+
-					"A ThursdayValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ThursdayValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("ThursdayValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra ThursdayValue Attribute Value",
-				"While creating a ThursdayValue value, an extra attribute value was detected. "+
-					"A ThursdayValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra ThursdayValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewThursdayValueUnknown(), diags
-	}
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return NewThursdayValueUnknown(), diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return NewThursdayValueUnknown(), diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewThursdayValueUnknown(), diags
-	}
-
-	return ThursdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewThursdayValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ThursdayValue {
-	object, diags := NewThursdayValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewThursdayValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t ThursdayType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewThursdayValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewThursdayValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewThursdayValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewThursdayValueMust(ThursdayValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t ThursdayType) ValueType(ctx context.Context) attr.Value {
-	return ThursdayValue{}
-}
-
-var _ basetypes.ObjectValuable = ThursdayValue{}
-
-type ThursdayValue struct {
-	EndTime   basetypes.StringValue `tfsdk:"end_time"`
-	StartTime basetypes.StringValue `tfsdk:"start_time"`
-	state     attr.ValueState
-}
-
-func (v ThursdayValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["end_time"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["start_time"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.EndTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["end_time"] = val
-
-		val, err = v.StartTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["start_time"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v ThursdayValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v ThursdayValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v ThursdayValue) String() string {
-	return "ThursdayValue"
-}
-
-func (v ThursdayValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"end_time":   v.EndTime,
-			"start_time": v.StartTime,
-		})
-
-	return objVal, diags
-}
-
-func (v ThursdayValue) Equal(o attr.Value) bool {
-	other, ok := o.(ThursdayValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.EndTime.Equal(other.EndTime) {
-		return false
-	}
-
-	if !v.StartTime.Equal(other.StartTime) {
-		return false
-	}
-
-	return true
-}
-
-func (v ThursdayValue) Type(ctx context.Context) attr.Type {
-	return ThursdayType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v ThursdayValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = TuesdayType{}
-
-type TuesdayType struct {
-	basetypes.ObjectType
-}
-
-func (t TuesdayType) Equal(o attr.Type) bool {
-	other, ok := o.(TuesdayType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t TuesdayType) String() string {
-	return "TuesdayType"
-}
-
-func (t TuesdayType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return nil, diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return nil, diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return TuesdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewTuesdayValueNull() TuesdayValue {
-	return TuesdayValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewTuesdayValueUnknown() TuesdayValue {
-	return TuesdayValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewTuesdayValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (TuesdayValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing TuesdayValue Attribute Value",
-				"While creating a TuesdayValue value, a missing attribute value was detected. "+
-					"A TuesdayValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("TuesdayValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid TuesdayValue Attribute Type",
-				"While creating a TuesdayValue value, an invalid attribute value was detected. "+
-					"A TuesdayValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("TuesdayValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("TuesdayValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra TuesdayValue Attribute Value",
-				"While creating a TuesdayValue value, an extra attribute value was detected. "+
-					"A TuesdayValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra TuesdayValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewTuesdayValueUnknown(), diags
-	}
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return NewTuesdayValueUnknown(), diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return NewTuesdayValueUnknown(), diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewTuesdayValueUnknown(), diags
-	}
-
-	return TuesdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewTuesdayValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) TuesdayValue {
-	object, diags := NewTuesdayValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewTuesdayValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t TuesdayType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewTuesdayValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewTuesdayValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewTuesdayValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewTuesdayValueMust(TuesdayValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t TuesdayType) ValueType(ctx context.Context) attr.Value {
-	return TuesdayValue{}
-}
-
-var _ basetypes.ObjectValuable = TuesdayValue{}
-
-type TuesdayValue struct {
-	EndTime   basetypes.StringValue `tfsdk:"end_time"`
-	StartTime basetypes.StringValue `tfsdk:"start_time"`
-	state     attr.ValueState
-}
-
-func (v TuesdayValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["end_time"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["start_time"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.EndTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["end_time"] = val
-
-		val, err = v.StartTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["start_time"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v TuesdayValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v TuesdayValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v TuesdayValue) String() string {
-	return "TuesdayValue"
-}
-
-func (v TuesdayValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"end_time":   v.EndTime,
-			"start_time": v.StartTime,
-		})
-
-	return objVal, diags
-}
-
-func (v TuesdayValue) Equal(o attr.Value) bool {
-	other, ok := o.(TuesdayValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.EndTime.Equal(other.EndTime) {
-		return false
-	}
-
-	if !v.StartTime.Equal(other.StartTime) {
-		return false
-	}
-
-	return true
-}
-
-func (v TuesdayValue) Type(ctx context.Context) attr.Type {
-	return TuesdayType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v TuesdayValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = WednesdayType{}
-
-type WednesdayType struct {
-	basetypes.ObjectType
-}
-
-func (t WednesdayType) Equal(o attr.Type) bool {
-	other, ok := o.(WednesdayType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t WednesdayType) String() string {
-	return "WednesdayType"
-}
-
-func (t WednesdayType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return nil, diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return nil, diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return WednesdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewWednesdayValueNull() WednesdayValue {
-	return WednesdayValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewWednesdayValueUnknown() WednesdayValue {
-	return WednesdayValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewWednesdayValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (WednesdayValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing WednesdayValue Attribute Value",
-				"While creating a WednesdayValue value, a missing attribute value was detected. "+
-					"A WednesdayValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("WednesdayValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid WednesdayValue Attribute Type",
-				"While creating a WednesdayValue value, an invalid attribute value was detected. "+
-					"A WednesdayValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("WednesdayValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("WednesdayValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra WednesdayValue Attribute Value",
-				"While creating a WednesdayValue value, an extra attribute value was detected. "+
-					"A WednesdayValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra WednesdayValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewWednesdayValueUnknown(), diags
-	}
-
-	endTimeAttribute, ok := attributes["end_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`end_time is missing from object`)
-
-		return NewWednesdayValueUnknown(), diags
-	}
-
-	endTimeVal, ok := endTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`end_time expected to be basetypes.StringValue, was: %T`, endTimeAttribute))
-	}
-
-	startTimeAttribute, ok := attributes["start_time"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`start_time is missing from object`)
-
-		return NewWednesdayValueUnknown(), diags
-	}
-
-	startTimeVal, ok := startTimeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`start_time expected to be basetypes.StringValue, was: %T`, startTimeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewWednesdayValueUnknown(), diags
-	}
-
-	return WednesdayValue{
-		EndTime:   endTimeVal,
-		StartTime: startTimeVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewWednesdayValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) WednesdayValue {
-	object, diags := NewWednesdayValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewWednesdayValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t WednesdayType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewWednesdayValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewWednesdayValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewWednesdayValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewWednesdayValueMust(WednesdayValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t WednesdayType) ValueType(ctx context.Context) attr.Value {
-	return WednesdayValue{}
-}
-
-var _ basetypes.ObjectValuable = WednesdayValue{}
-
-type WednesdayValue struct {
-	EndTime   basetypes.StringValue `tfsdk:"end_time"`
-	StartTime basetypes.StringValue `tfsdk:"start_time"`
-	state     attr.ValueState
-}
-
-func (v WednesdayValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["end_time"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["start_time"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.EndTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["end_time"] = val
-
-		val, err = v.StartTime.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["start_time"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v WednesdayValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v WednesdayValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v WednesdayValue) String() string {
-	return "WednesdayValue"
-}
-
-func (v WednesdayValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"end_time":   basetypes.StringType{},
-		"start_time": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"end_time":   v.EndTime,
-			"start_time": v.StartTime,
-		})
-
-	return objVal, diags
-}
-
-func (v WednesdayValue) Equal(o attr.Value) bool {
-	other, ok := o.(WednesdayValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.EndTime.Equal(other.EndTime) {
-		return false
-	}
-
-	if !v.StartTime.Equal(other.StartTime) {
-		return false
-	}
-
-	return true
-}
-
-func (v WednesdayValue) Type(ctx context.Context) attr.Type {
-	return WednesdayType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v WednesdayValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"end_time":   basetypes.StringType{},
 		"start_time": basetypes.StringType{},
