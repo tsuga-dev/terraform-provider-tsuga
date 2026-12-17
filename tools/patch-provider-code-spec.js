@@ -505,7 +505,7 @@ rejectEmpty(monitor, EMPTY_ALLOWED);
 
 const slo = requireResource("slo");
 patchUnionResource(slo, "Service Level Objective: its SLI configuration, target percentage, rolling timeframe, cluster scope, and attached alerts", [
-  "tags", "cluster_ids", "description", "metric_kind",
+  "tags", "cluster_ids", "description", "metric_kind", "fill",
 ]);
 // The API keeps the stored description when a PUT omits it.
 requireAttr(slo, "description").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
@@ -525,10 +525,28 @@ for (const name of ["good_query", "total_query", "query"]) {
   formula.description = replaceOrThrow(formula.description, "Defaults to `q1`.", 'Required in Terraform; set `formula = "q1"` for a single query.');
 }
 walkAttrs(slo.schema.attributes, (attr, kind, name) => {
-  if (kind === "single_nested" && name === "fill") {
-    attr.description = "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).";
+  if (kind === "single_nested" && name === "fill" && attr.computed_optional_required === "computed") {
+    attr.description = "Read-only; For event-SLOs, Tsuga always sets it to `zero`.";
   }
 });
+// Without a default, Terraform plans a change on every run for a time SLO that omits `fill`, as the children of `fill` are required.
+const timeSloFill = ["time", "query", "queries", "fill"].reduce((parent, name) => {
+  const attr = requireEntry(parent.attributes || parent.nested_object.attributes, "attribute", name);
+  return attr[kindOf(attr)];
+}, requireEntry(slo.schema.attributes, "attribute", "configuration").single_nested);
+if (timeSloFill.computed_optional_required === "computed_optional") {
+  timeSloFill.default = {
+    custom: {
+      imports: [
+        {path: "github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"},
+        {path: "github.com/hashicorp/terraform-plugin-framework/attr"},
+        {path: "github.com/hashicorp/terraform-plugin-framework/types"},
+      ],
+      schema_definition:
+        'objectdefault.StaticValue(types.ObjectValueMust(QueryQueriesFillValue{}.AttributeTypes(ctx), map[string]attr.Value{"mode": types.ObjectValueMust(QueryQueriesFillModeValue{}.AttributeTypes(ctx), map[string]attr.Value{"type": types.StringValue("null")})}))',
+    },
+  };
+}
 // An empty `group_by_fields` is read back as null (flattenAPIValue), so reject it.
 walkAttrs(slo.schema.attributes, (attr, kind, name) => {
   if (kind === "list_nested" && name === "group_by_fields") {

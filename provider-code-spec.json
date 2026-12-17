@@ -61144,7 +61144,7 @@
                                             }
                                           }
                                         ],
-                                        "description": "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs)."
+                                        "description": "Read-only; For event-SLOs, Tsuga always sets it to `zero`."
                                       }
                                     }
                                   ]
@@ -61768,7 +61768,7 @@
                                             }
                                           }
                                         ],
-                                        "description": "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs)."
+                                        "description": "Read-only; For event-SLOs, Tsuga always sets it to `zero`."
                                       }
                                     }
                                   ]
@@ -62557,7 +62557,7 @@
                                             }
                                           }
                                         ],
-                                        "description": "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs)."
+                                        "description": "Read-only; For event-SLOs, Tsuga always sets it to `zero`."
                                       }
                                     }
                                   ]

@@ -52,7 +52,7 @@ func sloRequest(t *testing.T, plan attr.Value, prior []any) (map[string]any, []a
 
 func TestSloRoundTrip(t *testing.T) {
 	event := fmt.Sprintf(`{"type": "event", "dataSource": "logs", "goodQuery": %s, "totalQuery": %s, "noDataBehavior": "good",
-	  "groupByFields": [{"fields": ["endpoint"], "limit": 10}]}`, fmt.Sprintf(sloQuery, "count"), fmt.Sprintf(sloQuery, "average"))
+	  "groupByFields": [{"fields": ["endpoint"], "limit": 10}]}`, fmt.Sprintf(sloQuery, "count"), fmt.Sprintf(sloQuery, "sum"))
 	timeBased := fmt.Sprintf(`{"type": "time", "dataSource": "metrics", "query": %s, "sliceSizeMinutes": 60,
 	  "threshold": {"operator": "less_than", "value": 5.5}, "noDataBehavior": "ignore"}`, fmt.Sprintf(sloQuery, "sum"))
 	alerts := `[{"priority": 1, "configuration": {"type": "burn-rate", "burnRate": 14.4}},

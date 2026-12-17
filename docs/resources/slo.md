@@ -201,7 +201,7 @@ Optional:
 
 Read-Only:
 
-- `fill` (Attributes) Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs). (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--fill))
+- `fill` (Attributes) Read-only; For event-SLOs, Tsuga always sets it to `zero`. (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--fill))
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate"></a>
 ### Nested Schema for `configuration.event.good_query.queries.aggregate`
@@ -390,7 +390,7 @@ Optional:
 
 Read-Only:
 
-- `fill` (Attributes) Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs). (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--fill))
+- `fill` (Attributes) Read-only; For event-SLOs, Tsuga always sets it to `zero`. (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--fill))
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate"></a>
 ### Nested Schema for `configuration.event.total_query.queries.aggregate`
@@ -610,7 +610,7 @@ Optional:
 
 Read-Only:
 
-- `fill` (Attributes) Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs). (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill))
+- `fill` (Attributes) Read-only; For event-SLOs, Tsuga always sets it to `zero`. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill))
 
 <a id="nestedatt--configuration--time--query--queries--aggregate"></a>
 ### Nested Schema for `configuration.time.query.queries.aggregate`

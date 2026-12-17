@@ -309,8 +309,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 														},
 													},
 													Computed:            true,
-													Description:         "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).",
-													MarkdownDescription: "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).",
+													Description:         "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
+													MarkdownDescription: "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
 												},
 												"filter": schema.StringAttribute{
 													Required:            true,
@@ -764,8 +764,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 														},
 													},
 													Computed:            true,
-													Description:         "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).",
-													MarkdownDescription: "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).",
+													Description:         "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
+													MarkdownDescription: "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
 												},
 												"filter": schema.StringAttribute{
 													Required:            true,
@@ -1387,8 +1387,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 														},
 													},
 													Computed:            true,
-													Description:         "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).",
-													MarkdownDescription: "Read-only; Tsuga derives it from the SLO type (`zero` for event SLOs, `null` for time SLOs).",
+													Description:         "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
+													MarkdownDescription: "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
 												},
 												"filter": schema.StringAttribute{
 													Required:            true,
