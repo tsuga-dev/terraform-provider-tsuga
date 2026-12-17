@@ -244,16 +244,34 @@ func TestValidateConfig_NoteWidgetAllowsOneByOne(t *testing.T) {
 	}
 }
 
-func TestValidateConfig_RejectsMinimumSizeOutsideNotes(t *testing.T) {
+func TestValidateConfig_GroupWidgetAllowsOneRow(t *testing.T) {
 	resp := validateDashboardGraphs(t, func(graph, visualization tftypes.Object) []tftypes.Value {
-		groupType := visualization.AttributeTypes["group"].(tftypes.Object)
+		return []tftypes.Value{groupGraph(graph, visualization, map[string]tftypes.Value{"x": num(0), "y": num(0), "w": num(12), "h": num(1)})}
+	})
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+	}
+}
+
+func TestValidateConfig_RejectsMinimumSizeOutsideNotesAndGroups(t *testing.T) {
+	resp := validateDashboardGraphs(t, func(graph, visualization tftypes.Object) []tftypes.Value {
+		timeseriesType := visualization.AttributeTypes["timeseries"].(tftypes.Object)
 		return []tftypes.Value{withAttrs(graph, map[string]tftypes.Value{
 			"id":            dstr("g1"),
-			"layout":        withAttrs(graph.AttributeTypes["layout"].(tftypes.Object), map[string]tftypes.Value{"x": num(0), "y": num(0), "w": num(1), "h": num(2)}),
-			"visualization": withAttrs(visualization, map[string]tftypes.Value{"group": withAttrs(groupType, nil)}),
+			"layout":        withAttrs(graph.AttributeTypes["layout"].(tftypes.Object), map[string]tftypes.Value{"x": num(0), "y": num(0), "w": num(2), "h": num(1)}),
+			"visualization": withAttrs(visualization, map[string]tftypes.Value{"timeseries": withAttrs(timeseriesType, map[string]tftypes.Value{"source": dstr("logs")})}),
 		})}
 	})
 	requireDiagnostic(t, resp, "widget size must be at least 2")
+}
+
+func groupGraph(graph, visualization tftypes.Object, layout map[string]tftypes.Value) tftypes.Value {
+	groupType := visualization.AttributeTypes["group"].(tftypes.Object)
+	return withAttrs(graph, map[string]tftypes.Value{
+		"id":            dstr("g1"),
+		"layout":        withAttrs(graph.AttributeTypes["layout"].(tftypes.Object), layout),
+		"visualization": withAttrs(visualization, map[string]tftypes.Value{"group": withAttrs(groupType, nil)}),
+	})
 }
 
 func TestValidateConfig_RejectsDuplicateGraphIDs(t *testing.T) {

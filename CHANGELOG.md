@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The provider binary is about 45% smaller (84 MB to 47 MB).
 
+### Fixed
+
+- `tsuga_dashboard`: group widgets can be one row tall, as the API allows for a collapsed group. A plan with one failed with `widget size must be at least 2`.
+
 ## [4.6.0] - 2026-12-16
 
 ### Added

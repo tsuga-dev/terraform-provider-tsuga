@@ -231,7 +231,7 @@ func knownFloat(ctx context.Context, v attr.Value) (float64, bool) {
 // validateGraphLayout enforces the grid-layout constraints documented by the API but not
 // expressible in the schema: 0 <= x, 0 <= y, 1 <= w <= 12, 1 <= h, x+w <= 12, and a 2x2 minimum
 // size except for note widgets, which may go down to 1x1, and group widgets, which span the full
-// width. kind is the set visualization block, or empty when the visualization is null or unknown,
+// width and may be one row tall (a collapsed group). kind is the set visualization block, or empty when the visualization is null or unknown,
 // in which case the minimum size is not checked.
 func validateGraphLayout(ctx context.Context, layout map[string]attr.Value, kind string, path string) diag.Diagnostics {
 	var diags diag.Diagnostics
@@ -273,7 +273,7 @@ func validateGraphLayout(ctx context.Context, layout map[string]attr.Value, kind
 		return diags
 	}
 	minSize := 2.0
-	if kind == "note" {
+	if kind == "note" || kind == "group" {
 		minSize = 1.0
 	}
 	if hasW && w < minSize {
