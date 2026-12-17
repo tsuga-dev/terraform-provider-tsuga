@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tsuga_external_datastore_connection`, a connection to an external database (BigQuery, PostgreSQL, MySQL or Databricks) that Tsuga queries with SQL; the password and client secret are write-only
+
 ## [4.6.1] - 2026-12-17
 
 ### Changed

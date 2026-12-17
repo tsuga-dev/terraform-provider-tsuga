@@ -333,3 +333,16 @@ resources:
     update:
       path: /v1/sensitive-data-scanner-rules/{key}
       method: PUT
+  external_datastore_connection:
+    create:
+      path: /v1/external-datastore-connections
+      method: POST
+    read:
+      path: /v1/external-datastore-connections/{id}
+      method: GET
+    update:
+      path: /v1/external-datastore-connections/{id}
+      method: PUT
+    delete:
+      path: /v1/external-datastore-connections/{id}
+      method: DELETE

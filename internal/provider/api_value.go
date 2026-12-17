@@ -25,7 +25,7 @@ var apiUnions = map[string]string{
 	"configuration": "type", "aggregate": "type", "functions": "type", "normalizer": "type",
 	"processors": "type", "params": "subtype",
 	"visualization": "type", "events_overlay": "type", "organize_by": "type", "jit_config": "type",
-	"config": "type", "links": "type",
+	"config": "type", "links": "type", "connection_params": "type", "auth": "type",
 }
 
 // apiNumberStrings names the attributes the API types as a number or a keyword (`precision`: a

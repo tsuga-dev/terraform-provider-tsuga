@@ -1,5 +1,5 @@
 // Generated from the Terraform provider resource registry.
-export type ResourceType = "tsuga_adaptive_notification_rule" | "tsuga_cloud_account" | "tsuga_custom_role" | "tsuga_custom_usage_tag" | "tsuga_dashboard" | "tsuga_dashboard_folder" | "tsuga_ingestion_api_key" | "tsuga_metric_route" | "tsuga_monitor" | "tsuga_monitor_folder" | "tsuga_notification_integration" | "tsuga_notification_rule" | "tsuga_notification_silence" | "tsuga_operation_api_key" | "tsuga_retention_policy" | "tsuga_route" | "tsuga_rum_public_token" | "tsuga_rum_route" | "tsuga_saml_config" | "tsuga_sensitive_data_scanner_rule" | "tsuga_slo" | "tsuga_span_route" | "tsuga_tag_policy" | "tsuga_team" | "tsuga_team_membership";
+export type ResourceType = "tsuga_adaptive_notification_rule" | "tsuga_cloud_account" | "tsuga_custom_role" | "tsuga_custom_usage_tag" | "tsuga_dashboard" | "tsuga_dashboard_folder" | "tsuga_external_datastore_connection" | "tsuga_ingestion_api_key" | "tsuga_metric_route" | "tsuga_monitor" | "tsuga_monitor_folder" | "tsuga_notification_integration" | "tsuga_notification_rule" | "tsuga_notification_silence" | "tsuga_operation_api_key" | "tsuga_retention_policy" | "tsuga_route" | "tsuga_rum_public_token" | "tsuga_rum_route" | "tsuga_saml_config" | "tsuga_sensitive_data_scanner_rule" | "tsuga_slo" | "tsuga_span_route" | "tsuga_tag_policy" | "tsuga_team" | "tsuga_team_membership";
 export declare const resourceTypes: readonly ResourceType[];
 
 export interface ExportOptions {
@@ -31,6 +31,7 @@ export interface TerraformExporter {
   exportCustomUsageTag(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportDashboard(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportDashboardFolder(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportExternalDatastoreConnection(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportIngestionApiKey(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportMetricRoute(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportMonitor(resource: object | string, options?: ExportOptions): Promise<ExportResult>;

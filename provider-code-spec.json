@@ -18604,6 +18604,584 @@
       }
     },
     {
+      "name": "external_datastore_connection",
+      "schema": {
+        "attributes": [
+          {
+            "name": "cluster_id",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "ID of the Tsuga cluster that runs the queries and must reach the database.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "connection_params",
+            "single_nested": {
+              "computed_optional_required": "required",
+              "attributes": [
+                {
+                  "name": "big_query",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "auth",
+                        "single_nested": {
+                          "computed_optional_required": "required",
+                          "attributes": [
+                            {
+                              "name": "gcp_cluster_identity",
+                              "single_nested": {
+                                "computed_optional_required": "optional",
+                                "attributes": [
+                                  {
+                                    "name": "project_id",
+                                    "string": {
+                                      "computed_optional_required": "required",
+                                      "description": "ID of the Google Cloud project that holds the BigQuery datasets.",
+                                      "validators": [
+                                        {
+                                          "custom": {
+                                            "imports": [
+                                              {
+                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                              }
+                                            ],
+                                            "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "workload_identity_direct_access",
+                              "single_nested": {
+                                "computed_optional_required": "optional",
+                                "attributes": [
+                                  {
+                                    "name": "project_id",
+                                    "string": {
+                                      "computed_optional_required": "required",
+                                      "description": "ID of the Google Cloud project that holds the BigQuery datasets.",
+                                      "validators": [
+                                        {
+                                          "custom": {
+                                            "imports": [
+                                              {
+                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                              }
+                                            ],
+                                            "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "name": "workload_identity_credential_file",
+                                    "string": {
+                                      "computed_optional_required": "required",
+                                      "description": "Content of the workload identity federation credential configuration file downloaded from Google Cloud, as JSON text. It holds no secret.",
+                                      "validators": [
+                                        {
+                                          "custom": {
+                                            "imports": [
+                                              {
+                                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                              }
+                                            ],
+                                            "schema_definition": "stringvalidator.LengthBetween(0, 50000)"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "description": "How the cluster authenticates to BigQuery: `workload-identity-direct-access` through workload identity federation, or `gcp-cluster-identity` with the service account of a cluster running on Google Cloud.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "terraform-provider-tsuga/internal/validators"
+                                  }
+                                ],
+                                "schema_definition": "validators.ExactlyOneOf(\"Invalid auth\", \"auth type\")"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "databricks",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "catalog",
+                        "string": {
+                          "computed_optional_required": "optional",
+                          "description": "Default Unity Catalog catalog of the queries.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "client_id",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "OAuth client ID of the Databricks service principal.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "client_secret",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "OAuth secret of the Databricks service principal. Write-only: Tsuga stores it encrypted and never returns it.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                              }
+                            }
+                          ],
+                          "sensitive": true
+                        }
+                      },
+                      {
+                        "name": "host",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Host name of the Databricks workspace, such as `dbc-1234abcd-5678.cloud.databricks.com`, without scheme.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "schema",
+                        "string": {
+                          "computed_optional_required": "optional",
+                          "description": "Default schema of the queries.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "warehouse_id",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "ID of the Databricks SQL warehouse that runs the queries.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "my_sql",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "db_name",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Name of the database to query.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "host",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Host name or IP address of the database server, reachable from the cluster.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "password",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ],
+                          "sensitive": true
+                        }
+                      },
+                      {
+                        "name": "port",
+                        "int64": {
+                          "computed_optional_required": "required",
+                          "description": "TCP port of the database server.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                  }
+                                ],
+                                "schema_definition": "int64validator.Between(1, 65535)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "ssl_require",
+                        "bool": {
+                          "computed_optional_required": "required",
+                          "description": "Whether the connection must use TLS."
+                        }
+                      },
+                      {
+                        "name": "user",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Database user that Tsuga connects as. Grant it read-only access.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "postgres",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "db_name",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Name of the database to query.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "host",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Host name or IP address of the database server, reachable from the cluster.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "password",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ],
+                          "sensitive": true
+                        }
+                      },
+                      {
+                        "name": "port",
+                        "int64": {
+                          "computed_optional_required": "required",
+                          "description": "TCP port of the database server.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                  }
+                                ],
+                                "schema_definition": "int64validator.Between(1, 65535)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "ssl_require",
+                        "bool": {
+                          "computed_optional_required": "required",
+                          "description": "Whether the connection must use TLS."
+                        }
+                      },
+                      {
+                        "name": "user",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Database user that Tsuga connects as. Grant it read-only access.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "description": "Database type and the settings to reach it. `type` cannot change once the connection exists.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "terraform-provider-tsuga/internal/validators"
+                      }
+                    ],
+                    "schema_definition": "validators.ExactlyOneOf(\"Invalid connection_params\", \"connection_params type\")"
+                  }
+                }
+              ],
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+                      }
+                    ],
+                    "schema_definition": "connectionTypeRequiresReplaceModifier{}"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "enabled_for_aggregation_widgets",
+            "bool": {
+              "computed_optional_required": "required",
+              "description": "Whether dashboard widgets can chart the results of SQL queries on this connection."
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Display name of the connection.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "ID of the team that owns the connection.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Unique identifier of the connection. Generated by Tsuga.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "secrets_version",
+            "string": {
+              "computed_optional_required": "optional",
+              "description": "Secrets are write-only and never stored in state, so Terraform cannot detect when one changes. Set this to any new value after rotating a secret to have it sent again."
+            }
+          }
+        ],
+        "description": "Connection to an external database (BigQuery, PostgreSQL, MySQL or Databricks) that Tsuga queries with SQL from a cluster"
+      }
+    },
+    {
       "name": "ingestion_api_key",
       "schema": {
         "attributes": [

@@ -354,6 +354,18 @@ const RULES = [
     },
   },
 
+  // tsuga_external_datastore_connection: connectionParams, and the BigQuery auth inside it, get one block per type.
+  {
+    requests: [
+      ["/v1/external-datastore-connections", "post"],
+      ["/v1/external-datastore-connections/{id}", "put"],
+    ],
+    responses: [["/v1/external-datastore-connections/{id}", "get"]],
+    apply(connection) {
+      connection.properties.connectionParams = expandDeep(connection.properties.connectionParams);
+    },
+  },
+
   // tsuga_slo: the configuration, and the unions inside it and inside the alerts, get one block per type.
   {
     requests: [

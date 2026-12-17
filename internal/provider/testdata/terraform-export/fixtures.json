@@ -1478,5 +1478,17 @@
       "logs": {"isEnabled": true, "config": {"type": "partial-redact", "subtype": "leave-suffix", "maskLength": 4}},
       "spans": {"isEnabled": false, "config": {"type": "no-action"}}
     }
+  },
+  {
+    "name": "external-datastore-connection",
+    "resourceType": "tsuga_external_datastore_connection",
+    "resource": {
+      "id": "conn-123",
+      "name": "Orders database",
+      "clusterId": "cluster-123",
+      "owner": "team-123",
+      "enabledForAggregationWidgets": true,
+      "connectionParams": {"type": "postgres", "user": "tsuga", "host": "orders.example.com", "port": 5432, "dbName": "orders", "sslRequire": true}
+    }
   }
 ]

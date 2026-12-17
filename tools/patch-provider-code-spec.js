@@ -428,7 +428,7 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config", "links"];
+const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config", "links", "connection_params", "auth"];
 const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
@@ -616,6 +616,30 @@ patchUnionResource(requireResource("route"), "Log route allowing to standardize 
 patchUnionResource(requireResource("span_route"), "Span route allowing to standardize spans and enrich them with additional data", ROUTE_API_FILLED);
 patchUnionResource(requireResource("rum_route"), "RUM route allowing to standardize RUM events and enrich them with additional data", ROUTE_API_FILLED);
 patchUnionResource(requireResource("saml_config"), "SAML single sign-on configuration of the organization for a set of email domains", ["team_creation_enabled"]);
+
+const datastoreConnection = requireResource("external_datastore_connection");
+patchUnionResource(datastoreConnection, "Connection to an external database (BigQuery, PostgreSQL, MySQL or Databricks) that Tsuga queries with SQL from a cluster", []);
+// The API never returns the password or client secret: they are sensitive here, and write-only in
+// the resource's Schema method, as for tsuga_notification_integration.
+for (const secretPath of ["postgres.password", "my_sql.password", "databricks.client_secret"]) {
+  let attributes = requireAttr(datastoreConnection, "connection_params").single_nested.attributes;
+  let attr;
+  for (const name of secretPath.split(".")) {
+    attr = requireEntry(attributes, "attribute", name);
+    attributes = attr.single_nested?.attributes;
+  }
+  attr.string.sensitive = true;
+}
+// The API cannot change the database type; connectionTypeRequiresReplaceModifier lives in the resource package.
+requireAttr(datastoreConnection, "connection_params").single_nested.plan_modifiers = planModifier("github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier", "connectionTypeRequiresReplaceModifier{}");
+datastoreConnection.schema.attributes.push({
+  name: "secrets_version",
+  string: {
+    computed_optional_required: "optional",
+    description:
+    "Secrets are write-only and never stored in state, so Terraform cannot detect when one changes. Set this to any new value after rotating a secret to have it sent again.",
+  },
+});
 for (const name of ["metric_route", "route", "span_route", "rum_route"]) {
   walkAttrs(requireResource(name).schema.attributes, (attr, kind, attrName) => {
     if (attrName === "updated_at") attr.computed_optional_required = "computed";
