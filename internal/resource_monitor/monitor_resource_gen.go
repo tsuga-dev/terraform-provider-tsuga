@@ -435,8 +435,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -942,8 +942,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",
@@ -1579,8 +1579,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -2086,8 +2086,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",
@@ -2723,8 +2723,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -3230,8 +3230,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",
@@ -3867,8 +3867,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -4374,8 +4374,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",
@@ -4938,8 +4938,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -5643,8 +5643,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -6353,8 +6353,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -6757,8 +6757,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"consecutive_windows": schema.Int64Attribute{
 								Optional:            true,
-								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
-								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
 								Validators: []validator.Int64{
 									int64validator.Between(1, 10),
 								},
@@ -7117,8 +7117,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -7625,8 +7625,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",
@@ -8226,8 +8226,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -8931,8 +8931,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -9345,8 +9345,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"consecutive_windows": schema.Int64Attribute{
 								Optional:            true,
-								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
-								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
 								Validators: []validator.Int64{
 									int64validator.Between(1, 10),
 								},
@@ -9705,8 +9705,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -10213,8 +10213,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",
@@ -10807,8 +10807,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -11154,8 +11154,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"query": schema.StringAttribute{
 								Required:            true,
-								Description:         "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
-								MarkdownDescription: "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+								Description:         "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. A query that returns series no top-level `by` groups, such as `rate(metric[5m])`, `topk(5, metric)` or `sum without (pod) (metric)`, is refused with `400`: wrap it in `sum by (...)` or `sum(...)`. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
+								MarkdownDescription: "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. A query that returns series no top-level `by` groups, such as `rate(metric[5m])`, `topk(5, metric)` or `sum without (pod) (metric)`, is refused with `400`: wrap it in `sum by (...)` or `sum(...)`. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.",
 								Validators: []validator.String{
 									stringvalidator.LengthBetween(1, 50000),
 								},
@@ -11237,8 +11237,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"consecutive_windows": schema.Int64Attribute{
 								Optional:            true,
-								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
-								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
 								Validators: []validator.Int64{
 									int64validator.Between(1, 10),
 								},
@@ -11597,8 +11597,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -12105,8 +12105,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",
@@ -12410,8 +12410,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"consecutive_windows": schema.Int64Attribute{
 								Optional:            true,
-								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
-								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								Description:         "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
+								MarkdownDescription: "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).",
 								Validators: []validator.Int64{
 									int64validator.Between(1, 10),
 								},
@@ -12770,8 +12770,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 																		Attributes: map[string]schema.Attribute{
 																			"type": schema.StringAttribute{
 																				Required:            true,
-																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																				Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																				MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																				Validators: []validator.String{
 																					stringvalidator.OneOf(
 																						"zero",
@@ -13278,8 +13278,8 @@ func MonitorResourceSchema(ctx context.Context) schema.Schema {
 													Attributes: map[string]schema.Attribute{
 														"type": schema.StringAttribute{
 															Required:            true,
-															Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+															Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+															MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 															Validators: []validator.String{
 																stringvalidator.OneOf(
 																	"zero",

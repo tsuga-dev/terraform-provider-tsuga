@@ -909,7 +909,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -1514,7 +1514,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -1711,7 +1711,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -1934,7 +1934,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -2497,7 +2497,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -2742,7 +2742,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -3117,7 +3117,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -3314,7 +3314,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -3516,7 +3516,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -4153,7 +4153,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 

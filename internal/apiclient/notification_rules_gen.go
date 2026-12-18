@@ -619,6 +619,126 @@ func (e TeamsFilterSpecificTeamsType) Valid() bool {
 	}
 }
 
+// Defines values for TokenOutput0Type.
+const (
+	Top TokenOutput0Type = "top"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput0Type enum.
+func (e TokenOutput0Type) Valid() bool {
+	switch e {
+	case Top:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOutput1Type.
+const (
+	Ip TokenOutput1Type = "ip"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput1Type enum.
+func (e TokenOutput1Type) Valid() bool {
+	switch e {
+	case Ip:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOutput2Type.
+const (
+	Range TokenOutput2Type = "range"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput2Type enum.
+func (e TokenOutput2Type) Valid() bool {
+	switch e {
+	case Range:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOutput3Type.
+const (
+	Variable TokenOutput3Type = "variable"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput3Type enum.
+func (e TokenOutput3Type) Valid() bool {
+	switch e {
+	case Variable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOutput4Type.
+const (
+	Text TokenOutput4Type = "text"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput4Type enum.
+func (e TokenOutput4Type) Valid() bool {
+	switch e {
+	case Text:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOutput5Type.
+const (
+	Date TokenOutput5Type = "date"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput5Type enum.
+func (e TokenOutput5Type) Valid() bool {
+	switch e {
+	case Date:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOutput6Type.
+const (
+	Url TokenOutput6Type = "url"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput6Type enum.
+func (e TokenOutput6Type) Valid() bool {
+	switch e {
+	case Url:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenOutput7Type.
+const (
+	Structure TokenOutput7Type = "structure"
+)
+
+// Valid indicates whether the value is a known member of the TokenOutput7Type enum.
+func (e TokenOutput7Type) Valid() bool {
+	switch e {
+	case Structure:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateNotificationRuleJSONBodyPrioritiesFilter.
 const (
 	CreateNotificationRuleJSONBodyPrioritiesFilterN1 CreateNotificationRuleJSONBodyPrioritiesFilter = 1
@@ -1500,6 +1620,103 @@ type TeamsFilterSpecificTeams struct {
 
 // TeamsFilterSpecificTeamsType Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.
 type TeamsFilterSpecificTeamsType string
+
+// TokenOutput defines model for TokenOutput.
+type TokenOutput struct {
+	union json.RawMessage
+}
+
+// TokenOutput0 A position where the messages differ among a few values
+type TokenOutput0 struct {
+	Type TokenOutput0Type `json:"type"`
+
+	// Values The distinct values found at this position
+	Values []string `json:"values"`
+}
+
+// TokenOutput0Type defines model for TokenOutput.0.Type.
+type TokenOutput0Type string
+
+// TokenOutput1 A position where the messages hold different IP addresses
+type TokenOutput1 struct {
+	Type TokenOutput1Type `json:"type"`
+
+	// Value Always `*.*.*.*`
+	Value string `json:"value"`
+}
+
+// TokenOutput1Type defines model for TokenOutput.1.Type.
+type TokenOutput1Type string
+
+// TokenOutput2 A position where the messages hold different numbers
+type TokenOutput2 struct {
+	// Max Largest number found at this position
+	Max float32 `json:"max"`
+
+	// Min Smallest number found at this position
+	Min  float32          `json:"min"`
+	Type TokenOutput2Type `json:"type"`
+}
+
+// TokenOutput2Type defines model for TokenOutput.2.Type.
+type TokenOutput2Type string
+
+// TokenOutput3 A position where the messages differ among too many values to list
+type TokenOutput3 struct {
+	Type TokenOutput3Type `json:"type"`
+
+	// Value Always `*`
+	Value string `json:"value"`
+}
+
+// TokenOutput3Type defines model for TokenOutput.3.Type.
+type TokenOutput3Type string
+
+// TokenOutput4 Text that every message has at this position
+type TokenOutput4 struct {
+	Type TokenOutput4Type `json:"type"`
+
+	// Value The text
+	Value string `json:"value"`
+}
+
+// TokenOutput4Type defines model for TokenOutput.4.Type.
+type TokenOutput4Type string
+
+// TokenOutput5 A position where the messages hold different dates
+type TokenOutput5 struct {
+	Type TokenOutput5Type `json:"type"`
+
+	// Value The format shared by the dates at this position, or `*` when their formats differ
+	Value string `json:"value"`
+}
+
+// TokenOutput5Type defines model for TokenOutput.5.Type.
+type TokenOutput5Type string
+
+// TokenOutput6 A position where the messages hold a URL
+type TokenOutput6 struct {
+	Type TokenOutput6Type `json:"type"`
+
+	// Value The URL when every message has the same one, otherwise the start and end the URLs share around `*`
+	Value string `json:"value"`
+}
+
+// TokenOutput6Type defines model for TokenOutput.6.Type.
+type TokenOutput6Type string
+
+// TokenOutput7 A field that every structured message has
+type TokenOutput7 struct {
+	// Key Path of the field, one segment per nesting level
+	Key  []string         `json:"key"`
+	Type TokenOutput7Type `json:"type"`
+
+	// Value Pattern of the field's values
+	Value []TokenOutput `json:"value"`
+}
+
+// TokenOutput7Type defines model for TokenOutput.7.Type.
+type TokenOutput7Type string
 
 // UpdateAdaptiveNotificationRuleResponse defines model for UpdateAdaptiveNotificationRuleResponse.
 type UpdateAdaptiveNotificationRuleResponse struct {
@@ -2918,6 +3135,224 @@ func (t Rule_TeamsFilter) MarshalJSON() ([]byte, error) {
 }
 
 func (t *Rule_TeamsFilter) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsTokenOutput0 returns the union data inside the TokenOutput as a TokenOutput0
+func (t TokenOutput) AsTokenOutput0() (TokenOutput0, error) {
+	var body TokenOutput0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput0 overwrites any union data inside the TokenOutput as the provided TokenOutput0
+func (t *TokenOutput) FromTokenOutput0(v TokenOutput0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput0 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput0
+func (t *TokenOutput) MergeTokenOutput0(v TokenOutput0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTokenOutput1 returns the union data inside the TokenOutput as a TokenOutput1
+func (t TokenOutput) AsTokenOutput1() (TokenOutput1, error) {
+	var body TokenOutput1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput1 overwrites any union data inside the TokenOutput as the provided TokenOutput1
+func (t *TokenOutput) FromTokenOutput1(v TokenOutput1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput1 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput1
+func (t *TokenOutput) MergeTokenOutput1(v TokenOutput1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTokenOutput2 returns the union data inside the TokenOutput as a TokenOutput2
+func (t TokenOutput) AsTokenOutput2() (TokenOutput2, error) {
+	var body TokenOutput2
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput2 overwrites any union data inside the TokenOutput as the provided TokenOutput2
+func (t *TokenOutput) FromTokenOutput2(v TokenOutput2) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput2 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput2
+func (t *TokenOutput) MergeTokenOutput2(v TokenOutput2) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTokenOutput3 returns the union data inside the TokenOutput as a TokenOutput3
+func (t TokenOutput) AsTokenOutput3() (TokenOutput3, error) {
+	var body TokenOutput3
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput3 overwrites any union data inside the TokenOutput as the provided TokenOutput3
+func (t *TokenOutput) FromTokenOutput3(v TokenOutput3) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput3 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput3
+func (t *TokenOutput) MergeTokenOutput3(v TokenOutput3) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTokenOutput4 returns the union data inside the TokenOutput as a TokenOutput4
+func (t TokenOutput) AsTokenOutput4() (TokenOutput4, error) {
+	var body TokenOutput4
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput4 overwrites any union data inside the TokenOutput as the provided TokenOutput4
+func (t *TokenOutput) FromTokenOutput4(v TokenOutput4) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput4 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput4
+func (t *TokenOutput) MergeTokenOutput4(v TokenOutput4) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTokenOutput5 returns the union data inside the TokenOutput as a TokenOutput5
+func (t TokenOutput) AsTokenOutput5() (TokenOutput5, error) {
+	var body TokenOutput5
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput5 overwrites any union data inside the TokenOutput as the provided TokenOutput5
+func (t *TokenOutput) FromTokenOutput5(v TokenOutput5) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput5 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput5
+func (t *TokenOutput) MergeTokenOutput5(v TokenOutput5) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTokenOutput6 returns the union data inside the TokenOutput as a TokenOutput6
+func (t TokenOutput) AsTokenOutput6() (TokenOutput6, error) {
+	var body TokenOutput6
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput6 overwrites any union data inside the TokenOutput as the provided TokenOutput6
+func (t *TokenOutput) FromTokenOutput6(v TokenOutput6) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput6 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput6
+func (t *TokenOutput) MergeTokenOutput6(v TokenOutput6) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTokenOutput7 returns the union data inside the TokenOutput as a TokenOutput7
+func (t TokenOutput) AsTokenOutput7() (TokenOutput7, error) {
+	var body TokenOutput7
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenOutput7 overwrites any union data inside the TokenOutput as the provided TokenOutput7
+func (t *TokenOutput) FromTokenOutput7(v TokenOutput7) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenOutput7 performs a merge with any union data inside the TokenOutput, using the provided TokenOutput7
+func (t *TokenOutput) MergeTokenOutput7(v TokenOutput7) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t TokenOutput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *TokenOutput) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

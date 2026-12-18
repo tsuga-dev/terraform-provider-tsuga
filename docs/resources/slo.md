@@ -323,7 +323,7 @@ Read-Only:
 
 Read-Only:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -475,7 +475,7 @@ Read-Only:
 
 Read-Only:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -530,7 +530,7 @@ Required:
 
 Optional:
 
-- `fill` (Attributes) Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill))
+- `fill` (Attributes) Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted. Applies to `count` and `sum` queries only. On a data source other than `metrics`, a `count` or `sum` query without a `rate`, `per-second`, `per-minute` or `per-hour` function is 0 in an empty slice with either fill. A `unique-count` query is 0 in a slice where another query has data. A query with any other aggregate has no value in an empty slice with either fill. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
@@ -618,7 +618,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 

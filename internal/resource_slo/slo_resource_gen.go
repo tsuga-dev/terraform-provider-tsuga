@@ -213,8 +213,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 															Attributes: map[string]schema.Attribute{
 																"type": schema.StringAttribute{
 																	Computed:            true,
-																	Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																	MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																	Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																	MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																},
 															},
 															CustomType: GoodQueryQueriesFillModeType{
@@ -591,8 +591,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 															Attributes: map[string]schema.Attribute{
 																"type": schema.StringAttribute{
 																	Computed:            true,
-																	Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																	MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																	Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																	MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																},
 															},
 															CustomType: GoodQueryQueriesFillModeType{
@@ -1214,8 +1214,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 															Attributes: map[string]schema.Attribute{
 																"type": schema.StringAttribute{
 																	Required:            true,
-																	Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																	MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																	Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																	MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																	Validators: []validator.String{
 																		stringvalidator.OneOf(
 																			"zero",
@@ -1241,8 +1241,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 													},
 													Optional:            true,
 													Computed:            true,
-													Description:         "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted.",
-													MarkdownDescription: "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted.",
+													Description:         "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted. Applies to `count` and `sum` queries only. On a data source other than `metrics`, a `count` or `sum` query without a `rate`, `per-second`, `per-minute` or `per-hour` function is 0 in an empty slice with either fill. A `unique-count` query is 0 in a slice where another query has data. A query with any other aggregate has no value in an empty slice with either fill.",
+													MarkdownDescription: "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted. Applies to `count` and `sum` queries only. On a data source other than `metrics`, a `count` or `sum` query without a `rate`, `per-second`, `per-minute` or `per-hour` function is 0 in an empty slice with either fill. A `unique-count` query is 0 in a slice where another query has data. A query with any other aggregate has no value in an empty slice with either fill.",
 													Default:             objectdefault.StaticValue(types.ObjectValueMust(GoodQueryQueriesFillValue{}.AttributeTypes(ctx), map[string]attr.Value{"mode": types.ObjectValueMust(GoodQueryQueriesFillModeValue{}.AttributeTypes(ctx), map[string]attr.Value{"type": types.StringValue("null")})})),
 												},
 												"filter": schema.StringAttribute{

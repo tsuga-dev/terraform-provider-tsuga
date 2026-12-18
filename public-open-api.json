@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261218.3.0+ae52f9a",
+    "version": "20261218.34.0+9da8341",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -3511,6 +3511,14 @@
                 "description": "Data deletion requests, which delete the telemetry events matching a query on a cluster.",
                 "type": "string"
               },
+              "issue": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Error tracking issues: exceptions grouped by stack trace, and their triage state. `write` lets the key change the state of an issue. Reading or changing issues also needs `read` on `logs`.",
+                "type": "string"
+              },
               "logs": {
                 "type": "string",
                 "description": "Ingested log events, through search and aggregation endpoints.",
@@ -3992,6 +4000,14 @@
                       "write"
                     ],
                     "description": "Data deletion requests, which delete the telemetry events matching a query on a cluster.",
+                    "type": "string"
+                  },
+                  "issue": {
+                    "enum": [
+                      "read",
+                      "write"
+                    ],
+                    "description": "Error tracking issues: exceptions grouped by stack trace, and their triage state. `write` lets the key change the state of an issue. Reading or changing issues also needs `read` on `logs`.",
                     "type": "string"
                   },
                   "logs": {
@@ -5128,14 +5144,6 @@
                 "type": "string"
               },
               "custom-usage-tag": {
-                "enum": [
-                  "read",
-                  "write"
-                ],
-                "description": "Access granted on this resource type. `write` implies `read`.",
-                "type": "string"
-              },
-              "databricks-connection": {
                 "enum": [
                   "read",
                   "write"
@@ -7646,7 +7654,7 @@
                                 "zero",
                                 "null"
                               ],
-                              "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                              "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                               "type": "string"
                             }
                           },
@@ -11247,6 +11255,1025 @@
           }
         }
       },
+      "Issue": {
+        "type": "object",
+        "required": [
+          "issueId",
+          "team",
+          "env",
+          "service",
+          "title",
+          "sampleExceptionMessage",
+          "firstSeenAt",
+          "lastSeenAt",
+          "exceptionCount",
+          "sources",
+          "state"
+        ],
+        "properties": {
+          "issueId": {
+            "type": "string",
+            "description": "Identifier of the issue, unique within its cluster"
+          },
+          "team": {
+            "type": "string",
+            "description": "Team of the issue's exceptions: every exception of an issue has the same team"
+          },
+          "env": {
+            "type": "string",
+            "description": "Environment of the issue's exceptions"
+          },
+          "service": {
+            "type": "string",
+            "description": "Service of the issue's exceptions"
+          },
+          "title": {
+            "type": "string",
+            "description": "`<type>: <message>` of the issue's first exception"
+          },
+          "groupingInformation": {
+            "type": "object",
+            "required": [
+              "exceptions"
+            ],
+            "properties": {
+              "exceptions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "frames"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Exception type, such as `ValueError`. Absent when the stack does not name it"
+                    },
+                    "frames": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "module"
+                        ],
+                        "properties": {
+                          "module": {
+                            "type": "string",
+                            "description": "The frame's file by its last path parts, or its package or class in languages that name one"
+                          },
+                          "function": {
+                            "type": "string",
+                            "description": "Absent when the stack does not name it"
+                          }
+                        }
+                      },
+                      "description": "App frames in call order, a frame or cycle of frames repeated in a row kept once"
+                    }
+                  }
+                },
+                "description": "Root cause first"
+              },
+              "locatedAt": {
+                "type": "object",
+                "required": [
+                  "module"
+                ],
+                "properties": {
+                  "module": {
+                    "type": "string",
+                    "description": "The frame's file by its last path parts, or its package or class in languages that name one"
+                  },
+                  "function": {
+                    "type": "string",
+                    "description": "Absent when the stack does not name it"
+                  }
+                },
+                "description": "Only when no exception has an app frame: the deepest library frame outside the standard library, else the frame that raised"
+              }
+            },
+            "description": "Exception types and frames that the issue is grouped by, absent when it could not be stored or read"
+          },
+          "sampleExceptionMessage": {
+            "type": "string",
+            "description": "First stored example of the issue's exception messages, empty when there is none"
+          },
+          "genericExceptionMessage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TokenOutput"
+            },
+            "description": "Pattern generalizing the issue's exception messages, without the exception type. Absent when the issue has a single distinct message"
+          },
+          "firstSeenAt": {
+            "type": "number",
+            "description": "Unix timestamp in milliseconds of the issue's first exception, whatever the requested period"
+          },
+          "lastSeenAt": {
+            "type": "number",
+            "description": "Unix timestamp in milliseconds of the issue's latest exception, whatever the requested period"
+          },
+          "exceptionCount": {
+            "type": "number",
+            "description": "Exceptions of the issue in the period that the caller can read"
+          },
+          "timeDistribution": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Exception counts over consecutive intervals of the period: 10 on a list, 30 on a single issue. Covers the 20 most frequent fingerprints only, absent when it could not be computed"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "logs",
+                "rum"
+              ],
+              "type": "string"
+            },
+            "description": "Telemetry that the issue's exceptions come from"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "in_review",
+              "resolved",
+              "ignored"
+            ],
+            "description": "`open` until a caller sets another state",
+            "type": "string"
+          }
+        },
+        "description": "Issue of error tracking: the exceptions of one team, environment and service that share a stack trace, with their count over the requested period. See [Issues](/documentation/explore/issues).",
+        "examples": [
+          {
+            "issueId": "1287",
+            "team": "checkout",
+            "env": "prod",
+            "service": "cart-api",
+            "title": "ValueError: invalid quantity -3",
+            "groupingInformation": {
+              "exceptions": [
+                {
+                  "type": "ValueError",
+                  "frames": [
+                    {
+                      "module": "app/cart/views.py",
+                      "function": "add_item"
+                    },
+                    {
+                      "module": "app/cart/models.py",
+                      "function": "set_quantity"
+                    }
+                  ]
+                }
+              ]
+            },
+            "sampleExceptionMessage": "invalid quantity -3",
+            "genericExceptionMessage": [
+              {
+                "type": "text",
+                "value": "invalid"
+              },
+              {
+                "type": "text",
+                "value": " "
+              },
+              {
+                "type": "text",
+                "value": "quantity"
+              },
+              {
+                "type": "text",
+                "value": " "
+              },
+              {
+                "type": "range",
+                "min": -3,
+                "max": 5
+              }
+            ],
+            "firstSeenAt": 1704000000000,
+            "lastSeenAt": 1704150000000,
+            "exceptionCount": 42,
+            "timeDistribution": [
+              10,
+              0,
+              2,
+              4,
+              0,
+              0,
+              6,
+              8,
+              2,
+              10
+            ],
+            "sources": [
+              "logs"
+            ],
+            "state": "open"
+          }
+        ]
+      },
+      "Issue-TokenOutput": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "values"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "top"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The distinct values found at this position"
+              }
+            },
+            "description": "A position where the messages differ among a few values"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ip"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "Always `*.*.*.*`"
+              }
+            },
+            "description": "A position where the messages hold different IP addresses"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "range"
+                ]
+              },
+              "min": {
+                "type": "number",
+                "description": "Smallest number found at this position"
+              },
+              "max": {
+                "type": "number",
+                "description": "Largest number found at this position"
+              }
+            },
+            "description": "A position where the messages hold different numbers"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "variable"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "Always `*`"
+              }
+            },
+            "description": "A position where the messages differ among too many values to list"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The text"
+              }
+            },
+            "description": "Text that every message has at this position"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "date"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The format shared by the dates at this position, or `*` when their formats differ"
+              }
+            },
+            "description": "A position where the messages hold different dates"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "url"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The URL when every message has the same one, otherwise the start and end the URLs share around `*`"
+              }
+            },
+            "description": "A position where the messages hold a URL"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "key",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "structure"
+                ]
+              },
+              "key": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Path of the field, one segment per nesting level"
+              },
+              "value": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TokenOutput"
+                },
+                "description": "Pattern of the field's values"
+              }
+            },
+            "description": "A field that every structured message has"
+          }
+        ]
+      },
+      "TokenOutput": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "values"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "top"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The distinct values found at this position"
+              }
+            },
+            "description": "A position where the messages differ among a few values"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ip"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "Always `*.*.*.*`"
+              }
+            },
+            "description": "A position where the messages hold different IP addresses"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "range"
+                ]
+              },
+              "min": {
+                "type": "number",
+                "description": "Smallest number found at this position"
+              },
+              "max": {
+                "type": "number",
+                "description": "Largest number found at this position"
+              }
+            },
+            "description": "A position where the messages hold different numbers"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "variable"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "Always `*`"
+              }
+            },
+            "description": "A position where the messages differ among too many values to list"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The text"
+              }
+            },
+            "description": "Text that every message has at this position"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "date"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The format shared by the dates at this position, or `*` when their formats differ"
+              }
+            },
+            "description": "A position where the messages hold different dates"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "url"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The URL when every message has the same one, otherwise the start and end the URLs share around `*`"
+              }
+            },
+            "description": "A position where the messages hold a URL"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "key",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "structure"
+                ]
+              },
+              "key": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Path of the field, one segment per nesting level"
+              },
+              "value": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TokenOutput"
+                },
+                "description": "Pattern of the field's values"
+              }
+            },
+            "description": "A field that every structured message has"
+          }
+        ]
+      },
+      "QueryIssuesResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ResponseMetadata"
+          }
+        }
+      },
+      "GetIssueResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "issueId",
+              "team",
+              "env",
+              "service",
+              "title",
+              "sampleExceptionMessage",
+              "firstSeenAt",
+              "lastSeenAt",
+              "exceptionCount",
+              "sources",
+              "state",
+              "issueFingerprints"
+            ],
+            "properties": {
+              "issueId": {
+                "type": "string",
+                "description": "Identifier of the issue, unique within its cluster"
+              },
+              "team": {
+                "type": "string",
+                "description": "Team of the issue's exceptions: every exception of an issue has the same team"
+              },
+              "env": {
+                "type": "string",
+                "description": "Environment of the issue's exceptions"
+              },
+              "service": {
+                "type": "string",
+                "description": "Service of the issue's exceptions"
+              },
+              "title": {
+                "type": "string",
+                "description": "`<type>: <message>` of the issue's first exception"
+              },
+              "groupingInformation": {
+                "type": "object",
+                "required": [
+                  "exceptions"
+                ],
+                "properties": {
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "frames"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "description": "Exception type, such as `ValueError`. Absent when the stack does not name it"
+                        },
+                        "frames": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "module"
+                            ],
+                            "properties": {
+                              "module": {
+                                "type": "string",
+                                "description": "The frame's file by its last path parts, or its package or class in languages that name one"
+                              },
+                              "function": {
+                                "type": "string",
+                                "description": "Absent when the stack does not name it"
+                              }
+                            }
+                          },
+                          "description": "App frames in call order, a frame or cycle of frames repeated in a row kept once"
+                        }
+                      }
+                    },
+                    "description": "Root cause first"
+                  },
+                  "locatedAt": {
+                    "type": "object",
+                    "required": [
+                      "module"
+                    ],
+                    "properties": {
+                      "module": {
+                        "type": "string",
+                        "description": "The frame's file by its last path parts, or its package or class in languages that name one"
+                      },
+                      "function": {
+                        "type": "string",
+                        "description": "Absent when the stack does not name it"
+                      }
+                    },
+                    "description": "Only when no exception has an app frame: the deepest library frame outside the standard library, else the frame that raised"
+                  }
+                },
+                "description": "Exception types and frames that the issue is grouped by, absent when it could not be stored or read"
+              },
+              "sampleExceptionMessage": {
+                "type": "string",
+                "description": "First stored example of the issue's exception messages, empty when there is none"
+              },
+              "genericExceptionMessage": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TokenOutput"
+                },
+                "description": "Pattern generalizing the issue's exception messages, without the exception type. Absent when the issue has a single distinct message"
+              },
+              "firstSeenAt": {
+                "type": "number",
+                "description": "Unix timestamp in milliseconds of the issue's first exception, whatever the requested period"
+              },
+              "lastSeenAt": {
+                "type": "number",
+                "description": "Unix timestamp in milliseconds of the issue's latest exception, whatever the requested period"
+              },
+              "exceptionCount": {
+                "type": "number",
+                "description": "Exceptions of the issue in the period that the caller can read"
+              },
+              "timeDistribution": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Exception counts over consecutive intervals of the period: 10 on a list, 30 on a single issue. Covers the 20 most frequent fingerprints only, absent when it could not be computed"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "logs",
+                    "rum"
+                  ],
+                  "type": "string"
+                },
+                "description": "Telemetry that the issue's exceptions come from"
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "in_review",
+                  "resolved",
+                  "ignored"
+                ],
+                "description": "`open` until a caller sets another state",
+                "type": "string"
+              },
+              "issueFingerprints": {
+                "type": "object",
+                "required": [
+                  "logs",
+                  "rum"
+                ],
+                "properties": {
+                  "logs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "As written in `__tsuga_metadata__.error.fingerprint` on its logs"
+                  },
+                  "rum": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "As written in `exceptions.__tsuga_metadata__.error.fingerprint` on its RUM events"
+                  }
+                },
+                "description": "The issue's fingerprints per source, including those with no exception in the period"
+              }
+            },
+            "description": "Issue of error tracking: the exceptions of one team, environment and service that share a stack trace, with their count over the requested period. See [Issues](/documentation/explore/issues)."
+          }
+        }
+      },
+      "GetIssueResponse-TokenOutput": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "values"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "top"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The distinct values found at this position"
+              }
+            },
+            "description": "A position where the messages differ among a few values"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ip"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "Always `*.*.*.*`"
+              }
+            },
+            "description": "A position where the messages hold different IP addresses"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "range"
+                ]
+              },
+              "min": {
+                "type": "number",
+                "description": "Smallest number found at this position"
+              },
+              "max": {
+                "type": "number",
+                "description": "Largest number found at this position"
+              }
+            },
+            "description": "A position where the messages hold different numbers"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "variable"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "Always `*`"
+              }
+            },
+            "description": "A position where the messages differ among too many values to list"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The text"
+              }
+            },
+            "description": "Text that every message has at this position"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "date"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The format shared by the dates at this position, or `*` when their formats differ"
+              }
+            },
+            "description": "A position where the messages hold different dates"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "url"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The URL when every message has the same one, otherwise the start and end the URLs share around `*`"
+              }
+            },
+            "description": "A position where the messages hold a URL"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "key",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "structure"
+                ]
+              },
+              "key": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Path of the field, one segment per nesting level"
+              },
+              "value": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TokenOutput"
+                },
+                "description": "Pattern of the field's values"
+              }
+            },
+            "description": "A field that every structured message has"
+          }
+        ]
+      },
+      "UpdateIssueResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "issueId",
+              "state"
+            ],
+            "properties": {
+              "issueId": {
+                "type": "string",
+                "description": "Identifier of the updated issue"
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "in_review",
+                  "resolved",
+                  "ignored"
+                ],
+                "description": "State the issue now has",
+                "type": "string"
+              }
+            },
+            "description": "The updated issue, with the state it now has"
+          }
+        }
+      },
       "ListKubernetesPodsResponse": {
         "type": "object",
         "required": [
@@ -13103,27 +14130,28 @@
                     "type": {
                       "enum": [
                         "dashboard",
-                        "monitor"
+                        "monitor",
+                        "slo"
                       ],
                       "description": "Kind of asset referencing the metric.",
                       "type": "string"
                     },
                     "id": {
                       "type": "string",
-                      "description": "Dashboard or monitor ID for the asset that queries this metric."
+                      "description": "Dashboard, monitor or SLO ID for the asset that queries this metric."
                     },
                     "name": {
                       "type": "string",
-                      "description": "Display name of the referencing dashboard or monitor."
+                      "description": "Display name of the referencing dashboard, monitor or SLO."
                     },
                     "owner": {
                       "type": "string",
-                      "description": "Team ID that owns the referencing dashboard or monitor."
+                      "description": "Team ID that owns the referencing dashboard, monitor or SLO."
                     }
                   },
-                  "description": "A dashboard or monitor that queries this metric."
+                  "description": "A dashboard, monitor or SLO that queries this metric."
                 },
-                "description": "Dashboards and monitors that currently query this metric."
+                "description": "Dashboards, monitors and SLOs that currently query this metric."
               }
             },
             "examples": [
@@ -13139,6 +14167,12 @@
                     "type": "monitor",
                     "id": "mon-789-ghi",
                     "name": "High Latency Alert",
+                    "owner": "team-123-abc"
+                  },
+                  {
+                    "type": "slo",
+                    "id": "slo-456-def",
+                    "name": "API Availability",
                     "owner": "team-123-abc"
                   }
                 ]
@@ -23040,7 +24074,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -23465,7 +24499,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -23844,7 +24878,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -23984,7 +25018,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -24201,7 +25235,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -24341,7 +25375,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -24558,7 +25592,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -24698,7 +25732,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -24915,7 +25949,7 @@
           },
           "consecutiveWindows": {
             "type": "integer",
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -25055,7 +26089,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -25118,7 +26152,7 @@
           },
           "query": {
             "type": "string",
-            "description": "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data."
+            "description": "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. A query that returns series no top-level `by` groups, such as `rate(metric[5m])`, `topk(5, metric)` or `sum without (pod) (metric)`, is refused with `400`: wrap it in `sum by (...)` or `sum(...)`. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data."
           },
           "timeframe": {
             "type": "number",
@@ -25526,7 +26560,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -25868,7 +26902,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -26440,7 +27474,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -26782,7 +27816,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -27332,7 +28366,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -27473,7 +28507,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -27715,7 +28749,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -27856,7 +28890,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -28098,7 +29132,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -28239,7 +29273,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -28481,7 +29515,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10,
-            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
+            "description": "Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days)."
           },
           "queries": {
             "type": "array",
@@ -28622,7 +29656,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -28691,7 +29725,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 50000,
-            "description": "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data."
+            "description": "PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. A query that returns series no top-level `by` groups, such as `rate(metric[5m])`, `topk(5, metric)` or `sum without (pod) (metric)`, is refused with `400`: wrap it in `sum by (...)` or `sum(...)`. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data."
           },
           "consecutiveWindows": {
             "type": "integer",
@@ -29102,7 +30136,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -29456,7 +30490,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -29810,7 +30844,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -30164,7 +31198,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -34648,7 +35682,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -35306,7 +36340,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -35726,7 +36760,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -36161,7 +37195,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -36535,7 +37569,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -36887,7 +37921,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -37227,7 +38261,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -37841,7 +38875,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -38201,7 +39235,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -38695,7 +39729,7 @@
                                   "zero",
                                   "null"
                                 ],
-                                "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                                "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                                 "type": "string"
                               }
                             },
@@ -42623,7 +43657,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -43314,7 +44348,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -43763,7 +44797,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -44226,7 +45260,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -44629,7 +45663,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -44997,7 +46031,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -45353,7 +46387,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -45996,7 +47030,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -46385,7 +47419,7 @@
                             "zero",
                             "null"
                           ],
-                          "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                          "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                           "type": "string"
                         }
                       },
@@ -46908,7 +47942,7 @@
                                   "zero",
                                   "null"
                                 ],
-                                "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                                "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                                 "type": "string"
                               }
                             },
@@ -50767,7 +51801,7 @@
                                 "zero",
                                 "null"
                               ],
-                              "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                              "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                               "type": "string"
                             }
                           },
@@ -50946,7 +51980,7 @@
                                 "zero",
                                 "null"
                               ],
-                              "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                              "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                               "type": "string"
                             }
                           },
@@ -51217,7 +52251,7 @@
                                 "zero",
                                 "null"
                               ],
-                              "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                              "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                               "type": "string"
                             }
                           },
@@ -51986,14 +53020,14 @@
                                 "zero",
                                 "null"
                               ],
-                              "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                              "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                               "type": "string"
                             }
                           },
                           "description": "How missing aggregation points should be filled."
                         }
                       },
-                      "description": "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted."
+                      "description": "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted. Applies to `count` and `sum` queries only. On a data source other than `metrics`, a `count` or `sum` query without a `rate`, `per-second`, `per-minute` or `per-hour` function is 0 in an empty slice with either fill. A `unique-count` query is 0 in a slice where another query has data. A query with any other aggregate has no value in an empty slice with either fill."
                     },
                     "timeAggregate": {
                       "enum": [
@@ -52676,6 +53710,14 @@
                   "write"
                 ],
                 "description": "Data deletion requests, which delete the telemetry events matching a query on a cluster.",
+                "type": "string"
+              },
+              "issue": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Error tracking issues: exceptions grouped by stack trace, and their triage state. `write` lets the key change the state of an issue. Reading or changing issues also needs `read` on `logs`.",
                 "type": "string"
               },
               "logs": {
@@ -57848,6 +58890,14 @@
                         "description": "Data deletion requests, which delete the telemetry events matching a query on a cluster.",
                         "type": "string"
                       },
+                      "issue": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Error tracking issues: exceptions grouped by stack trace, and their triage state. `write` lets the key change the state of an issue. Reading or changing issues also needs `read` on `logs`.",
+                        "type": "string"
+                      },
                       "logs": {
                         "type": "string",
                         "description": "Ingested log events, through search and aggregation endpoints.",
@@ -58426,6 +59476,14 @@
                           "write"
                         ],
                         "description": "Data deletion requests, which delete the telemetry events matching a query on a cluster.",
+                        "type": "string"
+                      },
+                      "issue": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Error tracking issues: exceptions grouped by stack trace, and their triage state. `write` lets the key change the state of an issue. Reading or changing issues also needs `read` on `logs`.",
                         "type": "string"
                       },
                       "logs": {
@@ -60986,14 +62044,6 @@
                         "description": "Access granted on this resource type. `write` implies `read`.",
                         "type": "string"
                       },
-                      "databricks-connection": {
-                        "enum": [
-                          "read",
-                          "write"
-                        ],
-                        "description": "Access granted on this resource type. `write` implies `read`.",
-                        "type": "string"
-                      },
                       "github-connection": {
                         "enum": [
                           "read",
@@ -61641,14 +62691,6 @@
                         "type": "string"
                       },
                       "custom-usage-tag": {
-                        "enum": [
-                          "read",
-                          "write"
-                        ],
-                        "description": "Access granted on this resource type. `write` implies `read`.",
-                        "type": "string"
-                      },
-                      "databricks-connection": {
                         "enum": [
                           "read",
                           "write"
@@ -66818,7 +67860,7 @@
                                     "zero",
                                     "null"
                                   ],
-                                  "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                                  "description": "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
                                   "type": "string"
                                 }
                               },
@@ -68301,6 +69343,548 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeleteCloudAccountResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/issues/query": {
+      "post": {
+        "operationId": "queryIssues",
+        "tags": [
+          "issues"
+        ],
+        "description": "Lists or searches issues (error tracking: exceptions grouped by stack trace) seen in a period, by team, environment, service, state or text, with their exception count and trend. For error log lines grouped by message, use log patterns. See [Issues](/documentation/explore/issues).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "clusterId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250,
+                    "description": "Telemetry cluster that stores the issues. Required when the organization has multiple clusters; omit only for single-cluster organizations."
+                  },
+                  "from": {
+                    "type": "integer",
+                    "description": "Start of the query window as a Unix timestamp in seconds",
+                    "examples": [
+                      1704067200
+                    ],
+                    "minimum": 1456444800,
+                    "maximum": 4927737600,
+                    "format": "int64",
+                    "errorMessage": {
+                      "maximum": "must be a Unix timestamp in seconds"
+                    }
+                  },
+                  "to": {
+                    "type": "integer",
+                    "description": "End of the query window as a Unix timestamp in seconds",
+                    "examples": [
+                      1704070800
+                    ],
+                    "minimum": 1456444800,
+                    "maximum": 4927737600,
+                    "format": "int64",
+                    "errorMessage": {
+                      "maximum": "must be a Unix timestamp in seconds"
+                    }
+                  },
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "teams": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 250
+                            },
+                            "maxItems": 50,
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Keep, or drop with `exclude: true`, the issues of any of these teams"
+                      },
+                      "envs": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 250
+                            },
+                            "maxItems": 50,
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Keep, or drop with `exclude: true`, the issues of any of these environments"
+                      },
+                      "services": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 250
+                            },
+                            "maxItems": 50,
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Keep, or drop with `exclude: true`, the issues of any of these services"
+                      },
+                      "states": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "open",
+                                "in_review",
+                                "resolved",
+                                "ignored"
+                              ],
+                              "type": "string"
+                            },
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Keep, or drop with `exclude: true`, the issues in any of these states"
+                      },
+                      "searchQuery": {
+                        "type": "object",
+                        "required": [
+                          "value"
+                        ],
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 250,
+                            "description": "Case-insensitive substring matched against the issue title, its exception message examples, and the exception types and frame files it is grouped by. Wildcard characters are treated literally"
+                          }
+                        },
+                        "description": "Keep the issues matching this search"
+                      }
+                    },
+                    "description": "Optional filters"
+                  },
+                  "sort": {
+                    "type": "object",
+                    "required": [
+                      "by",
+                      "direction"
+                    ],
+                    "properties": {
+                      "by": {
+                        "enum": [
+                          "lastSeenAt",
+                          "firstSeenAt",
+                          "team",
+                          "env",
+                          "service",
+                          "exceptionCount"
+                        ],
+                        "description": "Field to sort the returned issues by",
+                        "type": "string"
+                      },
+                      "direction": {
+                        "enum": [
+                          "asc",
+                          "desc"
+                        ],
+                        "description": "Sort direction: ascending or descending.",
+                        "type": "string"
+                      }
+                    },
+                    "description": "Most recently seen first when omitted. Ties are broken by `lastSeenAt` descending then id descending for `team`, `env` and `service`, and by id in the sort direction otherwise"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 20,
+                    "description": "Maximum number of issues to return in this page. Omit to get 20."
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Zero-based index of the first matching item to return. Increase it with `limit` to request later pages. If `limit` is provided without `offset`, the offset defaults to 0."
+                  }
+                },
+                "description": "Issue query request. Lists the issues with exceptions in the period, and pages through them with `limit` and `offset`."
+              },
+              "example": {
+                "from": 1704067200,
+                "to": 1704153600,
+                "filters": {
+                  "teams": {
+                    "values": [
+                      "checkout"
+                    ]
+                  },
+                  "envs": {
+                    "values": [
+                      "prod"
+                    ]
+                  },
+                  "states": {
+                    "values": [
+                      "open",
+                      "in_review"
+                    ]
+                  },
+                  "searchQuery": {
+                    "value": "ValueError"
+                  }
+                },
+                "sort": {
+                  "by": "exceptionCount",
+                  "direction": "desc"
+                },
+                "limit": 20,
+                "offset": 0
+              }
+            }
+          },
+          "description": "Issue query request. Lists the issues with exceptions in the period, and pages through them with `limit` and `offset`."
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryIssuesResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/issues/{id}": {
+      "get": {
+        "operationId": "getIssue",
+        "tags": [
+          "issues"
+        ],
+        "description": "Retrieves one issue by ID, with its exception count and trend over the period and the fingerprints of its exceptions. To read the exceptions themselves, search logs on `__tsuga_metadata__.error.fingerprint` with the issue's fingerprints. See [Issues](/documentation/explore/issues).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "in": "query",
+            "name": "clusterId",
+            "required": false,
+            "description": "Telemetry cluster that stores the issues. Required when the organization has multiple clusters; omit only for single-cluster organizations."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1456444800,
+              "maximum": 4927737600,
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
+            },
+            "example": 1704067200,
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "description": "Start of the query window as a Unix timestamp in seconds"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1456444800,
+              "maximum": 4927737600,
+              "format": "int64",
+              "errorMessage": {
+                "maximum": "must be a Unix timestamp in seconds"
+              }
+            },
+            "example": 1704070800,
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "description": "End of the query window as a Unix timestamp in seconds"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Identifier of the issue. Issue identifiers are unique within a cluster only: send the `clusterId` the issue was listed from."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetIssueResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateIssue",
+        "tags": [
+          "issues"
+        ],
+        "description": "Sets the state of an issue to triage it: mark it in review, resolved or ignored, or reopen it. It requires write access on the issues of the issue's team, and read access on logs; when no Tsuga team has the issue's team name, only admins and operation keys scoped to all teams can change it. See [Issues](/documentation/explore/issues).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "open",
+                      "in_review",
+                      "resolved",
+                      "ignored"
+                    ],
+                    "description": "State to give the issue",
+                    "type": "string"
+                  }
+                },
+                "description": "Issue update request."
+              },
+              "example": {
+                "state": "resolved"
+              }
+            }
+          },
+          "description": "Issue update request."
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "in": "query",
+            "name": "clusterId",
+            "required": false,
+            "description": "Telemetry cluster that stores the issues. Required when the organization has multiple clusters; omit only for single-cluster organizations."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Identifier of the issue. Issue identifiers are unique within a cluster only: send the `clusterId` the issue was listed from."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateIssueResponse"
                 }
               }
             }
@@ -70790,7 +72374,7 @@
         "tags": [
           "metrics"
         ],
-        "description": "Lists the dashboards and monitors whose queries use a metric, before renaming or dropping it. An empty result does not prove the metric unused: PromQL widgets, SLOs and assets the caller cannot read are not covered. See [How to find which assets use a metric](/documentation/explore/guides/how-to-find-which-assets-use-a-metric).",
+        "description": "Lists the dashboards, monitors and SLOs whose queries use a metric, before renaming or dropping it. An empty result does not prove the metric unused: PromQL widgets and monitors, and assets the caller cannot read, are not covered. See [How to find which assets use a metric](/documentation/explore/guides/how-to-find-which-assets-use-a-metric).",
         "parameters": [
           {
             "schema": {
@@ -86369,6 +87953,10 @@
     {
       "name": "invitations",
       "description": "Operations for organization invitations. Use these endpoints to invite users and inspect invitation lifecycle state. See [How to invite members](/documentation/account-and-settings/guides/how-to-invite-members)."
+    },
+    {
+      "name": "issues",
+      "description": "Operations for error tracking issues: exceptions grouped by stack trace per team, environment and service. Use these endpoints to list and search issues, read one with the fingerprints that find its exceptions in logs and RUM events, and set its state. See [Issues](/documentation/explore/issues)."
     },
     {
       "name": "kubernetes-explorer",

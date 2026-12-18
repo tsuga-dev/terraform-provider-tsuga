@@ -672,8 +672,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -2139,8 +2139,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -2647,8 +2647,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -3429,8 +3429,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -4772,8 +4772,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -5399,8 +5399,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -6323,8 +6323,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																			Attributes: map[string]schema.Attribute{
 																				"type": schema.StringAttribute{
 																					Required:            true,
-																					Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																					MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																					Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																					MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																					Validators: []validator.String{
 																						stringvalidator.OneOf(
 																							"zero",
@@ -6923,8 +6923,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -7694,8 +7694,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",
@@ -9296,8 +9296,8 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 																Attributes: map[string]schema.Attribute{
 																	"type": schema.StringAttribute{
 																		Required:            true,
-																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
-																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
 																		Validators: []validator.String{
 																			stringvalidator.OneOf(
 																				"zero",

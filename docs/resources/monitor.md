@@ -386,7 +386,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -626,7 +626,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -876,7 +876,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -1116,7 +1116,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -1366,7 +1366,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -1606,7 +1606,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -1856,7 +1856,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -2096,7 +2096,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -2380,7 +2380,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -2671,7 +2671,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -2964,7 +2964,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -3087,7 +3087,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--log--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -3213,7 +3213,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -3453,7 +3453,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -3750,7 +3750,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -4046,7 +4046,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -4169,7 +4169,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--metric--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -4295,7 +4295,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -4535,7 +4535,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -4651,7 +4651,7 @@ Required:
 
 - `conditions` (Attributes List) Threshold conditions, each comparing the PromQL query's result to its threshold. All listed conditions must match for a group to alert. (see [below for nested schema](#nestedatt--configuration--promql--conditions))
 - `no_data_behavior` (String) How the monitor updates state when the query returns no value for a group, or no rows at all. `alert` enters no-data alert state, `resolve` resolves, `keep_last_status` preserves the previous state, and `consider_zero` evaluates missing values as zero.
-- `query` (String) PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.
+- `query` (String) PromQL query, evaluated at the end of each run's window like a Prometheus instant query: a range selector such as `[5m]` reads the 5 minutes ending there. The query must read at least one metric. Conditions compare the query's result to their threshold: put any math, such as `* 100` for a percentage, in the query. The query must aggregate (for example `sum by (service) (...)`): each series its top-level `by (...)` returns becomes a group with its own alert, so each `by` label must be one its series have, and a query without a top-level `by` must return a single series. A query that returns series no top-level `by` groups, such as `rate(metric[5m])`, `topk(5, metric)` or `sum without (pod) (metric)`, is refused with `400`: wrap it in `sum by (...)` or `sum(...)`. Put thresholds in `conditions`, not in the query: a top-level comparison such as `> 1` drops the series that fail it, which then read as no data.
 
 Optional:
 
@@ -4836,7 +4836,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -4959,7 +4959,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--rum--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -5085,7 +5085,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -5325,7 +5325,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -5448,7 +5448,7 @@ Required:
 Optional:
 
 - `aggregation_alert_logic` (String) How grouped results are combined into alert state. Use `no_aggregation` when no `groupByFields` entry names a field; use `all`, `any`, `each`, or `proportion` when one does. `proportion` also requires `proportionAlertThreshold`. With `groupByFields`, send `each` so every group opens and resolves its own alert, as the app does by default; `all`, `any`, and `proportion` raise one alert for the whole monitor. When omitted, query monitors get `each` if `groupByFields` names a field and `no_aggregation` otherwise; on update, an omitted value keeps the existing aggregation logic while it still fits `groupByFields`.
-- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
+- `consecutive_windows` (Number) Number of consecutive `timeframe`-minute windows, ending at evaluation time, that must all meet the conditions before the monitor alerts, per group for grouped monitors. 1 or omitted checks a single window. A window that does not meet the conditions breaks the run. An empty window, such as a query with `fill.mode.type` `null` returning nothing, breaks the run under `noDataBehavior` `alert` or `resolve`, takes the previous window's result under `keep_last_status`, and counts as 0 under `consider_zero`. A `count` or `sum` query without `fill` counts an empty window as 0. When every window is empty (with `keep_last_status`, when the oldest is empty and none breaks the run), `noDataBehavior` applies as for a single window. Above 1, `consecutiveWindows` × `timeframe` must not exceed 4320 minutes (3 days).
 - `links` (Attributes List) Custom links listed on the alert page of this monitor, in this order, after the links Tsuga derives from the monitor. Leave `links` out to keep the monitor's current links, including those added in the Tsuga app; `links = []` removes them. When `dashboard_id` is also set, `links` must include a `dashboard` link to that dashboard before any other `dashboard` link; links of other types can come first. (see [below for nested schema](#nestedatt--configuration--trace--links))
 - `proportion_alert_threshold` (Number) Percentage threshold used when `aggregationAlertLogic` is `proportion`.
 
@@ -5574,7 +5574,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
@@ -5814,7 +5814,7 @@ Required:
 
 Required:
 
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
 
 
 
