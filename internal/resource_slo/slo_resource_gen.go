@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -139,24 +140,6 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"aggregate": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
-														"average": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
 														"count": schema.SingleNestedAttribute{
 															Attributes: map[string]schema.Attribute{
 																"field": schema.StringAttribute{
@@ -168,68 +151,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
-														"max": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
-														"min": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
-														"percentile": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-																"percentile": schema.Float64Attribute{
-																	Required:            true,
-																	Description:         "Percentile to compute for the selected field.",
-																	MarkdownDescription: "Percentile to compute for the selected field.",
-																},
-															},
-															CustomType: GoodQueryQueriesAggregatePercentileType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -245,9 +169,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -263,9 +187,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -277,8 +201,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 														},
 													},
 													Required:            true,
-													Description:         "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
-													MarkdownDescription: "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+													Description:         "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+													MarkdownDescription: "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
 													Validators: []validator.Object{
 														validators.ExactlyOneOf("Invalid aggregate", "aggregate type"),
 													},
@@ -514,8 +438,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Required:            true,
-								Description:         "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type.",
-								MarkdownDescription: "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type.",
+								Description:         "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero.",
+								MarkdownDescription: "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero.",
 							},
 							"group_by_fields": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
@@ -594,24 +518,6 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"aggregate": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
-														"average": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
 														"count": schema.SingleNestedAttribute{
 															Attributes: map[string]schema.Attribute{
 																"field": schema.StringAttribute{
@@ -623,68 +529,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
-														"max": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
-														"min": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-																},
-															},
-															Optional: true,
-														},
-														"percentile": schema.SingleNestedAttribute{
-															Attributes: map[string]schema.Attribute{
-																"field": schema.StringAttribute{
-																	Required:            true,
-																	Description:         "Attribute containing the values to aggregate",
-																	MarkdownDescription: "Attribute containing the values to aggregate",
-																	Validators: []validator.String{
-																		stringvalidator.LengthBetween(0, 250),
-																	},
-																},
-																"percentile": schema.Float64Attribute{
-																	Required:            true,
-																	Description:         "Percentile to compute for the selected field.",
-																	MarkdownDescription: "Percentile to compute for the selected field.",
-																},
-															},
-															CustomType: GoodQueryQueriesAggregatePercentileType{
-																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -700,9 +547,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -718,9 +565,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -732,8 +579,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 														},
 													},
 													Required:            true,
-													Description:         "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
-													MarkdownDescription: "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+													Description:         "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+													MarkdownDescription: "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
 													Validators: []validator.Object{
 														validators.ExactlyOneOf("Invalid aggregate", "aggregate type"),
 													},
@@ -969,8 +816,8 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Required:            true,
-								Description:         "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type.",
-								MarkdownDescription: "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type.",
+								Description:         "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero.",
+								MarkdownDescription: "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero.",
 							},
 						},
 						CustomType: EventType{
@@ -1228,9 +1075,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -1246,9 +1093,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -1264,9 +1111,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -1282,9 +1129,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -1305,9 +1152,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	MarkdownDescription: "Percentile to compute for the selected field.",
 																},
 															},
-															CustomType: GoodQueryQueriesAggregatePercentileType{
+															CustomType: PercentileType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
+																	AttrTypes: PercentileValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -1323,9 +1170,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
@@ -1341,17 +1188,17 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	},
 																},
 															},
-															CustomType: GoodQueryQueriesAggregateAverageType{
+															CustomType: GoodQueryQueriesAggregateCountType{
 																ObjectType: types.ObjectType{
-																	AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 																},
 															},
 															Optional: true,
 														},
 													},
-													CustomType: GoodQueryQueriesAggregateType{
+													CustomType: QueryQueriesAggregateType{
 														ObjectType: types.ObjectType{
-															AttrTypes: GoodQueryQueriesAggregateValue{}.AttributeTypes(ctx),
+															AttrTypes: QueryQueriesAggregateValue{}.AttributeTypes(ctx),
 														},
 													},
 													Required:            true,
@@ -1366,9 +1213,15 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 														"mode": schema.SingleNestedAttribute{
 															Attributes: map[string]schema.Attribute{
 																"type": schema.StringAttribute{
-																	Computed:            true,
+																	Required:            true,
 																	Description:         "`zero` fills missing points with zero. `null` keeps missing points null.",
 																	MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null.",
+																	Validators: []validator.String{
+																		stringvalidator.OneOf(
+																			"zero",
+																			"null",
+																		),
+																	},
 																},
 															},
 															CustomType: GoodQueryQueriesFillModeType{
@@ -1376,7 +1229,7 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 																	AttrTypes: GoodQueryQueriesFillModeValue{}.AttributeTypes(ctx),
 																},
 															},
-															Computed:            true,
+															Required:            true,
 															Description:         "How missing aggregation points should be filled.",
 															MarkdownDescription: "How missing aggregation points should be filled.",
 														},
@@ -1386,9 +1239,11 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 															AttrTypes: GoodQueryQueriesFillValue{}.AttributeTypes(ctx),
 														},
 													},
+													Optional:            true,
 													Computed:            true,
-													Description:         "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
-													MarkdownDescription: "Read-only; For event-SLOs, Tsuga always sets it to `zero`.",
+													Description:         "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted.",
+													MarkdownDescription: "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted.",
+													Default:             objectdefault.StaticValue(types.ObjectValueMust(GoodQueryQueriesFillValue{}.AttributeTypes(ctx), map[string]attr.Value{"mode": types.ObjectValueMust(GoodQueryQueriesFillModeValue{}.AttributeTypes(ctx), map[string]attr.Value{"type": types.StringValue("null")})})),
 												},
 												"filter": schema.StringAttribute{
 													Required:            true,
@@ -1572,9 +1427,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 											},
-											CustomType: GoodQueryQueriesType{
+											CustomType: QueryQueriesType{
 												ObjectType: types.ObjectType{
-													AttrTypes: GoodQueryQueriesValue{}.AttributeTypes(ctx),
+													AttrTypes: QueryQueriesValue{}.AttributeTypes(ctx),
 												},
 											},
 										},
@@ -1586,14 +1441,14 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 								},
-								CustomType: GoodQueryType{
+								CustomType: QueryType{
 									ObjectType: types.ObjectType{
-										AttrTypes: GoodQueryValue{}.AttributeTypes(ctx),
+										AttrTypes: QueryValue{}.AttributeTypes(ctx),
 									},
 								},
 								Required:            true,
-								Description:         "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type.",
-								MarkdownDescription: "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type.",
+								Description:         "Aggregation queries combined by a formula to produce the signal compared to the threshold in each time slice. Formulas reference queries as q1, q2, and so on. Each query may set its own missing-point fill.",
+								MarkdownDescription: "Aggregation queries combined by a formula to produce the signal compared to the threshold in each time slice. Formulas reference queries as q1, q2, and so on. Each query may set its own missing-point fill.",
 							},
 							"slice_size_minutes": schema.Int64Attribute{
 								Required:            true,
@@ -4860,24 +4715,6 @@ func (t GoodQueryQueriesAggregateType) ValueFromObject(ctx context.Context, in b
 
 	attributes := in.Attributes()
 
-	averageAttribute, ok := attributes["average"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`average is missing from object`)
-
-		return nil, diags
-	}
-
-	averageVal, ok := averageAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`average expected to be basetypes.ObjectValue, was: %T`, averageAttribute))
-	}
-
 	countAttribute, ok := attributes["count"]
 
 	if !ok {
@@ -4894,60 +4731,6 @@ func (t GoodQueryQueriesAggregateType) ValueFromObject(ctx context.Context, in b
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`count expected to be basetypes.ObjectValue, was: %T`, countAttribute))
-	}
-
-	maxAttribute, ok := attributes["max"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`max is missing from object`)
-
-		return nil, diags
-	}
-
-	maxVal, ok := maxAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`max expected to be basetypes.ObjectValue, was: %T`, maxAttribute))
-	}
-
-	minAttribute, ok := attributes["min"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`min is missing from object`)
-
-		return nil, diags
-	}
-
-	minVal, ok := minAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`min expected to be basetypes.ObjectValue, was: %T`, minAttribute))
-	}
-
-	percentileAttribute, ok := attributes["percentile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`percentile is missing from object`)
-
-		return nil, diags
-	}
-
-	percentileVal, ok := percentileAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`percentile expected to be basetypes.ObjectValue, was: %T`, percentileAttribute))
 	}
 
 	sumAttribute, ok := attributes["sum"]
@@ -4991,11 +4774,7 @@ func (t GoodQueryQueriesAggregateType) ValueFromObject(ctx context.Context, in b
 	}
 
 	return GoodQueryQueriesAggregateValue{
-		Average:     averageVal,
 		Count:       countVal,
-		Max:         maxVal,
-		Min:         minVal,
-		Percentile:  percentileVal,
 		Sum:         sumVal,
 		UniqueCount: uniqueCountVal,
 		state:       attr.ValueStateKnown,
@@ -5065,24 +4844,6 @@ func NewGoodQueryQueriesAggregateValue(attributeTypes map[string]attr.Type, attr
 		return NewGoodQueryQueriesAggregateValueUnknown(), diags
 	}
 
-	averageAttribute, ok := attributes["average"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`average is missing from object`)
-
-		return NewGoodQueryQueriesAggregateValueUnknown(), diags
-	}
-
-	averageVal, ok := averageAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`average expected to be basetypes.ObjectValue, was: %T`, averageAttribute))
-	}
-
 	countAttribute, ok := attributes["count"]
 
 	if !ok {
@@ -5099,60 +4860,6 @@ func NewGoodQueryQueriesAggregateValue(attributeTypes map[string]attr.Type, attr
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`count expected to be basetypes.ObjectValue, was: %T`, countAttribute))
-	}
-
-	maxAttribute, ok := attributes["max"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`max is missing from object`)
-
-		return NewGoodQueryQueriesAggregateValueUnknown(), diags
-	}
-
-	maxVal, ok := maxAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`max expected to be basetypes.ObjectValue, was: %T`, maxAttribute))
-	}
-
-	minAttribute, ok := attributes["min"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`min is missing from object`)
-
-		return NewGoodQueryQueriesAggregateValueUnknown(), diags
-	}
-
-	minVal, ok := minAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`min expected to be basetypes.ObjectValue, was: %T`, minAttribute))
-	}
-
-	percentileAttribute, ok := attributes["percentile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`percentile is missing from object`)
-
-		return NewGoodQueryQueriesAggregateValueUnknown(), diags
-	}
-
-	percentileVal, ok := percentileAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`percentile expected to be basetypes.ObjectValue, was: %T`, percentileAttribute))
 	}
 
 	sumAttribute, ok := attributes["sum"]
@@ -5196,11 +4903,7 @@ func NewGoodQueryQueriesAggregateValue(attributeTypes map[string]attr.Type, attr
 	}
 
 	return GoodQueryQueriesAggregateValue{
-		Average:     averageVal,
 		Count:       countVal,
-		Max:         maxVal,
-		Min:         minVal,
-		Percentile:  percentileVal,
 		Sum:         sumVal,
 		UniqueCount: uniqueCountVal,
 		state:       attr.ValueStateKnown,
@@ -5275,57 +4978,33 @@ func (t GoodQueryQueriesAggregateType) ValueType(ctx context.Context) attr.Value
 var _ basetypes.ObjectValuable = GoodQueryQueriesAggregateValue{}
 
 type GoodQueryQueriesAggregateValue struct {
-	Average     basetypes.ObjectValue `tfsdk:"average"`
 	Count       basetypes.ObjectValue `tfsdk:"count"`
-	Max         basetypes.ObjectValue `tfsdk:"max"`
-	Min         basetypes.ObjectValue `tfsdk:"min"`
-	Percentile  basetypes.ObjectValue `tfsdk:"percentile"`
 	Sum         basetypes.ObjectValue `tfsdk:"sum"`
 	UniqueCount basetypes.ObjectValue `tfsdk:"unique_count"`
 	state       attr.ValueState
 }
 
 func (v GoodQueryQueriesAggregateValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 7)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
-	attrTypes["average"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
 	attrTypes["count"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["max"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["min"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["percentile"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["sum"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["unique_count"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 7)
-
-		val, err = v.Average.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["average"] = val
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.Count.ToTerraformValue(ctx)
 
@@ -5334,30 +5013,6 @@ func (v GoodQueryQueriesAggregateValue) ToTerraformValue(ctx context.Context) (t
 		}
 
 		vals["count"] = val
-
-		val, err = v.Max.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["max"] = val
-
-		val, err = v.Min.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["min"] = val
-
-		val, err = v.Percentile.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["percentile"] = val
 
 		val, err = v.Sum.ToTerraformValue(ctx)
 
@@ -5404,108 +5059,24 @@ func (v GoodQueryQueriesAggregateValue) String() string {
 func (v GoodQueryQueriesAggregateValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var average basetypes.ObjectValue
-
-	if v.Average.IsNull() {
-		average = types.ObjectNull(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.Average.IsUnknown() {
-		average = types.ObjectUnknown(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.Average.IsNull() && !v.Average.IsUnknown() {
-		average = types.ObjectValueMust(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-			v.Average.Attributes(),
-		)
-	}
-
 	var count basetypes.ObjectValue
 
 	if v.Count.IsNull() {
 		count = types.ObjectNull(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Count.IsUnknown() {
 		count = types.ObjectUnknown(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Count.IsNull() && !v.Count.IsUnknown() {
 		count = types.ObjectValueMust(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 			v.Count.Attributes(),
-		)
-	}
-
-	var max basetypes.ObjectValue
-
-	if v.Max.IsNull() {
-		max = types.ObjectNull(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.Max.IsUnknown() {
-		max = types.ObjectUnknown(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.Max.IsNull() && !v.Max.IsUnknown() {
-		max = types.ObjectValueMust(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-			v.Max.Attributes(),
-		)
-	}
-
-	var min basetypes.ObjectValue
-
-	if v.Min.IsNull() {
-		min = types.ObjectNull(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.Min.IsUnknown() {
-		min = types.ObjectUnknown(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.Min.IsNull() && !v.Min.IsUnknown() {
-		min = types.ObjectValueMust(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-			v.Min.Attributes(),
-		)
-	}
-
-	var percentile basetypes.ObjectValue
-
-	if v.Percentile.IsNull() {
-		percentile = types.ObjectNull(
-			GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.Percentile.IsUnknown() {
-		percentile = types.ObjectUnknown(
-			GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.Percentile.IsNull() && !v.Percentile.IsUnknown() {
-		percentile = types.ObjectValueMust(
-			GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
-			v.Percentile.Attributes(),
 		)
 	}
 
@@ -5513,19 +5084,19 @@ func (v GoodQueryQueriesAggregateValue) ToObjectValue(ctx context.Context) (base
 
 	if v.Sum.IsNull() {
 		sum = types.ObjectNull(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Sum.IsUnknown() {
 		sum = types.ObjectUnknown(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Sum.IsNull() && !v.Sum.IsUnknown() {
 		sum = types.ObjectValueMust(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 			v.Sum.Attributes(),
 		)
 	}
@@ -5534,44 +5105,32 @@ func (v GoodQueryQueriesAggregateValue) ToObjectValue(ctx context.Context) (base
 
 	if v.UniqueCount.IsNull() {
 		uniqueCount = types.ObjectNull(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.UniqueCount.IsUnknown() {
 		uniqueCount = types.ObjectUnknown(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.UniqueCount.IsNull() && !v.UniqueCount.IsUnknown() {
 		uniqueCount = types.ObjectValueMust(
-			GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 			v.UniqueCount.Attributes(),
 		)
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"average": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
 		"count": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
-		"max": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
-		"min": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
-		"percentile": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		},
 		"sum": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		},
 		"unique_count": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		},
 	}
 
@@ -5586,11 +5145,7 @@ func (v GoodQueryQueriesAggregateValue) ToObjectValue(ctx context.Context) (base
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"average":      average,
 			"count":        count,
-			"max":          max,
-			"min":          min,
-			"percentile":   percentile,
 			"sum":          sum,
 			"unique_count": uniqueCount,
 		})
@@ -5613,23 +5168,7 @@ func (v GoodQueryQueriesAggregateValue) Equal(o attr.Value) bool {
 		return true
 	}
 
-	if !v.Average.Equal(other.Average) {
-		return false
-	}
-
 	if !v.Count.Equal(other.Count) {
-		return false
-	}
-
-	if !v.Max.Equal(other.Max) {
-		return false
-	}
-
-	if !v.Min.Equal(other.Min) {
-		return false
-	}
-
-	if !v.Percentile.Equal(other.Percentile) {
 		return false
 	}
 
@@ -5654,38 +5193,26 @@ func (v GoodQueryQueriesAggregateValue) Type(ctx context.Context) attr.Type {
 
 func (v GoodQueryQueriesAggregateValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"average": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
 		"count": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
-		"max": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
-		"min": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
-		},
-		"percentile": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		},
 		"sum": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		},
 		"unique_count": basetypes.ObjectType{
-			AttrTypes: GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
 		},
 	}
 }
 
-var _ basetypes.ObjectTypable = GoodQueryQueriesAggregateAverageType{}
+var _ basetypes.ObjectTypable = GoodQueryQueriesAggregateCountType{}
 
-type GoodQueryQueriesAggregateAverageType struct {
+type GoodQueryQueriesAggregateCountType struct {
 	basetypes.ObjectType
 }
 
-func (t GoodQueryQueriesAggregateAverageType) Equal(o attr.Type) bool {
-	other, ok := o.(GoodQueryQueriesAggregateAverageType)
+func (t GoodQueryQueriesAggregateCountType) Equal(o attr.Type) bool {
+	other, ok := o.(GoodQueryQueriesAggregateCountType)
 
 	if !ok {
 		return false
@@ -5694,11 +5221,11 @@ func (t GoodQueryQueriesAggregateAverageType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t GoodQueryQueriesAggregateAverageType) String() string {
-	return "GoodQueryQueriesAggregateAverageType"
+func (t GoodQueryQueriesAggregateCountType) String() string {
+	return "GoodQueryQueriesAggregateCountType"
 }
 
-func (t GoodQueryQueriesAggregateAverageType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t GoodQueryQueriesAggregateCountType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -5725,25 +5252,25 @@ func (t GoodQueryQueriesAggregateAverageType) ValueFromObject(ctx context.Contex
 		return nil, diags
 	}
 
-	return GoodQueryQueriesAggregateAverageValue{
+	return GoodQueryQueriesAggregateCountValue{
 		Field: fieldVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewGoodQueryQueriesAggregateAverageValueNull() GoodQueryQueriesAggregateAverageValue {
-	return GoodQueryQueriesAggregateAverageValue{
+func NewGoodQueryQueriesAggregateCountValueNull() GoodQueryQueriesAggregateCountValue {
+	return GoodQueryQueriesAggregateCountValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewGoodQueryQueriesAggregateAverageValueUnknown() GoodQueryQueriesAggregateAverageValue {
-	return GoodQueryQueriesAggregateAverageValue{
+func NewGoodQueryQueriesAggregateCountValueUnknown() GoodQueryQueriesAggregateCountValue {
+	return GoodQueryQueriesAggregateCountValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewGoodQueryQueriesAggregateAverageValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (GoodQueryQueriesAggregateAverageValue, diag.Diagnostics) {
+func NewGoodQueryQueriesAggregateCountValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (GoodQueryQueriesAggregateCountValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -5754,11 +5281,11 @@ func NewGoodQueryQueriesAggregateAverageValue(attributeTypes map[string]attr.Typ
 
 		if !ok {
 			diags.AddError(
-				"Missing GoodQueryQueriesAggregateAverageValue Attribute Value",
-				"While creating a GoodQueryQueriesAggregateAverageValue value, a missing attribute value was detected. "+
-					"A GoodQueryQueriesAggregateAverageValue must contain values for all attributes, even if null or unknown. "+
+				"Missing GoodQueryQueriesAggregateCountValue Attribute Value",
+				"While creating a GoodQueryQueriesAggregateCountValue value, a missing attribute value was detected. "+
+					"A GoodQueryQueriesAggregateCountValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("GoodQueryQueriesAggregateAverageValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("GoodQueryQueriesAggregateCountValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -5766,12 +5293,12 @@ func NewGoodQueryQueriesAggregateAverageValue(attributeTypes map[string]attr.Typ
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid GoodQueryQueriesAggregateAverageValue Attribute Type",
-				"While creating a GoodQueryQueriesAggregateAverageValue value, an invalid attribute value was detected. "+
-					"A GoodQueryQueriesAggregateAverageValue must use a matching attribute type for the value. "+
+				"Invalid GoodQueryQueriesAggregateCountValue Attribute Type",
+				"While creating a GoodQueryQueriesAggregateCountValue value, an invalid attribute value was detected. "+
+					"A GoodQueryQueriesAggregateCountValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("GoodQueryQueriesAggregateAverageValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("GoodQueryQueriesAggregateAverageValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("GoodQueryQueriesAggregateCountValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("GoodQueryQueriesAggregateCountValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -5781,17 +5308,17 @@ func NewGoodQueryQueriesAggregateAverageValue(attributeTypes map[string]attr.Typ
 
 		if !ok {
 			diags.AddError(
-				"Extra GoodQueryQueriesAggregateAverageValue Attribute Value",
-				"While creating a GoodQueryQueriesAggregateAverageValue value, an extra attribute value was detected. "+
-					"A GoodQueryQueriesAggregateAverageValue must not contain values beyond the expected attribute types. "+
+				"Extra GoodQueryQueriesAggregateCountValue Attribute Value",
+				"While creating a GoodQueryQueriesAggregateCountValue value, an extra attribute value was detected. "+
+					"A GoodQueryQueriesAggregateCountValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra GoodQueryQueriesAggregateAverageValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra GoodQueryQueriesAggregateCountValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewGoodQueryQueriesAggregateAverageValueUnknown(), diags
+		return NewGoodQueryQueriesAggregateCountValueUnknown(), diags
 	}
 
 	fieldAttribute, ok := attributes["field"]
@@ -5801,7 +5328,7 @@ func NewGoodQueryQueriesAggregateAverageValue(attributeTypes map[string]attr.Typ
 			"Attribute Missing",
 			`field is missing from object`)
 
-		return NewGoodQueryQueriesAggregateAverageValueUnknown(), diags
+		return NewGoodQueryQueriesAggregateCountValueUnknown(), diags
 	}
 
 	fieldVal, ok := fieldAttribute.(basetypes.StringValue)
@@ -5813,17 +5340,17 @@ func NewGoodQueryQueriesAggregateAverageValue(attributeTypes map[string]attr.Typ
 	}
 
 	if diags.HasError() {
-		return NewGoodQueryQueriesAggregateAverageValueUnknown(), diags
+		return NewGoodQueryQueriesAggregateCountValueUnknown(), diags
 	}
 
-	return GoodQueryQueriesAggregateAverageValue{
+	return GoodQueryQueriesAggregateCountValue{
 		Field: fieldVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewGoodQueryQueriesAggregateAverageValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) GoodQueryQueriesAggregateAverageValue {
-	object, diags := NewGoodQueryQueriesAggregateAverageValue(attributeTypes, attributes)
+func NewGoodQueryQueriesAggregateCountValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) GoodQueryQueriesAggregateCountValue {
+	object, diags := NewGoodQueryQueriesAggregateCountValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -5837,15 +5364,15 @@ func NewGoodQueryQueriesAggregateAverageValueMust(attributeTypes map[string]attr
 				diagnostic.Detail()))
 		}
 
-		panic("NewGoodQueryQueriesAggregateAverageValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewGoodQueryQueriesAggregateCountValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t GoodQueryQueriesAggregateAverageType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t GoodQueryQueriesAggregateCountType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewGoodQueryQueriesAggregateAverageValueNull(), nil
+		return NewGoodQueryQueriesAggregateCountValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -5853,11 +5380,11 @@ func (t GoodQueryQueriesAggregateAverageType) ValueFromTerraform(ctx context.Con
 	}
 
 	if !in.IsKnown() {
-		return NewGoodQueryQueriesAggregateAverageValueUnknown(), nil
+		return NewGoodQueryQueriesAggregateCountValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewGoodQueryQueriesAggregateAverageValueNull(), nil
+		return NewGoodQueryQueriesAggregateCountValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -5880,21 +5407,21 @@ func (t GoodQueryQueriesAggregateAverageType) ValueFromTerraform(ctx context.Con
 		attributes[k] = a
 	}
 
-	return NewGoodQueryQueriesAggregateAverageValueMust(GoodQueryQueriesAggregateAverageValue{}.AttributeTypes(ctx), attributes), nil
+	return NewGoodQueryQueriesAggregateCountValueMust(GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t GoodQueryQueriesAggregateAverageType) ValueType(ctx context.Context) attr.Value {
-	return GoodQueryQueriesAggregateAverageValue{}
+func (t GoodQueryQueriesAggregateCountType) ValueType(ctx context.Context) attr.Value {
+	return GoodQueryQueriesAggregateCountValue{}
 }
 
-var _ basetypes.ObjectValuable = GoodQueryQueriesAggregateAverageValue{}
+var _ basetypes.ObjectValuable = GoodQueryQueriesAggregateCountValue{}
 
-type GoodQueryQueriesAggregateAverageValue struct {
+type GoodQueryQueriesAggregateCountValue struct {
 	Field basetypes.StringValue `tfsdk:"field"`
 	state attr.ValueState
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v GoodQueryQueriesAggregateCountValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 1)
 
 	var val tftypes.Value
@@ -5930,19 +5457,19 @@ func (v GoodQueryQueriesAggregateAverageValue) ToTerraformValue(ctx context.Cont
 	}
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) IsNull() bool {
+func (v GoodQueryQueriesAggregateCountValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) IsUnknown() bool {
+func (v GoodQueryQueriesAggregateCountValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) String() string {
-	return "GoodQueryQueriesAggregateAverageValue"
+func (v GoodQueryQueriesAggregateCountValue) String() string {
+	return "GoodQueryQueriesAggregateCountValue"
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v GoodQueryQueriesAggregateCountValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -5966,8 +5493,8 @@ func (v GoodQueryQueriesAggregateAverageValue) ToObjectValue(ctx context.Context
 	return objVal, diags
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) Equal(o attr.Value) bool {
-	other, ok := o.(GoodQueryQueriesAggregateAverageValue)
+func (v GoodQueryQueriesAggregateCountValue) Equal(o attr.Value) bool {
+	other, ok := o.(GoodQueryQueriesAggregateCountValue)
 
 	if !ok {
 		return false
@@ -5988,396 +5515,17 @@ func (v GoodQueryQueriesAggregateAverageValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) Type(ctx context.Context) attr.Type {
-	return GoodQueryQueriesAggregateAverageType{
+func (v GoodQueryQueriesAggregateCountValue) Type(ctx context.Context) attr.Type {
+	return GoodQueryQueriesAggregateCountType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v GoodQueryQueriesAggregateAverageValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v GoodQueryQueriesAggregateCountValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"field": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = GoodQueryQueriesAggregatePercentileType{}
-
-type GoodQueryQueriesAggregatePercentileType struct {
-	basetypes.ObjectType
-}
-
-func (t GoodQueryQueriesAggregatePercentileType) Equal(o attr.Type) bool {
-	other, ok := o.(GoodQueryQueriesAggregatePercentileType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t GoodQueryQueriesAggregatePercentileType) String() string {
-	return "GoodQueryQueriesAggregatePercentileType"
-}
-
-func (t GoodQueryQueriesAggregatePercentileType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	fieldAttribute, ok := attributes["field"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`field is missing from object`)
-
-		return nil, diags
-	}
-
-	fieldVal, ok := fieldAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`field expected to be basetypes.StringValue, was: %T`, fieldAttribute))
-	}
-
-	percentileAttribute, ok := attributes["percentile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`percentile is missing from object`)
-
-		return nil, diags
-	}
-
-	percentileVal, ok := percentileAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`percentile expected to be basetypes.Float64Value, was: %T`, percentileAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return GoodQueryQueriesAggregatePercentileValue{
-		Field:      fieldVal,
-		Percentile: percentileVal,
-		state:      attr.ValueStateKnown,
-	}, diags
-}
-
-func NewGoodQueryQueriesAggregatePercentileValueNull() GoodQueryQueriesAggregatePercentileValue {
-	return GoodQueryQueriesAggregatePercentileValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewGoodQueryQueriesAggregatePercentileValueUnknown() GoodQueryQueriesAggregatePercentileValue {
-	return GoodQueryQueriesAggregatePercentileValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewGoodQueryQueriesAggregatePercentileValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (GoodQueryQueriesAggregatePercentileValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing GoodQueryQueriesAggregatePercentileValue Attribute Value",
-				"While creating a GoodQueryQueriesAggregatePercentileValue value, a missing attribute value was detected. "+
-					"A GoodQueryQueriesAggregatePercentileValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("GoodQueryQueriesAggregatePercentileValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid GoodQueryQueriesAggregatePercentileValue Attribute Type",
-				"While creating a GoodQueryQueriesAggregatePercentileValue value, an invalid attribute value was detected. "+
-					"A GoodQueryQueriesAggregatePercentileValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("GoodQueryQueriesAggregatePercentileValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("GoodQueryQueriesAggregatePercentileValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra GoodQueryQueriesAggregatePercentileValue Attribute Value",
-				"While creating a GoodQueryQueriesAggregatePercentileValue value, an extra attribute value was detected. "+
-					"A GoodQueryQueriesAggregatePercentileValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra GoodQueryQueriesAggregatePercentileValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewGoodQueryQueriesAggregatePercentileValueUnknown(), diags
-	}
-
-	fieldAttribute, ok := attributes["field"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`field is missing from object`)
-
-		return NewGoodQueryQueriesAggregatePercentileValueUnknown(), diags
-	}
-
-	fieldVal, ok := fieldAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`field expected to be basetypes.StringValue, was: %T`, fieldAttribute))
-	}
-
-	percentileAttribute, ok := attributes["percentile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`percentile is missing from object`)
-
-		return NewGoodQueryQueriesAggregatePercentileValueUnknown(), diags
-	}
-
-	percentileVal, ok := percentileAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`percentile expected to be basetypes.Float64Value, was: %T`, percentileAttribute))
-	}
-
-	if diags.HasError() {
-		return NewGoodQueryQueriesAggregatePercentileValueUnknown(), diags
-	}
-
-	return GoodQueryQueriesAggregatePercentileValue{
-		Field:      fieldVal,
-		Percentile: percentileVal,
-		state:      attr.ValueStateKnown,
-	}, diags
-}
-
-func NewGoodQueryQueriesAggregatePercentileValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) GoodQueryQueriesAggregatePercentileValue {
-	object, diags := NewGoodQueryQueriesAggregatePercentileValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewGoodQueryQueriesAggregatePercentileValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t GoodQueryQueriesAggregatePercentileType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewGoodQueryQueriesAggregatePercentileValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewGoodQueryQueriesAggregatePercentileValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewGoodQueryQueriesAggregatePercentileValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewGoodQueryQueriesAggregatePercentileValueMust(GoodQueryQueriesAggregatePercentileValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t GoodQueryQueriesAggregatePercentileType) ValueType(ctx context.Context) attr.Value {
-	return GoodQueryQueriesAggregatePercentileValue{}
-}
-
-var _ basetypes.ObjectValuable = GoodQueryQueriesAggregatePercentileValue{}
-
-type GoodQueryQueriesAggregatePercentileValue struct {
-	Field      basetypes.StringValue  `tfsdk:"field"`
-	Percentile basetypes.Float64Value `tfsdk:"percentile"`
-	state      attr.ValueState
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["field"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["percentile"] = basetypes.Float64Type{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Field.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["field"] = val
-
-		val, err = v.Percentile.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["percentile"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) String() string {
-	return "GoodQueryQueriesAggregatePercentileValue"
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"field":      basetypes.StringType{},
-		"percentile": basetypes.Float64Type{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"field":      v.Field,
-			"percentile": v.Percentile,
-		})
-
-	return objVal, diags
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) Equal(o attr.Value) bool {
-	other, ok := o.(GoodQueryQueriesAggregatePercentileValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Field.Equal(other.Field) {
-		return false
-	}
-
-	if !v.Percentile.Equal(other.Percentile) {
-		return false
-	}
-
-	return true
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) Type(ctx context.Context) attr.Type {
-	return GoodQueryQueriesAggregatePercentileType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v GoodQueryQueriesAggregatePercentileValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"field":      basetypes.StringType{},
-		"percentile": basetypes.Float64Type{},
 	}
 }
 
@@ -10442,7 +9590,7 @@ func (v TimeValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 		AttrTypes: NormalizerValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["query"] = basetypes.ObjectType{
-		AttrTypes: GoodQueryValue{}.AttributeTypes(ctx),
+		AttrTypes: QueryValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["slice_size_minutes"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["threshold"] = basetypes.ObjectType{
@@ -10594,19 +9742,19 @@ func (v TimeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 
 	if v.Query.IsNull() {
 		query = types.ObjectNull(
-			GoodQueryValue{}.AttributeTypes(ctx),
+			QueryValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Query.IsUnknown() {
 		query = types.ObjectUnknown(
-			GoodQueryValue{}.AttributeTypes(ctx),
+			QueryValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Query.IsNull() && !v.Query.IsUnknown() {
 		query = types.ObjectValueMust(
-			GoodQueryValue{}.AttributeTypes(ctx),
+			QueryValue{}.AttributeTypes(ctx),
 			v.Query.Attributes(),
 		)
 	}
@@ -10642,7 +9790,7 @@ func (v TimeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 			AttrTypes: NormalizerValue{}.AttributeTypes(ctx),
 		},
 		"query": basetypes.ObjectType{
-			AttrTypes: GoodQueryValue{}.AttributeTypes(ctx),
+			AttrTypes: QueryValue{}.AttributeTypes(ctx),
 		},
 		"slice_size_minutes": basetypes.Int64Type{},
 		"threshold": basetypes.ObjectType{
@@ -10738,7 +9886,7 @@ func (v TimeValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 			AttrTypes: NormalizerValue{}.AttributeTypes(ctx),
 		},
 		"query": basetypes.ObjectType{
-			AttrTypes: GoodQueryValue{}.AttributeTypes(ctx),
+			AttrTypes: QueryValue{}.AttributeTypes(ctx),
 		},
 		"slice_size_minutes": basetypes.Int64Type{},
 		"threshold": basetypes.ObjectType{
@@ -12075,6 +11223,2330 @@ func (v CustomValue) Type(ctx context.Context) attr.Type {
 func (v CustomValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"unit": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = QueryType{}
+
+type QueryType struct {
+	basetypes.ObjectType
+}
+
+func (t QueryType) Equal(o attr.Type) bool {
+	other, ok := o.(QueryType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t QueryType) String() string {
+	return "QueryType"
+}
+
+func (t QueryType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	formulaAttribute, ok := attributes["formula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`formula is missing from object`)
+
+		return nil, diags
+	}
+
+	formulaVal, ok := formulaAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`formula expected to be basetypes.StringValue, was: %T`, formulaAttribute))
+	}
+
+	queriesAttribute, ok := attributes["queries"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`queries is missing from object`)
+
+		return nil, diags
+	}
+
+	queriesVal, ok := queriesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`queries expected to be basetypes.ListValue, was: %T`, queriesAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return QueryValue{
+		Formula: formulaVal,
+		Queries: queriesVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewQueryValueNull() QueryValue {
+	return QueryValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewQueryValueUnknown() QueryValue {
+	return QueryValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewQueryValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (QueryValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing QueryValue Attribute Value",
+				"While creating a QueryValue value, a missing attribute value was detected. "+
+					"A QueryValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("QueryValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid QueryValue Attribute Type",
+				"While creating a QueryValue value, an invalid attribute value was detected. "+
+					"A QueryValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("QueryValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("QueryValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra QueryValue Attribute Value",
+				"While creating a QueryValue value, an extra attribute value was detected. "+
+					"A QueryValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra QueryValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewQueryValueUnknown(), diags
+	}
+
+	formulaAttribute, ok := attributes["formula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`formula is missing from object`)
+
+		return NewQueryValueUnknown(), diags
+	}
+
+	formulaVal, ok := formulaAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`formula expected to be basetypes.StringValue, was: %T`, formulaAttribute))
+	}
+
+	queriesAttribute, ok := attributes["queries"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`queries is missing from object`)
+
+		return NewQueryValueUnknown(), diags
+	}
+
+	queriesVal, ok := queriesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`queries expected to be basetypes.ListValue, was: %T`, queriesAttribute))
+	}
+
+	if diags.HasError() {
+		return NewQueryValueUnknown(), diags
+	}
+
+	return QueryValue{
+		Formula: formulaVal,
+		Queries: queriesVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewQueryValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) QueryValue {
+	object, diags := NewQueryValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewQueryValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t QueryType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewQueryValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewQueryValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewQueryValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewQueryValueMust(QueryValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t QueryType) ValueType(ctx context.Context) attr.Value {
+	return QueryValue{}
+}
+
+var _ basetypes.ObjectValuable = QueryValue{}
+
+type QueryValue struct {
+	Formula basetypes.StringValue `tfsdk:"formula"`
+	Queries basetypes.ListValue   `tfsdk:"queries"`
+	state   attr.ValueState
+}
+
+func (v QueryValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["formula"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["queries"] = basetypes.ListType{
+		ElemType: QueryQueriesValue{}.Type(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Formula.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["formula"] = val
+
+		val, err = v.Queries.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["queries"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v QueryValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v QueryValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v QueryValue) String() string {
+	return "QueryValue"
+}
+
+func (v QueryValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	queries := types.ListValueMust(
+		QueryQueriesType{
+			basetypes.ObjectType{
+				AttrTypes: QueryQueriesValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.Queries.Elements(),
+	)
+
+	if v.Queries.IsNull() {
+		queries = types.ListNull(
+			QueryQueriesType{
+				basetypes.ObjectType{
+					AttrTypes: QueryQueriesValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.Queries.IsUnknown() {
+		queries = types.ListUnknown(
+			QueryQueriesType{
+				basetypes.ObjectType{
+					AttrTypes: QueryQueriesValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"formula": basetypes.StringType{},
+		"queries": basetypes.ListType{
+			ElemType: QueryQueriesValue{}.Type(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"formula": v.Formula,
+			"queries": queries,
+		})
+
+	return objVal, diags
+}
+
+func (v QueryValue) Equal(o attr.Value) bool {
+	other, ok := o.(QueryValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Formula.Equal(other.Formula) {
+		return false
+	}
+
+	if !v.Queries.Equal(other.Queries) {
+		return false
+	}
+
+	return true
+}
+
+func (v QueryValue) Type(ctx context.Context) attr.Type {
+	return QueryType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v QueryValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"formula": basetypes.StringType{},
+		"queries": basetypes.ListType{
+			ElemType: QueryQueriesValue{}.Type(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = QueryQueriesType{}
+
+type QueryQueriesType struct {
+	basetypes.ObjectType
+}
+
+func (t QueryQueriesType) Equal(o attr.Type) bool {
+	other, ok := o.(QueryQueriesType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t QueryQueriesType) String() string {
+	return "QueryQueriesType"
+}
+
+func (t QueryQueriesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	aggregateAttribute, ok := attributes["aggregate"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`aggregate is missing from object`)
+
+		return nil, diags
+	}
+
+	aggregateVal, ok := aggregateAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`aggregate expected to be basetypes.ObjectValue, was: %T`, aggregateAttribute))
+	}
+
+	fillAttribute, ok := attributes["fill"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fill is missing from object`)
+
+		return nil, diags
+	}
+
+	fillVal, ok := fillAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fill expected to be basetypes.ObjectValue, was: %T`, fillAttribute))
+	}
+
+	filterAttribute, ok := attributes["filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`filter is missing from object`)
+
+		return nil, diags
+	}
+
+	filterVal, ok := filterAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`filter expected to be basetypes.StringValue, was: %T`, filterAttribute))
+	}
+
+	functionsAttribute, ok := attributes["functions"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`functions is missing from object`)
+
+		return nil, diags
+	}
+
+	functionsVal, ok := functionsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`functions expected to be basetypes.ListValue, was: %T`, functionsAttribute))
+	}
+
+	metricKindAttribute, ok := attributes["metric_kind"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`metric_kind is missing from object`)
+
+		return nil, diags
+	}
+
+	metricKindVal, ok := metricKindAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`metric_kind expected to be basetypes.StringValue, was: %T`, metricKindAttribute))
+	}
+
+	timeAggregateAttribute, ok := attributes["time_aggregate"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`time_aggregate is missing from object`)
+
+		return nil, diags
+	}
+
+	timeAggregateVal, ok := timeAggregateAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`time_aggregate expected to be basetypes.StringValue, was: %T`, timeAggregateAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return QueryQueriesValue{
+		Aggregate:     aggregateVal,
+		Fill:          fillVal,
+		Filter:        filterVal,
+		Functions:     functionsVal,
+		MetricKind:    metricKindVal,
+		TimeAggregate: timeAggregateVal,
+		state:         attr.ValueStateKnown,
+	}, diags
+}
+
+func NewQueryQueriesValueNull() QueryQueriesValue {
+	return QueryQueriesValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewQueryQueriesValueUnknown() QueryQueriesValue {
+	return QueryQueriesValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewQueryQueriesValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (QueryQueriesValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing QueryQueriesValue Attribute Value",
+				"While creating a QueryQueriesValue value, a missing attribute value was detected. "+
+					"A QueryQueriesValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("QueryQueriesValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid QueryQueriesValue Attribute Type",
+				"While creating a QueryQueriesValue value, an invalid attribute value was detected. "+
+					"A QueryQueriesValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("QueryQueriesValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("QueryQueriesValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra QueryQueriesValue Attribute Value",
+				"While creating a QueryQueriesValue value, an extra attribute value was detected. "+
+					"A QueryQueriesValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra QueryQueriesValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	aggregateAttribute, ok := attributes["aggregate"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`aggregate is missing from object`)
+
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	aggregateVal, ok := aggregateAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`aggregate expected to be basetypes.ObjectValue, was: %T`, aggregateAttribute))
+	}
+
+	fillAttribute, ok := attributes["fill"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fill is missing from object`)
+
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	fillVal, ok := fillAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fill expected to be basetypes.ObjectValue, was: %T`, fillAttribute))
+	}
+
+	filterAttribute, ok := attributes["filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`filter is missing from object`)
+
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	filterVal, ok := filterAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`filter expected to be basetypes.StringValue, was: %T`, filterAttribute))
+	}
+
+	functionsAttribute, ok := attributes["functions"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`functions is missing from object`)
+
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	functionsVal, ok := functionsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`functions expected to be basetypes.ListValue, was: %T`, functionsAttribute))
+	}
+
+	metricKindAttribute, ok := attributes["metric_kind"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`metric_kind is missing from object`)
+
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	metricKindVal, ok := metricKindAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`metric_kind expected to be basetypes.StringValue, was: %T`, metricKindAttribute))
+	}
+
+	timeAggregateAttribute, ok := attributes["time_aggregate"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`time_aggregate is missing from object`)
+
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	timeAggregateVal, ok := timeAggregateAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`time_aggregate expected to be basetypes.StringValue, was: %T`, timeAggregateAttribute))
+	}
+
+	if diags.HasError() {
+		return NewQueryQueriesValueUnknown(), diags
+	}
+
+	return QueryQueriesValue{
+		Aggregate:     aggregateVal,
+		Fill:          fillVal,
+		Filter:        filterVal,
+		Functions:     functionsVal,
+		MetricKind:    metricKindVal,
+		TimeAggregate: timeAggregateVal,
+		state:         attr.ValueStateKnown,
+	}, diags
+}
+
+func NewQueryQueriesValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) QueryQueriesValue {
+	object, diags := NewQueryQueriesValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewQueryQueriesValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t QueryQueriesType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewQueryQueriesValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewQueryQueriesValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewQueryQueriesValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewQueryQueriesValueMust(QueryQueriesValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t QueryQueriesType) ValueType(ctx context.Context) attr.Value {
+	return QueryQueriesValue{}
+}
+
+var _ basetypes.ObjectValuable = QueryQueriesValue{}
+
+type QueryQueriesValue struct {
+	Aggregate     basetypes.ObjectValue `tfsdk:"aggregate"`
+	Fill          basetypes.ObjectValue `tfsdk:"fill"`
+	Filter        basetypes.StringValue `tfsdk:"filter"`
+	Functions     basetypes.ListValue   `tfsdk:"functions"`
+	MetricKind    basetypes.StringValue `tfsdk:"metric_kind"`
+	TimeAggregate basetypes.StringValue `tfsdk:"time_aggregate"`
+	state         attr.ValueState
+}
+
+func (v QueryQueriesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 6)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["aggregate"] = basetypes.ObjectType{
+		AttrTypes: QueryQueriesAggregateValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["fill"] = basetypes.ObjectType{
+		AttrTypes: GoodQueryQueriesFillValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["filter"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["functions"] = basetypes.ListType{
+		ElemType: GoodQueryQueriesFunctionsValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["metric_kind"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["time_aggregate"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 6)
+
+		val, err = v.Aggregate.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["aggregate"] = val
+
+		val, err = v.Fill.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["fill"] = val
+
+		val, err = v.Filter.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["filter"] = val
+
+		val, err = v.Functions.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["functions"] = val
+
+		val, err = v.MetricKind.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["metric_kind"] = val
+
+		val, err = v.TimeAggregate.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["time_aggregate"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v QueryQueriesValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v QueryQueriesValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v QueryQueriesValue) String() string {
+	return "QueryQueriesValue"
+}
+
+func (v QueryQueriesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var aggregate basetypes.ObjectValue
+
+	if v.Aggregate.IsNull() {
+		aggregate = types.ObjectNull(
+			QueryQueriesAggregateValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Aggregate.IsUnknown() {
+		aggregate = types.ObjectUnknown(
+			QueryQueriesAggregateValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Aggregate.IsNull() && !v.Aggregate.IsUnknown() {
+		aggregate = types.ObjectValueMust(
+			QueryQueriesAggregateValue{}.AttributeTypes(ctx),
+			v.Aggregate.Attributes(),
+		)
+	}
+
+	var fill basetypes.ObjectValue
+
+	if v.Fill.IsNull() {
+		fill = types.ObjectNull(
+			GoodQueryQueriesFillValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Fill.IsUnknown() {
+		fill = types.ObjectUnknown(
+			GoodQueryQueriesFillValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Fill.IsNull() && !v.Fill.IsUnknown() {
+		fill = types.ObjectValueMust(
+			GoodQueryQueriesFillValue{}.AttributeTypes(ctx),
+			v.Fill.Attributes(),
+		)
+	}
+
+	functions := types.ListValueMust(
+		GoodQueryQueriesFunctionsType{
+			basetypes.ObjectType{
+				AttrTypes: GoodQueryQueriesFunctionsValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.Functions.Elements(),
+	)
+
+	if v.Functions.IsNull() {
+		functions = types.ListNull(
+			GoodQueryQueriesFunctionsType{
+				basetypes.ObjectType{
+					AttrTypes: GoodQueryQueriesFunctionsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.Functions.IsUnknown() {
+		functions = types.ListUnknown(
+			GoodQueryQueriesFunctionsType{
+				basetypes.ObjectType{
+					AttrTypes: GoodQueryQueriesFunctionsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"aggregate": basetypes.ObjectType{
+			AttrTypes: QueryQueriesAggregateValue{}.AttributeTypes(ctx),
+		},
+		"fill": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesFillValue{}.AttributeTypes(ctx),
+		},
+		"filter": basetypes.StringType{},
+		"functions": basetypes.ListType{
+			ElemType: GoodQueryQueriesFunctionsValue{}.Type(ctx),
+		},
+		"metric_kind":    basetypes.StringType{},
+		"time_aggregate": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"aggregate":      aggregate,
+			"fill":           fill,
+			"filter":         v.Filter,
+			"functions":      functions,
+			"metric_kind":    v.MetricKind,
+			"time_aggregate": v.TimeAggregate,
+		})
+
+	return objVal, diags
+}
+
+func (v QueryQueriesValue) Equal(o attr.Value) bool {
+	other, ok := o.(QueryQueriesValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Aggregate.Equal(other.Aggregate) {
+		return false
+	}
+
+	if !v.Fill.Equal(other.Fill) {
+		return false
+	}
+
+	if !v.Filter.Equal(other.Filter) {
+		return false
+	}
+
+	if !v.Functions.Equal(other.Functions) {
+		return false
+	}
+
+	if !v.MetricKind.Equal(other.MetricKind) {
+		return false
+	}
+
+	if !v.TimeAggregate.Equal(other.TimeAggregate) {
+		return false
+	}
+
+	return true
+}
+
+func (v QueryQueriesValue) Type(ctx context.Context) attr.Type {
+	return QueryQueriesType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v QueryQueriesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"aggregate": basetypes.ObjectType{
+			AttrTypes: QueryQueriesAggregateValue{}.AttributeTypes(ctx),
+		},
+		"fill": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesFillValue{}.AttributeTypes(ctx),
+		},
+		"filter": basetypes.StringType{},
+		"functions": basetypes.ListType{
+			ElemType: GoodQueryQueriesFunctionsValue{}.Type(ctx),
+		},
+		"metric_kind":    basetypes.StringType{},
+		"time_aggregate": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = QueryQueriesAggregateType{}
+
+type QueryQueriesAggregateType struct {
+	basetypes.ObjectType
+}
+
+func (t QueryQueriesAggregateType) Equal(o attr.Type) bool {
+	other, ok := o.(QueryQueriesAggregateType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t QueryQueriesAggregateType) String() string {
+	return "QueryQueriesAggregateType"
+}
+
+func (t QueryQueriesAggregateType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	averageAttribute, ok := attributes["average"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`average is missing from object`)
+
+		return nil, diags
+	}
+
+	averageVal, ok := averageAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`average expected to be basetypes.ObjectValue, was: %T`, averageAttribute))
+	}
+
+	countAttribute, ok := attributes["count"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`count is missing from object`)
+
+		return nil, diags
+	}
+
+	countVal, ok := countAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`count expected to be basetypes.ObjectValue, was: %T`, countAttribute))
+	}
+
+	maxAttribute, ok := attributes["max"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`max is missing from object`)
+
+		return nil, diags
+	}
+
+	maxVal, ok := maxAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`max expected to be basetypes.ObjectValue, was: %T`, maxAttribute))
+	}
+
+	minAttribute, ok := attributes["min"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`min is missing from object`)
+
+		return nil, diags
+	}
+
+	minVal, ok := minAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`min expected to be basetypes.ObjectValue, was: %T`, minAttribute))
+	}
+
+	percentileAttribute, ok := attributes["percentile"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`percentile is missing from object`)
+
+		return nil, diags
+	}
+
+	percentileVal, ok := percentileAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`percentile expected to be basetypes.ObjectValue, was: %T`, percentileAttribute))
+	}
+
+	sumAttribute, ok := attributes["sum"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`sum is missing from object`)
+
+		return nil, diags
+	}
+
+	sumVal, ok := sumAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`sum expected to be basetypes.ObjectValue, was: %T`, sumAttribute))
+	}
+
+	uniqueCountAttribute, ok := attributes["unique_count"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`unique_count is missing from object`)
+
+		return nil, diags
+	}
+
+	uniqueCountVal, ok := uniqueCountAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`unique_count expected to be basetypes.ObjectValue, was: %T`, uniqueCountAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return QueryQueriesAggregateValue{
+		Average:     averageVal,
+		Count:       countVal,
+		Max:         maxVal,
+		Min:         minVal,
+		Percentile:  percentileVal,
+		Sum:         sumVal,
+		UniqueCount: uniqueCountVal,
+		state:       attr.ValueStateKnown,
+	}, diags
+}
+
+func NewQueryQueriesAggregateValueNull() QueryQueriesAggregateValue {
+	return QueryQueriesAggregateValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewQueryQueriesAggregateValueUnknown() QueryQueriesAggregateValue {
+	return QueryQueriesAggregateValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewQueryQueriesAggregateValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (QueryQueriesAggregateValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing QueryQueriesAggregateValue Attribute Value",
+				"While creating a QueryQueriesAggregateValue value, a missing attribute value was detected. "+
+					"A QueryQueriesAggregateValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("QueryQueriesAggregateValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid QueryQueriesAggregateValue Attribute Type",
+				"While creating a QueryQueriesAggregateValue value, an invalid attribute value was detected. "+
+					"A QueryQueriesAggregateValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("QueryQueriesAggregateValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("QueryQueriesAggregateValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra QueryQueriesAggregateValue Attribute Value",
+				"While creating a QueryQueriesAggregateValue value, an extra attribute value was detected. "+
+					"A QueryQueriesAggregateValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra QueryQueriesAggregateValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	averageAttribute, ok := attributes["average"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`average is missing from object`)
+
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	averageVal, ok := averageAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`average expected to be basetypes.ObjectValue, was: %T`, averageAttribute))
+	}
+
+	countAttribute, ok := attributes["count"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`count is missing from object`)
+
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	countVal, ok := countAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`count expected to be basetypes.ObjectValue, was: %T`, countAttribute))
+	}
+
+	maxAttribute, ok := attributes["max"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`max is missing from object`)
+
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	maxVal, ok := maxAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`max expected to be basetypes.ObjectValue, was: %T`, maxAttribute))
+	}
+
+	minAttribute, ok := attributes["min"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`min is missing from object`)
+
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	minVal, ok := minAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`min expected to be basetypes.ObjectValue, was: %T`, minAttribute))
+	}
+
+	percentileAttribute, ok := attributes["percentile"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`percentile is missing from object`)
+
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	percentileVal, ok := percentileAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`percentile expected to be basetypes.ObjectValue, was: %T`, percentileAttribute))
+	}
+
+	sumAttribute, ok := attributes["sum"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`sum is missing from object`)
+
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	sumVal, ok := sumAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`sum expected to be basetypes.ObjectValue, was: %T`, sumAttribute))
+	}
+
+	uniqueCountAttribute, ok := attributes["unique_count"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`unique_count is missing from object`)
+
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	uniqueCountVal, ok := uniqueCountAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`unique_count expected to be basetypes.ObjectValue, was: %T`, uniqueCountAttribute))
+	}
+
+	if diags.HasError() {
+		return NewQueryQueriesAggregateValueUnknown(), diags
+	}
+
+	return QueryQueriesAggregateValue{
+		Average:     averageVal,
+		Count:       countVal,
+		Max:         maxVal,
+		Min:         minVal,
+		Percentile:  percentileVal,
+		Sum:         sumVal,
+		UniqueCount: uniqueCountVal,
+		state:       attr.ValueStateKnown,
+	}, diags
+}
+
+func NewQueryQueriesAggregateValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) QueryQueriesAggregateValue {
+	object, diags := NewQueryQueriesAggregateValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewQueryQueriesAggregateValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t QueryQueriesAggregateType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewQueryQueriesAggregateValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewQueryQueriesAggregateValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewQueryQueriesAggregateValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewQueryQueriesAggregateValueMust(QueryQueriesAggregateValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t QueryQueriesAggregateType) ValueType(ctx context.Context) attr.Value {
+	return QueryQueriesAggregateValue{}
+}
+
+var _ basetypes.ObjectValuable = QueryQueriesAggregateValue{}
+
+type QueryQueriesAggregateValue struct {
+	Average     basetypes.ObjectValue `tfsdk:"average"`
+	Count       basetypes.ObjectValue `tfsdk:"count"`
+	Max         basetypes.ObjectValue `tfsdk:"max"`
+	Min         basetypes.ObjectValue `tfsdk:"min"`
+	Percentile  basetypes.ObjectValue `tfsdk:"percentile"`
+	Sum         basetypes.ObjectValue `tfsdk:"sum"`
+	UniqueCount basetypes.ObjectValue `tfsdk:"unique_count"`
+	state       attr.ValueState
+}
+
+func (v QueryQueriesAggregateValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 7)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["average"] = basetypes.ObjectType{
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["count"] = basetypes.ObjectType{
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["max"] = basetypes.ObjectType{
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["min"] = basetypes.ObjectType{
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["percentile"] = basetypes.ObjectType{
+		AttrTypes: PercentileValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["sum"] = basetypes.ObjectType{
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["unique_count"] = basetypes.ObjectType{
+		AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 7)
+
+		val, err = v.Average.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["average"] = val
+
+		val, err = v.Count.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["count"] = val
+
+		val, err = v.Max.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["max"] = val
+
+		val, err = v.Min.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["min"] = val
+
+		val, err = v.Percentile.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["percentile"] = val
+
+		val, err = v.Sum.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["sum"] = val
+
+		val, err = v.UniqueCount.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["unique_count"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v QueryQueriesAggregateValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v QueryQueriesAggregateValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v QueryQueriesAggregateValue) String() string {
+	return "QueryQueriesAggregateValue"
+}
+
+func (v QueryQueriesAggregateValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var average basetypes.ObjectValue
+
+	if v.Average.IsNull() {
+		average = types.ObjectNull(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Average.IsUnknown() {
+		average = types.ObjectUnknown(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Average.IsNull() && !v.Average.IsUnknown() {
+		average = types.ObjectValueMust(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+			v.Average.Attributes(),
+		)
+	}
+
+	var count basetypes.ObjectValue
+
+	if v.Count.IsNull() {
+		count = types.ObjectNull(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Count.IsUnknown() {
+		count = types.ObjectUnknown(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Count.IsNull() && !v.Count.IsUnknown() {
+		count = types.ObjectValueMust(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+			v.Count.Attributes(),
+		)
+	}
+
+	var max basetypes.ObjectValue
+
+	if v.Max.IsNull() {
+		max = types.ObjectNull(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Max.IsUnknown() {
+		max = types.ObjectUnknown(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Max.IsNull() && !v.Max.IsUnknown() {
+		max = types.ObjectValueMust(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+			v.Max.Attributes(),
+		)
+	}
+
+	var min basetypes.ObjectValue
+
+	if v.Min.IsNull() {
+		min = types.ObjectNull(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Min.IsUnknown() {
+		min = types.ObjectUnknown(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Min.IsNull() && !v.Min.IsUnknown() {
+		min = types.ObjectValueMust(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+			v.Min.Attributes(),
+		)
+	}
+
+	var percentile basetypes.ObjectValue
+
+	if v.Percentile.IsNull() {
+		percentile = types.ObjectNull(
+			PercentileValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Percentile.IsUnknown() {
+		percentile = types.ObjectUnknown(
+			PercentileValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Percentile.IsNull() && !v.Percentile.IsUnknown() {
+		percentile = types.ObjectValueMust(
+			PercentileValue{}.AttributeTypes(ctx),
+			v.Percentile.Attributes(),
+		)
+	}
+
+	var sum basetypes.ObjectValue
+
+	if v.Sum.IsNull() {
+		sum = types.ObjectNull(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Sum.IsUnknown() {
+		sum = types.ObjectUnknown(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Sum.IsNull() && !v.Sum.IsUnknown() {
+		sum = types.ObjectValueMust(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+			v.Sum.Attributes(),
+		)
+	}
+
+	var uniqueCount basetypes.ObjectValue
+
+	if v.UniqueCount.IsNull() {
+		uniqueCount = types.ObjectNull(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.UniqueCount.IsUnknown() {
+		uniqueCount = types.ObjectUnknown(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.UniqueCount.IsNull() && !v.UniqueCount.IsUnknown() {
+		uniqueCount = types.ObjectValueMust(
+			GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+			v.UniqueCount.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"average": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"count": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"max": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"min": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"percentile": basetypes.ObjectType{
+			AttrTypes: PercentileValue{}.AttributeTypes(ctx),
+		},
+		"sum": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"unique_count": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"average":      average,
+			"count":        count,
+			"max":          max,
+			"min":          min,
+			"percentile":   percentile,
+			"sum":          sum,
+			"unique_count": uniqueCount,
+		})
+
+	return objVal, diags
+}
+
+func (v QueryQueriesAggregateValue) Equal(o attr.Value) bool {
+	other, ok := o.(QueryQueriesAggregateValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Average.Equal(other.Average) {
+		return false
+	}
+
+	if !v.Count.Equal(other.Count) {
+		return false
+	}
+
+	if !v.Max.Equal(other.Max) {
+		return false
+	}
+
+	if !v.Min.Equal(other.Min) {
+		return false
+	}
+
+	if !v.Percentile.Equal(other.Percentile) {
+		return false
+	}
+
+	if !v.Sum.Equal(other.Sum) {
+		return false
+	}
+
+	if !v.UniqueCount.Equal(other.UniqueCount) {
+		return false
+	}
+
+	return true
+}
+
+func (v QueryQueriesAggregateValue) Type(ctx context.Context) attr.Type {
+	return QueryQueriesAggregateType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v QueryQueriesAggregateValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"average": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"count": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"max": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"min": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"percentile": basetypes.ObjectType{
+			AttrTypes: PercentileValue{}.AttributeTypes(ctx),
+		},
+		"sum": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+		"unique_count": basetypes.ObjectType{
+			AttrTypes: GoodQueryQueriesAggregateCountValue{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = PercentileType{}
+
+type PercentileType struct {
+	basetypes.ObjectType
+}
+
+func (t PercentileType) Equal(o attr.Type) bool {
+	other, ok := o.(PercentileType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t PercentileType) String() string {
+	return "PercentileType"
+}
+
+func (t PercentileType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	fieldAttribute, ok := attributes["field"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`field is missing from object`)
+
+		return nil, diags
+	}
+
+	fieldVal, ok := fieldAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`field expected to be basetypes.StringValue, was: %T`, fieldAttribute))
+	}
+
+	percentileAttribute, ok := attributes["percentile"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`percentile is missing from object`)
+
+		return nil, diags
+	}
+
+	percentileVal, ok := percentileAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`percentile expected to be basetypes.Float64Value, was: %T`, percentileAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return PercentileValue{
+		Field:      fieldVal,
+		Percentile: percentileVal,
+		state:      attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPercentileValueNull() PercentileValue {
+	return PercentileValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewPercentileValueUnknown() PercentileValue {
+	return PercentileValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewPercentileValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PercentileValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing PercentileValue Attribute Value",
+				"While creating a PercentileValue value, a missing attribute value was detected. "+
+					"A PercentileValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PercentileValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid PercentileValue Attribute Type",
+				"While creating a PercentileValue value, an invalid attribute value was detected. "+
+					"A PercentileValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PercentileValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PercentileValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra PercentileValue Attribute Value",
+				"While creating a PercentileValue value, an extra attribute value was detected. "+
+					"A PercentileValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra PercentileValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewPercentileValueUnknown(), diags
+	}
+
+	fieldAttribute, ok := attributes["field"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`field is missing from object`)
+
+		return NewPercentileValueUnknown(), diags
+	}
+
+	fieldVal, ok := fieldAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`field expected to be basetypes.StringValue, was: %T`, fieldAttribute))
+	}
+
+	percentileAttribute, ok := attributes["percentile"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`percentile is missing from object`)
+
+		return NewPercentileValueUnknown(), diags
+	}
+
+	percentileVal, ok := percentileAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`percentile expected to be basetypes.Float64Value, was: %T`, percentileAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPercentileValueUnknown(), diags
+	}
+
+	return PercentileValue{
+		Field:      fieldVal,
+		Percentile: percentileVal,
+		state:      attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPercentileValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PercentileValue {
+	object, diags := NewPercentileValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewPercentileValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t PercentileType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewPercentileValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewPercentileValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewPercentileValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewPercentileValueMust(PercentileValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t PercentileType) ValueType(ctx context.Context) attr.Value {
+	return PercentileValue{}
+}
+
+var _ basetypes.ObjectValuable = PercentileValue{}
+
+type PercentileValue struct {
+	Field      basetypes.StringValue  `tfsdk:"field"`
+	Percentile basetypes.Float64Value `tfsdk:"percentile"`
+	state      attr.ValueState
+}
+
+func (v PercentileValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["field"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["percentile"] = basetypes.Float64Type{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Field.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["field"] = val
+
+		val, err = v.Percentile.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["percentile"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v PercentileValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v PercentileValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v PercentileValue) String() string {
+	return "PercentileValue"
+}
+
+func (v PercentileValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"field":      basetypes.StringType{},
+		"percentile": basetypes.Float64Type{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"field":      v.Field,
+			"percentile": v.Percentile,
+		})
+
+	return objVal, diags
+}
+
+func (v PercentileValue) Equal(o attr.Value) bool {
+	other, ok := o.(PercentileValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Field.Equal(other.Field) {
+		return false
+	}
+
+	if !v.Percentile.Equal(other.Percentile) {
+		return false
+	}
+
+	return true
+}
+
+func (v PercentileValue) Type(ctx context.Context) attr.Type {
+	return PercentileType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v PercentileValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"field":      basetypes.StringType{},
+		"percentile": basetypes.Float64Type{},
 	}
 }
 

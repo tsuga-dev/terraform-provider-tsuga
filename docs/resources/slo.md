@@ -169,9 +169,9 @@ Optional:
 Required:
 
 - `data_source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
-- `good_query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type. (see [below for nested schema](#nestedatt--configuration--event--good_query))
+- `good_query` (Attributes) Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero. (see [below for nested schema](#nestedatt--configuration--event--good_query))
 - `no_data_behavior` (String) How to treat SLO with no data: good (count as meeting the SLO), bad (count as breaching it)
-- `total_query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type. (see [below for nested schema](#nestedatt--configuration--event--total_query))
+- `total_query` (Attributes) Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero. (see [below for nested schema](#nestedatt--configuration--event--total_query))
 
 Optional:
 
@@ -190,7 +190,7 @@ Required:
 
 Required:
 
-- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate))
 - `filter` (String) Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.
 
 Optional:
@@ -208,21 +208,9 @@ Read-Only:
 
 Optional:
 
-- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate--average))
 - `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate--count))
-- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate--min))
-- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate--percentile))
 - `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate--sum))
 - `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--good_query--queries--aggregate--unique_count))
-
-<a id="nestedatt--configuration--event--good_query--queries--aggregate--average"></a>
-### Nested Schema for `configuration.event.good_query.queries.aggregate.average`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--count"></a>
 ### Nested Schema for `configuration.event.good_query.queries.aggregate.count`
@@ -230,31 +218,6 @@ Required:
 Optional:
 
 - `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
-
-
-<a id="nestedatt--configuration--event--good_query--queries--aggregate--max"></a>
-### Nested Schema for `configuration.event.good_query.queries.aggregate.max`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-
-
-<a id="nestedatt--configuration--event--good_query--queries--aggregate--min"></a>
-### Nested Schema for `configuration.event.good_query.queries.aggregate.min`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-
-
-<a id="nestedatt--configuration--event--good_query--queries--aggregate--percentile"></a>
-### Nested Schema for `configuration.event.good_query.queries.aggregate.percentile`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--configuration--event--good_query--queries--aggregate--sum"></a>
@@ -379,7 +342,7 @@ Required:
 
 Required:
 
-- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate))
+- `aggregate` (Attributes) Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate))
 - `filter` (String) Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source.
 
 Optional:
@@ -397,21 +360,9 @@ Read-Only:
 
 Optional:
 
-- `average` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate--average))
 - `count` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate--count))
-- `max` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate--max))
-- `min` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate--min))
-- `percentile` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate--percentile))
 - `sum` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate--sum))
 - `unique_count` (Attributes) (see [below for nested schema](#nestedatt--configuration--event--total_query--queries--aggregate--unique_count))
-
-<a id="nestedatt--configuration--event--total_query--queries--aggregate--average"></a>
-### Nested Schema for `configuration.event.total_query.queries.aggregate.average`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--count"></a>
 ### Nested Schema for `configuration.event.total_query.queries.aggregate.count`
@@ -419,31 +370,6 @@ Required:
 Optional:
 
 - `field` (String) Metric to count when `dataSource` is `metrics`, where it is required: without it the query fails with `count aggregate requires a non-empty field`. On `logs`, `traces` and `rum`, `count` counts records and ignores this field.
-
-
-<a id="nestedatt--configuration--event--total_query--queries--aggregate--max"></a>
-### Nested Schema for `configuration.event.total_query.queries.aggregate.max`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-
-
-<a id="nestedatt--configuration--event--total_query--queries--aggregate--min"></a>
-### Nested Schema for `configuration.event.total_query.queries.aggregate.min`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-
-
-<a id="nestedatt--configuration--event--total_query--queries--aggregate--percentile"></a>
-### Nested Schema for `configuration.event.total_query.queries.aggregate.percentile`
-
-Required:
-
-- `field` (String) Attribute containing the values to aggregate
-- `percentile` (Number) Percentile to compute for the selected field.
 
 
 <a id="nestedatt--configuration--event--total_query--queries--aggregate--sum"></a>
@@ -577,7 +503,7 @@ Required:
 
 - `data_source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
 - `no_data_behavior` (String) How to treat time buckets with no data: good (count as meeting the SLO), bad (count as breaching it), or ignore (exclude from the error budget)
-- `query` (Attributes) Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type. (see [below for nested schema](#nestedatt--configuration--time--query))
+- `query` (Attributes) Aggregation queries combined by a formula to produce the signal compared to the threshold in each time slice. Formulas reference queries as q1, q2, and so on. Each query may set its own missing-point fill. (see [below for nested schema](#nestedatt--configuration--time--query))
 - `slice_size_minutes` (Number) Length of each time-SLO evaluation slice in minutes. Required for `type: time`. Valid input is 30 through 1440.
 - `threshold` (Attributes) Threshold comparison applied to each time-SLO evaluation slice (see [below for nested schema](#nestedatt--configuration--time--threshold))
 
@@ -604,13 +530,10 @@ Required:
 
 Optional:
 
+- `fill` (Attributes) Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill))
 - `functions` (Attributes List) Post-processing functions applied to aggregation results. Defaults to an empty array when omitted. (see [below for nested schema](#nestedatt--configuration--time--query--queries--functions))
 - `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
 - `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
-
-Read-Only:
-
-- `fill` (Attributes) Read-only; For event-SLOs, Tsuga always sets it to `zero`. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill))
 
 <a id="nestedatt--configuration--time--query--queries--aggregate"></a>
 ### Nested Schema for `configuration.time.query.queries.aggregate`
@@ -680,6 +603,22 @@ Required:
 Required:
 
 - `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--configuration--time--query--queries--fill"></a>
+### Nested Schema for `configuration.time.query.queries.fill`
+
+Required:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill--mode))
+
+<a id="nestedatt--configuration--time--query--queries--fill--mode"></a>
+### Nested Schema for `configuration.time.query.queries.fill.mode`
+
+Required:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
 
 
 
@@ -754,22 +693,6 @@ Required:
 Required:
 
 - `seconds` (Number) Number of seconds to offset
-
-
-
-<a id="nestedatt--configuration--time--query--queries--fill"></a>
-### Nested Schema for `configuration.time.query.queries.fill`
-
-Read-Only:
-
-- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--configuration--time--query--queries--fill--mode))
-
-<a id="nestedatt--configuration--time--query--queries--fill--mode"></a>
-### Nested Schema for `configuration.time.query.queries.fill.mode`
-
-Read-Only:
-
-- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null.
 
 
 

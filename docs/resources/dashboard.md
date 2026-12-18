@@ -1810,6 +1810,10 @@ Optional:
 <a id="nestedatt--graphs--visualization--group"></a>
 ### Nested Schema for `graphs.visualization.group`
 
+Optional:
+
+- `group_color` (String) Background color of the group, from the note palette. Omit it for the default gray.
+
 
 <a id="nestedatt--graphs--visualization--heatmap"></a>
 ### Nested Schema for `graphs.visualization.heatmap`

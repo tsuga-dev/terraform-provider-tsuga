@@ -2940,7 +2940,28 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 									Optional: true,
 								},
 								"group": schema.SingleNestedAttribute{
-									Attributes: map[string]schema.Attribute{},
+									Attributes: map[string]schema.Attribute{
+										"group_color": schema.StringAttribute{
+											Optional:            true,
+											Description:         "Background color of the group, from the note palette. Omit it for the default gray.",
+											MarkdownDescription: "Background color of the group, from the note palette. Omit it for the default gray.",
+											Validators: []validator.String{
+												stringvalidator.OneOf(
+													"white",
+													"gray.100",
+													"amber.200",
+													"lime.200",
+													"emerald.200",
+													"cyan.200",
+													"blue.200",
+													"violet.200",
+													"fuchsia.200",
+													"pink.200",
+													"red.200",
+												),
+											},
+										},
+									},
 									CustomType: GroupType{
 										ObjectType: types.ObjectType{
 											AttrTypes: GroupValue{}.AttributeTypes(ctx),
@@ -6007,18 +6028,18 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 												},
 												"slo": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{},
-													CustomType: GroupType{
+													CustomType: OrganizeBySloType{
 														ObjectType: types.ObjectType{
-															AttrTypes: GroupValue{}.AttributeTypes(ctx),
+															AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 														},
 													},
 													Optional: true,
 												},
 												"team": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{},
-													CustomType: GroupType{
+													CustomType: OrganizeBySloType{
 														ObjectType: types.ObjectType{
-															AttrTypes: GroupValue{}.AttributeTypes(ctx),
+															AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 														},
 													},
 													Optional: true,
@@ -30722,12 +30743,33 @@ func (t GroupType) String() string {
 func (t GroupType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
+	attributes := in.Attributes()
+
+	groupColorAttribute, ok := attributes["group_color"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`group_color is missing from object`)
+
+		return nil, diags
+	}
+
+	groupColorVal, ok := groupColorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`group_color expected to be basetypes.StringValue, was: %T`, groupColorAttribute))
+	}
+
 	if diags.HasError() {
 		return nil, diags
 	}
 
 	return GroupValue{
-		state: attr.ValueStateKnown,
+		GroupColor: groupColorVal,
+		state:      attr.ValueStateKnown,
 	}, diags
 }
 
@@ -30794,12 +30836,31 @@ func NewGroupValue(attributeTypes map[string]attr.Type, attributes map[string]at
 		return NewGroupValueUnknown(), diags
 	}
 
+	groupColorAttribute, ok := attributes["group_color"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`group_color is missing from object`)
+
+		return NewGroupValueUnknown(), diags
+	}
+
+	groupColorVal, ok := groupColorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`group_color expected to be basetypes.StringValue, was: %T`, groupColorAttribute))
+	}
+
 	if diags.HasError() {
 		return NewGroupValueUnknown(), diags
 	}
 
 	return GroupValue{
-		state: attr.ValueStateKnown,
+		GroupColor: groupColorVal,
+		state:      attr.ValueStateKnown,
 	}, diags
 }
 
@@ -30871,17 +30932,31 @@ func (t GroupType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = GroupValue{}
 
 type GroupValue struct {
-	state attr.ValueState
+	GroupColor basetypes.StringValue `tfsdk:"group_color"`
+	state      attr.ValueState
 }
 
 func (v GroupValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 0)
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["group_color"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 0)
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.GroupColor.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["group_color"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -30912,7 +30987,9 @@ func (v GroupValue) String() string {
 func (v GroupValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	attributeTypes := map[string]attr.Type{}
+	attributeTypes := map[string]attr.Type{
+		"group_color": basetypes.StringType{},
+	}
 
 	if v.IsNull() {
 		return types.ObjectNull(attributeTypes), diags
@@ -30924,7 +31001,9 @@ func (v GroupValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
-		map[string]attr.Value{})
+		map[string]attr.Value{
+			"group_color": v.GroupColor,
+		})
 
 	return objVal, diags
 }
@@ -30944,6 +31023,10 @@ func (v GroupValue) Equal(o attr.Value) bool {
 		return true
 	}
 
+	if !v.GroupColor.Equal(other.GroupColor) {
+		return false
+	}
+
 	return true
 }
 
@@ -30956,7 +31039,9 @@ func (v GroupValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v GroupValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{}
+	return map[string]attr.Type{
+		"group_color": basetypes.StringType{},
+	}
 }
 
 var _ basetypes.ObjectTypable = HeatmapType{}
@@ -44784,10 +44869,10 @@ func (v OrganizeByValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		AttrTypes: KeyValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["slo"] = basetypes.ObjectType{
-		AttrTypes: GroupValue{}.AttributeTypes(ctx),
+		AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["team"] = basetypes.ObjectType{
-		AttrTypes: GroupValue{}.AttributeTypes(ctx),
+		AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
@@ -44874,19 +44959,19 @@ func (v OrganizeByValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if v.Slo.IsNull() {
 		slo = types.ObjectNull(
-			GroupValue{}.AttributeTypes(ctx),
+			OrganizeBySloValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Slo.IsUnknown() {
 		slo = types.ObjectUnknown(
-			GroupValue{}.AttributeTypes(ctx),
+			OrganizeBySloValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Slo.IsNull() && !v.Slo.IsUnknown() {
 		slo = types.ObjectValueMust(
-			GroupValue{}.AttributeTypes(ctx),
+			OrganizeBySloValue{}.AttributeTypes(ctx),
 			v.Slo.Attributes(),
 		)
 	}
@@ -44895,19 +44980,19 @@ func (v OrganizeByValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if v.Team.IsNull() {
 		team = types.ObjectNull(
-			GroupValue{}.AttributeTypes(ctx),
+			OrganizeBySloValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Team.IsUnknown() {
 		team = types.ObjectUnknown(
-			GroupValue{}.AttributeTypes(ctx),
+			OrganizeBySloValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Team.IsNull() && !v.Team.IsUnknown() {
 		team = types.ObjectValueMust(
-			GroupValue{}.AttributeTypes(ctx),
+			OrganizeBySloValue{}.AttributeTypes(ctx),
 			v.Team.Attributes(),
 		)
 	}
@@ -44917,10 +45002,10 @@ func (v OrganizeByValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			AttrTypes: KeyValue{}.AttributeTypes(ctx),
 		},
 		"slo": basetypes.ObjectType{
-			AttrTypes: GroupValue{}.AttributeTypes(ctx),
+			AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 		},
 		"team": basetypes.ObjectType{
-			AttrTypes: GroupValue{}.AttributeTypes(ctx),
+			AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 		},
 	}
 
@@ -44987,10 +45072,10 @@ func (v OrganizeByValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 			AttrTypes: KeyValue{}.AttributeTypes(ctx),
 		},
 		"slo": basetypes.ObjectType{
-			AttrTypes: GroupValue{}.AttributeTypes(ctx),
+			AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 		},
 		"team": basetypes.ObjectType{
-			AttrTypes: GroupValue{}.AttributeTypes(ctx),
+			AttrTypes: OrganizeBySloValue{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -45317,6 +45402,266 @@ func (v KeyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"key": basetypes.StringType{},
 	}
+}
+
+var _ basetypes.ObjectTypable = OrganizeBySloType{}
+
+type OrganizeBySloType struct {
+	basetypes.ObjectType
+}
+
+func (t OrganizeBySloType) Equal(o attr.Type) bool {
+	other, ok := o.(OrganizeBySloType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t OrganizeBySloType) String() string {
+	return "OrganizeBySloType"
+}
+
+func (t OrganizeBySloType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return OrganizeBySloValue{
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewOrganizeBySloValueNull() OrganizeBySloValue {
+	return OrganizeBySloValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewOrganizeBySloValueUnknown() OrganizeBySloValue {
+	return OrganizeBySloValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewOrganizeBySloValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (OrganizeBySloValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing OrganizeBySloValue Attribute Value",
+				"While creating a OrganizeBySloValue value, a missing attribute value was detected. "+
+					"A OrganizeBySloValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("OrganizeBySloValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid OrganizeBySloValue Attribute Type",
+				"While creating a OrganizeBySloValue value, an invalid attribute value was detected. "+
+					"A OrganizeBySloValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("OrganizeBySloValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("OrganizeBySloValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra OrganizeBySloValue Attribute Value",
+				"While creating a OrganizeBySloValue value, an extra attribute value was detected. "+
+					"A OrganizeBySloValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra OrganizeBySloValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewOrganizeBySloValueUnknown(), diags
+	}
+
+	if diags.HasError() {
+		return NewOrganizeBySloValueUnknown(), diags
+	}
+
+	return OrganizeBySloValue{
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewOrganizeBySloValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) OrganizeBySloValue {
+	object, diags := NewOrganizeBySloValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewOrganizeBySloValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t OrganizeBySloType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewOrganizeBySloValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewOrganizeBySloValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewOrganizeBySloValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewOrganizeBySloValueMust(OrganizeBySloValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t OrganizeBySloType) ValueType(ctx context.Context) attr.Value {
+	return OrganizeBySloValue{}
+}
+
+var _ basetypes.ObjectValuable = OrganizeBySloValue{}
+
+type OrganizeBySloValue struct {
+	state attr.ValueState
+}
+
+func (v OrganizeBySloValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 0)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 0)
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v OrganizeBySloValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v OrganizeBySloValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v OrganizeBySloValue) String() string {
+	return "OrganizeBySloValue"
+}
+
+func (v OrganizeBySloValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{})
+
+	return objVal, diags
+}
+
+func (v OrganizeBySloValue) Equal(o attr.Value) bool {
+	other, ok := o.(OrganizeBySloValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	return true
+}
+
+func (v OrganizeBySloValue) Type(ctx context.Context) attr.Type {
+	return OrganizeBySloType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v OrganizeBySloValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{}
 }
 
 var _ basetypes.ObjectTypable = TableType{}

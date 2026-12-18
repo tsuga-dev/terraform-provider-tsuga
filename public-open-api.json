@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261216.59.0+7bae037",
+    "version": "20261218.3.0+ae52f9a",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -39135,6 +39135,23 @@
             "enum": [
               "group"
             ]
+          },
+          "groupColor": {
+            "enum": [
+              "white",
+              "gray.100",
+              "amber.200",
+              "lime.200",
+              "emerald.200",
+              "cyan.200",
+              "blue.200",
+              "violet.200",
+              "fuchsia.200",
+              "pink.200",
+              "red.200"
+            ],
+            "description": "Background color of the group, from the note palette. Omit it for the default gray.",
+            "type": "string"
           }
         },
         "title": "Group"
@@ -50638,19 +50655,15 @@
                   ],
                   "properties": {
                     "aggregate": {
-                      "title": "Aggregate",
-                      "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "description": "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "title": "EventSloAggregate",
                       "type": "object",
                       "discriminator": {
                         "propertyName": "type",
                         "mapping": {
                           "count": "#/components/schemas/AggregateCount",
                           "unique-count": "#/components/schemas/AggregateUniqueCount",
-                          "average": "#/components/schemas/AggregateAverage",
-                          "max": "#/components/schemas/AggregateMax",
-                          "min": "#/components/schemas/AggregateMin",
-                          "sum": "#/components/schemas/AggregateSum",
-                          "percentile": "#/components/schemas/AggregatePercentile"
+                          "sum": "#/components/schemas/AggregateSum"
                         }
                       },
                       "required": [
@@ -50664,23 +50677,11 @@
                           "$ref": "#/components/schemas/AggregateUniqueCount"
                         },
                         {
-                          "$ref": "#/components/schemas/AggregateAverage"
-                        },
-                        {
-                          "$ref": "#/components/schemas/AggregateMax"
-                        },
-                        {
-                          "$ref": "#/components/schemas/AggregateMin"
-                        },
-                        {
                           "$ref": "#/components/schemas/AggregateSum"
-                        },
-                        {
-                          "$ref": "#/components/schemas/AggregatePercentile"
                         }
                       ],
                       "errorMessage": {
-                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, sum"
                       }
                     },
                     "functions": {
@@ -50803,18 +50804,18 @@
                       "description": "Filter to apply to the aggregation"
                     }
                   },
-                  "title": "MonitorAggregationQuery",
-                  "description": "Single aggregation query evaluated by a monitor or SLO."
+                  "title": "EventSloAggregationQuery",
+                  "description": "Single aggregation query evaluated by an event SLO."
                 },
-                "description": "Aggregation queries used by alerting and SLO evaluation. Each query is referenced from formulas as q1, q2, and so on."
+                "description": "Aggregation queries used by event SLO evaluation. Each query is referenced from formulas as q1, q2, and so on."
               },
               "formula": {
                 "type": "string",
                 "description": "Formula referencing submitted query outputs, such as `q1 + q2`. References must be within `q1` through `qN` for the submitted queries."
               }
             },
-            "title": "SloQueryFormula",
-            "description": "Aggregation queries combined by a formula to produce the SLO signal. Tsuga evaluates this query formula during SLO evaluation and returns it as part of the saved SLO configuration. Returned queries include Tsuga-derived missing-point fill: event SLO queries use zero fill, and time SLO queries keep missing points null."
+            "title": "EventSloQueryFormula",
+            "description": "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Returned queries include the zero fill Tsuga derives for missing points."
           },
           "totalQuery": {
             "type": "object",
@@ -50833,19 +50834,15 @@
                   ],
                   "properties": {
                     "aggregate": {
-                      "title": "Aggregate",
-                      "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "description": "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "title": "EventSloAggregate",
                       "type": "object",
                       "discriminator": {
                         "propertyName": "type",
                         "mapping": {
                           "count": "#/components/schemas/AggregateCount",
                           "unique-count": "#/components/schemas/AggregateUniqueCount",
-                          "average": "#/components/schemas/AggregateAverage",
-                          "max": "#/components/schemas/AggregateMax",
-                          "min": "#/components/schemas/AggregateMin",
-                          "sum": "#/components/schemas/AggregateSum",
-                          "percentile": "#/components/schemas/AggregatePercentile"
+                          "sum": "#/components/schemas/AggregateSum"
                         }
                       },
                       "required": [
@@ -50859,23 +50856,11 @@
                           "$ref": "#/components/schemas/AggregateUniqueCount"
                         },
                         {
-                          "$ref": "#/components/schemas/AggregateAverage"
-                        },
-                        {
-                          "$ref": "#/components/schemas/AggregateMax"
-                        },
-                        {
-                          "$ref": "#/components/schemas/AggregateMin"
-                        },
-                        {
                           "$ref": "#/components/schemas/AggregateSum"
-                        },
-                        {
-                          "$ref": "#/components/schemas/AggregatePercentile"
                         }
                       ],
                       "errorMessage": {
-                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, sum"
                       }
                     },
                     "functions": {
@@ -50998,18 +50983,18 @@
                       "description": "Filter to apply to the aggregation"
                     }
                   },
-                  "title": "MonitorAggregationQuery",
-                  "description": "Single aggregation query evaluated by a monitor or SLO."
+                  "title": "EventSloAggregationQuery",
+                  "description": "Single aggregation query evaluated by an event SLO."
                 },
-                "description": "Aggregation queries used by alerting and SLO evaluation. Each query is referenced from formulas as q1, q2, and so on."
+                "description": "Aggregation queries used by event SLO evaluation. Each query is referenced from formulas as q1, q2, and so on."
               },
               "formula": {
                 "type": "string",
                 "description": "Formula referencing submitted query outputs, such as `q1 + q2`. References must be within `q1` through `qN` for the submitted queries."
               }
             },
-            "title": "SloQueryFormula",
-            "description": "Aggregation queries combined by a formula to produce the SLO signal. Tsuga evaluates this query formula during SLO evaluation and returns it as part of the saved SLO configuration. Returned queries include Tsuga-derived missing-point fill: event SLO queries use zero fill, and time SLO queries keep missing points null."
+            "title": "EventSloQueryFormula",
+            "description": "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Returned queries include the zero fill Tsuga derives for missing points."
           },
           "groupByFields": {
             "type": "array",
@@ -51279,8 +51264,8 @@
                 "description": "Formula referencing submitted query outputs, such as `q1 + q2`. References must be within `q1` through `qN` for the submitted queries."
               }
             },
-            "title": "SloQueryFormula",
-            "description": "Aggregation queries combined by a formula to produce the SLO signal. Tsuga evaluates this query formula during SLO evaluation and returns it as part of the saved SLO configuration. Returned queries include Tsuga-derived missing-point fill: event SLO queries use zero fill, and time SLO queries keep missing points null."
+            "title": "TimeSloQueryFormula",
+            "description": "Aggregation queries combined by a formula to produce the signal compared to the threshold in each time slice. Returned queries include their missing-point fill, which is null when the caller omitted it."
           },
           "sliceSizeMinutes": {
             "type": "integer",
@@ -51457,19 +51442,15 @@
                   ],
                   "properties": {
                     "aggregate": {
-                      "title": "InputAggregate",
-                      "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "description": "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "title": "InputEventSloAggregate",
                       "type": "object",
                       "discriminator": {
                         "propertyName": "type",
                         "mapping": {
                           "count": "#/components/schemas/InputAggregateCount",
                           "unique-count": "#/components/schemas/InputAggregateUniqueCount",
-                          "average": "#/components/schemas/InputAggregateAverage",
-                          "max": "#/components/schemas/InputAggregateMax",
-                          "min": "#/components/schemas/InputAggregateMin",
-                          "sum": "#/components/schemas/InputAggregateSum",
-                          "percentile": "#/components/schemas/InputAggregatePercentile"
+                          "sum": "#/components/schemas/InputAggregateSum"
                         }
                       },
                       "required": [
@@ -51483,23 +51464,11 @@
                           "$ref": "#/components/schemas/InputAggregateUniqueCount"
                         },
                         {
-                          "$ref": "#/components/schemas/InputAggregateAverage"
-                        },
-                        {
-                          "$ref": "#/components/schemas/InputAggregateMax"
-                        },
-                        {
-                          "$ref": "#/components/schemas/InputAggregateMin"
-                        },
-                        {
                           "$ref": "#/components/schemas/InputAggregateSum"
-                        },
-                        {
-                          "$ref": "#/components/schemas/InputAggregatePercentile"
                         }
                       ],
                       "errorMessage": {
-                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, sum"
                       }
                     },
                     "functions": {
@@ -51600,8 +51569,8 @@
                       "description": "Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source."
                     }
                   },
-                  "title": "SloAggregationQuery",
-                  "description": "Single aggregation query evaluated by an SLO."
+                  "title": "EventSloAggregationQuery",
+                  "description": "Single aggregation query evaluated by an event SLO."
                 },
                 "minItems": 1,
                 "maxItems": 15,
@@ -51618,8 +51587,8 @@
                 "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`."
               }
             },
-            "title": "SloQueryFormula",
-            "description": "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type."
+            "title": "EventSloQueryFormula",
+            "description": "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero."
           },
           "totalQuery": {
             "type": "object",
@@ -51638,19 +51607,15 @@
                   ],
                   "properties": {
                     "aggregate": {
-                      "title": "InputAggregate",
-                      "description": "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "description": "Aggregation operation for this query. An event SLO compares a number of good events to a number of total events, so each query yields a count or a sum. `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+                      "title": "InputEventSloAggregate",
                       "type": "object",
                       "discriminator": {
                         "propertyName": "type",
                         "mapping": {
                           "count": "#/components/schemas/InputAggregateCount",
                           "unique-count": "#/components/schemas/InputAggregateUniqueCount",
-                          "average": "#/components/schemas/InputAggregateAverage",
-                          "max": "#/components/schemas/InputAggregateMax",
-                          "min": "#/components/schemas/InputAggregateMin",
-                          "sum": "#/components/schemas/InputAggregateSum",
-                          "percentile": "#/components/schemas/InputAggregatePercentile"
+                          "sum": "#/components/schemas/InputAggregateSum"
                         }
                       },
                       "required": [
@@ -51664,23 +51629,11 @@
                           "$ref": "#/components/schemas/InputAggregateUniqueCount"
                         },
                         {
-                          "$ref": "#/components/schemas/InputAggregateAverage"
-                        },
-                        {
-                          "$ref": "#/components/schemas/InputAggregateMax"
-                        },
-                        {
-                          "$ref": "#/components/schemas/InputAggregateMin"
-                        },
-                        {
                           "$ref": "#/components/schemas/InputAggregateSum"
-                        },
-                        {
-                          "$ref": "#/components/schemas/InputAggregatePercentile"
                         }
                       ],
                       "errorMessage": {
-                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, average, max, min, sum, percentile"
+                        "discriminator": "value of tag \"type\" must be one of: count, unique-count, sum"
                       }
                     },
                     "functions": {
@@ -51781,8 +51734,8 @@
                       "description": "Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source."
                     }
                   },
-                  "title": "SloAggregationQuery",
-                  "description": "Single aggregation query evaluated by an SLO."
+                  "title": "EventSloAggregationQuery",
+                  "description": "Single aggregation query evaluated by an event SLO."
                 },
                 "minItems": 1,
                 "maxItems": 15,
@@ -51799,8 +51752,8 @@
                 "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`."
               }
             },
-            "title": "SloQueryFormula",
-            "description": "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type."
+            "title": "EventSloQueryFormula",
+            "description": "Aggregation queries combined by a formula to produce the good or total event count of the SLO. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga fills missing points with zero."
           },
           "groupByFields": {
             "type": "array",
@@ -52016,6 +51969,32 @@
                       "maxItems": 10,
                       "description": "Post-processing functions applied to aggregation results. Defaults to an empty array when omitted."
                     },
+                    "fill": {
+                      "type": "object",
+                      "required": [
+                        "mode"
+                      ],
+                      "properties": {
+                        "mode": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "zero",
+                                "null"
+                              ],
+                              "description": "`zero` fills missing points with zero. `null` keeps missing points null.",
+                              "type": "string"
+                            }
+                          },
+                          "description": "How missing aggregation points should be filled."
+                        }
+                      },
+                      "description": "Value this query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for this query. `null` leaves the slice without data, so `noDataBehavior` applies. Defaults to `null` when omitted."
+                    },
                     "timeAggregate": {
                       "enum": [
                         "avg",
@@ -52047,8 +52026,8 @@
                       "description": "Tsuga query filter applied to this alerting or SLO aggregation query. Required by the API; use the query language for the selected data source."
                     }
                   },
-                  "title": "SloAggregationQuery",
-                  "description": "Single aggregation query evaluated by an SLO."
+                  "title": "TimeSloAggregationQuery",
+                  "description": "Single aggregation query evaluated by a time SLO."
                 },
                 "minItems": 1,
                 "maxItems": 15,
@@ -52065,8 +52044,8 @@
                 "description": "Formula referencing query outputs, such as `q1 + q2`, to compute derived results. Defaults to `q1`. Formulas may reference only submitted queries (`q1` through `qN`); undefined query references return 400. Only `+`, `-`, `*`, `/` and parentheses over query references and numbers are supported, with no functions such as `max()`."
               }
             },
-            "title": "SloQueryFormula",
-            "description": "Aggregation queries combined by a formula to produce the SLO signal. Formulas reference queries as q1, q2, and so on. Do not send per-query fill; Tsuga derives the fill behavior from the SLO type."
+            "title": "TimeSloQueryFormula",
+            "description": "Aggregation queries combined by a formula to produce the signal compared to the threshold in each time slice. Formulas reference queries as q1, q2, and so on. Each query may set its own missing-point fill."
           },
           "sliceSizeMinutes": {
             "type": "integer",
@@ -66195,6 +66174,20 @@
           },
           {
             "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 250
+              }
+            },
+            "in": "query",
+            "name": "teams",
+            "required": false,
+            "description": "Team names used to restrict the queues to those that services of these teams publish to or consume from, matched on the team attribute of the messaging spans. Rates then count only those spans. Omit to list the queues of every team."
+          },
+          {
+            "schema": {
               "enum": [
                 "1h",
                 "4h",
@@ -68399,7 +68392,8 @@
                 "memoryUsageBytes",
                 "memoryUtilization",
                 "memoryRequestUtilization",
-                "createdAt"
+                "createdAt",
+                "lastSeen"
               ],
               "type": "string"
             },
@@ -68771,6 +68765,8 @@
               "enum": [
                 "node",
                 "cluster",
+                "teams",
+                "envs",
                 "status",
                 "instanceType",
                 "pods",
