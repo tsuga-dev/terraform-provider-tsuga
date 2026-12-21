@@ -3663,6 +3663,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -4816,6 +4823,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -5517,6 +5531,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -6059,6 +6080,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -6609,6 +6637,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -6844,6 +6879,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -7450,6 +7492,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -8122,6 +8171,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -8796,6 +8852,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -9112,6 +9175,13 @@
                                           "computed_optional_required": "optional",
                                           "attributes": [
                                             {
+                                              "name": "base",
+                                              "float64": {
+                                                "computed_optional_required": "optional",
+                                                "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                              }
+                                            },
+                                            {
                                               "name": "type",
                                               "string": {
                                                 "computed_optional_required": "required",
@@ -9285,6 +9355,13 @@
                                         "single_nested": {
                                           "computed_optional_required": "optional",
                                           "attributes": [
+                                            {
+                                              "name": "base",
+                                              "float64": {
+                                                "computed_optional_required": "optional",
+                                                "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                              }
+                                            },
                                             {
                                               "name": "type",
                                               "string": {
@@ -9487,6 +9564,13 @@
                                           "computed_optional_required": "optional",
                                           "attributes": [
                                             {
+                                              "name": "base",
+                                              "float64": {
+                                                "computed_optional_required": "optional",
+                                                "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                              }
+                                            },
+                                            {
                                               "name": "type",
                                               "string": {
                                                 "computed_optional_required": "required",
@@ -9641,6 +9725,13 @@
                                         "single_nested": {
                                           "computed_optional_required": "optional",
                                           "attributes": [
+                                            {
+                                              "name": "base",
+                                              "float64": {
+                                                "computed_optional_required": "optional",
+                                                "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                              }
+                                            },
                                             {
                                               "name": "type",
                                               "string": {
@@ -10080,6 +10171,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -10643,6 +10741,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -10787,6 +10892,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -11029,6 +11141,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -11648,6 +11767,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -11869,6 +11995,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -12513,6 +12646,13 @@
                                         "single_nested": {
                                           "computed_optional_required": "optional",
                                           "attributes": [
+                                            {
+                                              "name": "base",
+                                              "float64": {
+                                                "computed_optional_required": "optional",
+                                                "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                              }
+                                            },
                                             {
                                               "name": "type",
                                               "string": {
@@ -13470,6 +13610,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -14772,6 +14919,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -15967,6 +16121,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -16703,6 +16864,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -17375,6 +17543,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -17918,6 +18093,13 @@
                                   "computed_optional_required": "optional",
                                   "attributes": [
                                     {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
+                                    {
                                       "name": "type",
                                       "string": {
                                         "computed_optional_required": "required",
@@ -18099,6 +18281,13 @@
                                 "single_nested": {
                                   "computed_optional_required": "optional",
                                   "attributes": [
+                                    {
+                                      "name": "base",
+                                      "float64": {
+                                        "computed_optional_required": "optional",
+                                        "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                      }
+                                    },
                                     {
                                       "name": "type",
                                       "string": {
@@ -19075,6 +19264,109 @@
                         "bool": {
                           "computed_optional_required": "required",
                           "description": "Whether the connection must use TLS."
+                        }
+                      },
+                      {
+                        "name": "user",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Database user that Tsuga connects as. Grant it read-only access.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "sql_server",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "db_name",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Name of the database to query.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "host",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Host name or IP address of the database server, reachable from the cluster.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "password",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "port",
+                        "int64": {
+                          "computed_optional_required": "required",
+                          "description": "TCP port of the database server.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                  }
+                                ],
+                                "schema_definition": "int64validator.Between(1, 65535)"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -62354,10 +62646,17 @@
                                 "computed_optional_required": "optional",
                                 "attributes": [
                                   {
+                                    "name": "base",
+                                    "float64": {
+                                      "computed_optional_required": "optional",
+                                      "description": "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2."
+                                    }
+                                  },
+                                  {
                                     "name": "unit",
                                     "string": {
                                       "computed_optional_required": "required",
-                                      "description": "Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).",
+                                      "description": "Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000 unless `base` is 1024. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).",
                                       "validators": [
                                         {
                                           "custom": {

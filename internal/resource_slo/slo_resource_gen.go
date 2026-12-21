@@ -936,10 +936,15 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 									},
 									"data": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
+											"base": schema.Float64Attribute{
+												Optional:            true,
+												Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+											},
 											"unit": schema.StringAttribute{
 												Required:            true,
-												Description:         "Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).",
-												MarkdownDescription: "Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).",
+												Description:         "Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000 unless `base` is 1024. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).",
+												MarkdownDescription: "Data size unit of the raw values. Byte units (B, KB, MB, ...) scale in steps of 1000 unless `base` is 1024. Bit units (bit, Kibit, Mibit, ...) are binary: values are converted to bytes and scale in steps of 1024 (KiB, MiB, GiB, ...).",
 												Validators: []validator.String{
 													stringvalidator.OneOf(
 														"B",
@@ -958,9 +963,9 @@ func SloResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 										},
-										CustomType: CustomType{
+										CustomType: DataType{
 											ObjectType: types.ObjectType{
-												AttrTypes: CustomValue{}.AttributeTypes(ctx),
+												AttrTypes: DataValue{}.AttributeTypes(ctx),
 											},
 										},
 										Optional: true,
@@ -10436,7 +10441,7 @@ func (v NormalizerValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		AttrTypes: CustomValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["data"] = basetypes.ObjectType{
-		AttrTypes: CustomValue{}.AttributeTypes(ctx),
+		AttrTypes: DataValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["date"] = basetypes.ObjectType{
 		AttrTypes: GoodQueryQueriesFunctionsCumsumValue{}.AttributeTypes(ctx),
@@ -10610,19 +10615,19 @@ func (v NormalizerValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if v.Data.IsNull() {
 		data = types.ObjectNull(
-			CustomValue{}.AttributeTypes(ctx),
+			DataValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Data.IsUnknown() {
 		data = types.ObjectUnknown(
-			CustomValue{}.AttributeTypes(ctx),
+			DataValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Data.IsNull() && !v.Data.IsUnknown() {
 		data = types.ObjectValueMust(
-			CustomValue{}.AttributeTypes(ctx),
+			DataValue{}.AttributeTypes(ctx),
 			v.Data.Attributes(),
 		)
 	}
@@ -10761,7 +10766,7 @@ func (v NormalizerValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			AttrTypes: CustomValue{}.AttributeTypes(ctx),
 		},
 		"data": basetypes.ObjectType{
-			AttrTypes: CustomValue{}.AttributeTypes(ctx),
+			AttrTypes: DataValue{}.AttributeTypes(ctx),
 		},
 		"date": basetypes.ObjectType{
 			AttrTypes: GoodQueryQueriesFunctionsCumsumValue{}.AttributeTypes(ctx),
@@ -10879,7 +10884,7 @@ func (v NormalizerValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 			AttrTypes: CustomValue{}.AttributeTypes(ctx),
 		},
 		"data": basetypes.ObjectType{
-			AttrTypes: CustomValue{}.AttributeTypes(ctx),
+			AttrTypes: DataValue{}.AttributeTypes(ctx),
 		},
 		"date": basetypes.ObjectType{
 			AttrTypes: GoodQueryQueriesFunctionsCumsumValue{}.AttributeTypes(ctx),
@@ -11222,6 +11227,385 @@ func (v CustomValue) Type(ctx context.Context) attr.Type {
 
 func (v CustomValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
+		"unit": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = DataType{}
+
+type DataType struct {
+	basetypes.ObjectType
+}
+
+func (t DataType) Equal(o attr.Type) bool {
+	other, ok := o.(DataType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t DataType) String() string {
+	return "DataType"
+}
+
+func (t DataType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	baseAttribute, ok := attributes["base"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`base is missing from object`)
+
+		return nil, diags
+	}
+
+	baseVal, ok := baseAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`base expected to be basetypes.Float64Value, was: %T`, baseAttribute))
+	}
+
+	unitAttribute, ok := attributes["unit"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`unit is missing from object`)
+
+		return nil, diags
+	}
+
+	unitVal, ok := unitAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`unit expected to be basetypes.StringValue, was: %T`, unitAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return DataValue{
+		Base:  baseVal,
+		Unit:  unitVal,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDataValueNull() DataValue {
+	return DataValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewDataValueUnknown() DataValue {
+	return DataValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewDataValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (DataValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing DataValue Attribute Value",
+				"While creating a DataValue value, a missing attribute value was detected. "+
+					"A DataValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DataValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid DataValue Attribute Type",
+				"While creating a DataValue value, an invalid attribute value was detected. "+
+					"A DataValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DataValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("DataValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra DataValue Attribute Value",
+				"While creating a DataValue value, an extra attribute value was detected. "+
+					"A DataValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra DataValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewDataValueUnknown(), diags
+	}
+
+	baseAttribute, ok := attributes["base"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`base is missing from object`)
+
+		return NewDataValueUnknown(), diags
+	}
+
+	baseVal, ok := baseAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`base expected to be basetypes.Float64Value, was: %T`, baseAttribute))
+	}
+
+	unitAttribute, ok := attributes["unit"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`unit is missing from object`)
+
+		return NewDataValueUnknown(), diags
+	}
+
+	unitVal, ok := unitAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`unit expected to be basetypes.StringValue, was: %T`, unitAttribute))
+	}
+
+	if diags.HasError() {
+		return NewDataValueUnknown(), diags
+	}
+
+	return DataValue{
+		Base:  baseVal,
+		Unit:  unitVal,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDataValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) DataValue {
+	object, diags := NewDataValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewDataValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t DataType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewDataValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewDataValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewDataValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewDataValueMust(DataValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t DataType) ValueType(ctx context.Context) attr.Value {
+	return DataValue{}
+}
+
+var _ basetypes.ObjectValuable = DataValue{}
+
+type DataValue struct {
+	Base  basetypes.Float64Value `tfsdk:"base"`
+	Unit  basetypes.StringValue  `tfsdk:"unit"`
+	state attr.ValueState
+}
+
+func (v DataValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["base"] = basetypes.Float64Type{}.TerraformType(ctx)
+	attrTypes["unit"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Base.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["base"] = val
+
+		val, err = v.Unit.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["unit"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v DataValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v DataValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v DataValue) String() string {
+	return "DataValue"
+}
+
+func (v DataValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"base": basetypes.Float64Type{},
+		"unit": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"base": v.Base,
+			"unit": v.Unit,
+		})
+
+	return objVal, diags
+}
+
+func (v DataValue) Equal(o attr.Value) bool {
+	other, ok := o.(DataValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Base.Equal(other.Base) {
+		return false
+	}
+
+	if !v.Unit.Equal(other.Unit) {
+		return false
+	}
+
+	return true
+}
+
+func (v DataValue) Type(ctx context.Context) attr.Type {
+	return DataType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v DataValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"base": basetypes.Float64Type{},
 		"unit": basetypes.StringType{},
 	}
 }

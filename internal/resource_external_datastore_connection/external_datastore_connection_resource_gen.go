@@ -267,9 +267,59 @@ func ExternalDatastoreConnectionResourceSchema(ctx context.Context) schema.Schem
 								},
 							},
 						},
-						CustomType: PostgresType{
+						CustomType: MySqlType{
 							ObjectType: types.ObjectType{
-								AttrTypes: PostgresValue{}.AttributeTypes(ctx),
+								AttrTypes: MySqlValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional: true,
+					},
+					"sql_server": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"db_name": schema.StringAttribute{
+								Required:            true,
+								Description:         "Name of the database to query.",
+								MarkdownDescription: "Name of the database to query.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(0, 250),
+								},
+							},
+							"host": schema.StringAttribute{
+								Required:            true,
+								Description:         "Host name or IP address of the database server, reachable from the cluster.",
+								MarkdownDescription: "Host name or IP address of the database server, reachable from the cluster.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(0, 250),
+								},
+							},
+							"password": schema.StringAttribute{
+								Required:            true,
+								Description:         "Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.",
+								MarkdownDescription: "Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(0, 250),
+								},
+							},
+							"port": schema.Int64Attribute{
+								Required:            true,
+								Description:         "TCP port of the database server.",
+								MarkdownDescription: "TCP port of the database server.",
+								Validators: []validator.Int64{
+									int64validator.Between(1, 65535),
+								},
+							},
+							"user": schema.StringAttribute{
+								Required:            true,
+								Description:         "Database user that Tsuga connects as. Grant it read-only access.",
+								MarkdownDescription: "Database user that Tsuga connects as. Grant it read-only access.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(0, 250),
+								},
+							},
+						},
+						CustomType: SqlServerType{
+							ObjectType: types.ObjectType{
+								AttrTypes: SqlServerValue{}.AttributeTypes(ctx),
 							},
 						},
 						Optional: true,
@@ -436,6 +486,24 @@ func (t ConnectionParamsType) ValueFromObject(ctx context.Context, in basetypes.
 			fmt.Sprintf(`postgres expected to be basetypes.ObjectValue, was: %T`, postgresAttribute))
 	}
 
+	sqlServerAttribute, ok := attributes["sql_server"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`sql_server is missing from object`)
+
+		return nil, diags
+	}
+
+	sqlServerVal, ok := sqlServerAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`sql_server expected to be basetypes.ObjectValue, was: %T`, sqlServerAttribute))
+	}
+
 	if diags.HasError() {
 		return nil, diags
 	}
@@ -445,6 +513,7 @@ func (t ConnectionParamsType) ValueFromObject(ctx context.Context, in basetypes.
 		Databricks: databricksVal,
 		MySql:      mySqlVal,
 		Postgres:   postgresVal,
+		SqlServer:  sqlServerVal,
 		state:      attr.ValueStateKnown,
 	}, diags
 }
@@ -584,6 +653,24 @@ func NewConnectionParamsValue(attributeTypes map[string]attr.Type, attributes ma
 			fmt.Sprintf(`postgres expected to be basetypes.ObjectValue, was: %T`, postgresAttribute))
 	}
 
+	sqlServerAttribute, ok := attributes["sql_server"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`sql_server is missing from object`)
+
+		return NewConnectionParamsValueUnknown(), diags
+	}
+
+	sqlServerVal, ok := sqlServerAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`sql_server expected to be basetypes.ObjectValue, was: %T`, sqlServerAttribute))
+	}
+
 	if diags.HasError() {
 		return NewConnectionParamsValueUnknown(), diags
 	}
@@ -593,6 +680,7 @@ func NewConnectionParamsValue(attributeTypes map[string]attr.Type, attributes ma
 		Databricks: databricksVal,
 		MySql:      mySqlVal,
 		Postgres:   postgresVal,
+		SqlServer:  sqlServerVal,
 		state:      attr.ValueStateKnown,
 	}, diags
 }
@@ -669,11 +757,12 @@ type ConnectionParamsValue struct {
 	Databricks basetypes.ObjectValue `tfsdk:"databricks"`
 	MySql      basetypes.ObjectValue `tfsdk:"my_sql"`
 	Postgres   basetypes.ObjectValue `tfsdk:"postgres"`
+	SqlServer  basetypes.ObjectValue `tfsdk:"sql_server"`
 	state      attr.ValueState
 }
 
 func (v ConnectionParamsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
+	attrTypes := make(map[string]tftypes.Type, 5)
 
 	var val tftypes.Value
 	var err error
@@ -688,14 +777,17 @@ func (v ConnectionParamsValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 		AttrTypes: MySqlValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["postgres"] = basetypes.ObjectType{
-		AttrTypes: PostgresValue{}.AttributeTypes(ctx),
+		AttrTypes: MySqlValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["sql_server"] = basetypes.ObjectType{
+		AttrTypes: SqlServerValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
+		vals := make(map[string]tftypes.Value, 5)
 
 		val, err = v.BigQuery.ToTerraformValue(ctx)
 
@@ -728,6 +820,14 @@ func (v ConnectionParamsValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 		}
 
 		vals["postgres"] = val
+
+		val, err = v.SqlServer.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["sql_server"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -825,20 +925,41 @@ func (v ConnectionParamsValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 
 	if v.Postgres.IsNull() {
 		postgres = types.ObjectNull(
-			PostgresValue{}.AttributeTypes(ctx),
+			MySqlValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if v.Postgres.IsUnknown() {
 		postgres = types.ObjectUnknown(
-			PostgresValue{}.AttributeTypes(ctx),
+			MySqlValue{}.AttributeTypes(ctx),
 		)
 	}
 
 	if !v.Postgres.IsNull() && !v.Postgres.IsUnknown() {
 		postgres = types.ObjectValueMust(
-			PostgresValue{}.AttributeTypes(ctx),
+			MySqlValue{}.AttributeTypes(ctx),
 			v.Postgres.Attributes(),
+		)
+	}
+
+	var sqlServer basetypes.ObjectValue
+
+	if v.SqlServer.IsNull() {
+		sqlServer = types.ObjectNull(
+			SqlServerValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.SqlServer.IsUnknown() {
+		sqlServer = types.ObjectUnknown(
+			SqlServerValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.SqlServer.IsNull() && !v.SqlServer.IsUnknown() {
+		sqlServer = types.ObjectValueMust(
+			SqlServerValue{}.AttributeTypes(ctx),
+			v.SqlServer.Attributes(),
 		)
 	}
 
@@ -853,7 +974,10 @@ func (v ConnectionParamsValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 			AttrTypes: MySqlValue{}.AttributeTypes(ctx),
 		},
 		"postgres": basetypes.ObjectType{
-			AttrTypes: PostgresValue{}.AttributeTypes(ctx),
+			AttrTypes: MySqlValue{}.AttributeTypes(ctx),
+		},
+		"sql_server": basetypes.ObjectType{
+			AttrTypes: SqlServerValue{}.AttributeTypes(ctx),
 		},
 	}
 
@@ -872,6 +996,7 @@ func (v ConnectionParamsValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 			"databricks": databricks,
 			"my_sql":     mySql,
 			"postgres":   postgres,
+			"sql_server": sqlServer,
 		})
 
 	return objVal, diags
@@ -908,6 +1033,10 @@ func (v ConnectionParamsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.SqlServer.Equal(other.SqlServer) {
+		return false
+	}
+
 	return true
 }
 
@@ -931,7 +1060,10 @@ func (v ConnectionParamsValue) AttributeTypes(ctx context.Context) map[string]at
 			AttrTypes: MySqlValue{}.AttributeTypes(ctx),
 		},
 		"postgres": basetypes.ObjectType{
-			AttrTypes: PostgresValue{}.AttributeTypes(ctx),
+			AttrTypes: MySqlValue{}.AttributeTypes(ctx),
+		},
+		"sql_server": basetypes.ObjectType{
+			AttrTypes: SqlServerValue{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -3621,14 +3753,14 @@ func (v MySqlValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	}
 }
 
-var _ basetypes.ObjectTypable = PostgresType{}
+var _ basetypes.ObjectTypable = SqlServerType{}
 
-type PostgresType struct {
+type SqlServerType struct {
 	basetypes.ObjectType
 }
 
-func (t PostgresType) Equal(o attr.Type) bool {
-	other, ok := o.(PostgresType)
+func (t SqlServerType) Equal(o attr.Type) bool {
+	other, ok := o.(SqlServerType)
 
 	if !ok {
 		return false
@@ -3637,11 +3769,11 @@ func (t PostgresType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PostgresType) String() string {
-	return "PostgresType"
+func (t SqlServerType) String() string {
+	return "SqlServerType"
 }
 
-func (t PostgresType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t SqlServerType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -3718,24 +3850,6 @@ func (t PostgresType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`port expected to be basetypes.Int64Value, was: %T`, portAttribute))
 	}
 
-	sslRequireAttribute, ok := attributes["ssl_require"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`ssl_require is missing from object`)
-
-		return nil, diags
-	}
-
-	sslRequireVal, ok := sslRequireAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`ssl_require expected to be basetypes.BoolValue, was: %T`, sslRequireAttribute))
-	}
-
 	userAttribute, ok := attributes["user"]
 
 	if !ok {
@@ -3758,30 +3872,29 @@ func (t PostgresType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		return nil, diags
 	}
 
-	return PostgresValue{
-		DbName:     dbNameVal,
-		Host:       hostVal,
-		Password:   passwordVal,
-		Port:       portVal,
-		SslRequire: sslRequireVal,
-		User:       userVal,
-		state:      attr.ValueStateKnown,
+	return SqlServerValue{
+		DbName:   dbNameVal,
+		Host:     hostVal,
+		Password: passwordVal,
+		Port:     portVal,
+		User:     userVal,
+		state:    attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPostgresValueNull() PostgresValue {
-	return PostgresValue{
+func NewSqlServerValueNull() SqlServerValue {
+	return SqlServerValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPostgresValueUnknown() PostgresValue {
-	return PostgresValue{
+func NewSqlServerValueUnknown() SqlServerValue {
+	return SqlServerValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PostgresValue, diag.Diagnostics) {
+func NewSqlServerValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SqlServerValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -3792,11 +3905,11 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 
 		if !ok {
 			diags.AddError(
-				"Missing PostgresValue Attribute Value",
-				"While creating a PostgresValue value, a missing attribute value was detected. "+
-					"A PostgresValue must contain values for all attributes, even if null or unknown. "+
+				"Missing SqlServerValue Attribute Value",
+				"While creating a SqlServerValue value, a missing attribute value was detected. "+
+					"A SqlServerValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PostgresValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("SqlServerValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -3804,12 +3917,12 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PostgresValue Attribute Type",
-				"While creating a PostgresValue value, an invalid attribute value was detected. "+
-					"A PostgresValue must use a matching attribute type for the value. "+
+				"Invalid SqlServerValue Attribute Type",
+				"While creating a SqlServerValue value, an invalid attribute value was detected. "+
+					"A SqlServerValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PostgresValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PostgresValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("SqlServerValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("SqlServerValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -3819,17 +3932,17 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 
 		if !ok {
 			diags.AddError(
-				"Extra PostgresValue Attribute Value",
-				"While creating a PostgresValue value, an extra attribute value was detected. "+
-					"A PostgresValue must not contain values beyond the expected attribute types. "+
+				"Extra SqlServerValue Attribute Value",
+				"While creating a SqlServerValue value, an extra attribute value was detected. "+
+					"A SqlServerValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PostgresValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra SqlServerValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPostgresValueUnknown(), diags
+		return NewSqlServerValueUnknown(), diags
 	}
 
 	dbNameAttribute, ok := attributes["db_name"]
@@ -3839,7 +3952,7 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 			"Attribute Missing",
 			`db_name is missing from object`)
 
-		return NewPostgresValueUnknown(), diags
+		return NewSqlServerValueUnknown(), diags
 	}
 
 	dbNameVal, ok := dbNameAttribute.(basetypes.StringValue)
@@ -3857,7 +3970,7 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 			"Attribute Missing",
 			`host is missing from object`)
 
-		return NewPostgresValueUnknown(), diags
+		return NewSqlServerValueUnknown(), diags
 	}
 
 	hostVal, ok := hostAttribute.(basetypes.StringValue)
@@ -3875,7 +3988,7 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 			"Attribute Missing",
 			`password is missing from object`)
 
-		return NewPostgresValueUnknown(), diags
+		return NewSqlServerValueUnknown(), diags
 	}
 
 	passwordVal, ok := passwordAttribute.(basetypes.StringValue)
@@ -3893,7 +4006,7 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 			"Attribute Missing",
 			`port is missing from object`)
 
-		return NewPostgresValueUnknown(), diags
+		return NewSqlServerValueUnknown(), diags
 	}
 
 	portVal, ok := portAttribute.(basetypes.Int64Value)
@@ -3904,24 +4017,6 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`port expected to be basetypes.Int64Value, was: %T`, portAttribute))
 	}
 
-	sslRequireAttribute, ok := attributes["ssl_require"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`ssl_require is missing from object`)
-
-		return NewPostgresValueUnknown(), diags
-	}
-
-	sslRequireVal, ok := sslRequireAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`ssl_require expected to be basetypes.BoolValue, was: %T`, sslRequireAttribute))
-	}
-
 	userAttribute, ok := attributes["user"]
 
 	if !ok {
@@ -3929,7 +4024,7 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 			"Attribute Missing",
 			`user is missing from object`)
 
-		return NewPostgresValueUnknown(), diags
+		return NewSqlServerValueUnknown(), diags
 	}
 
 	userVal, ok := userAttribute.(basetypes.StringValue)
@@ -3941,22 +4036,21 @@ func NewPostgresValue(attributeTypes map[string]attr.Type, attributes map[string
 	}
 
 	if diags.HasError() {
-		return NewPostgresValueUnknown(), diags
+		return NewSqlServerValueUnknown(), diags
 	}
 
-	return PostgresValue{
-		DbName:     dbNameVal,
-		Host:       hostVal,
-		Password:   passwordVal,
-		Port:       portVal,
-		SslRequire: sslRequireVal,
-		User:       userVal,
-		state:      attr.ValueStateKnown,
+	return SqlServerValue{
+		DbName:   dbNameVal,
+		Host:     hostVal,
+		Password: passwordVal,
+		Port:     portVal,
+		User:     userVal,
+		state:    attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPostgresValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PostgresValue {
-	object, diags := NewPostgresValue(attributeTypes, attributes)
+func NewSqlServerValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SqlServerValue {
+	object, diags := NewSqlServerValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -3970,15 +4064,15 @@ func NewPostgresValueMust(attributeTypes map[string]attr.Type, attributes map[st
 				diagnostic.Detail()))
 		}
 
-		panic("NewPostgresValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewSqlServerValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PostgresType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t SqlServerType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPostgresValueNull(), nil
+		return NewSqlServerValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -3986,11 +4080,11 @@ func (t PostgresType) ValueFromTerraform(ctx context.Context, in tftypes.Value) 
 	}
 
 	if !in.IsKnown() {
-		return NewPostgresValueUnknown(), nil
+		return NewSqlServerValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPostgresValueNull(), nil
+		return NewSqlServerValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -4013,27 +4107,26 @@ func (t PostgresType) ValueFromTerraform(ctx context.Context, in tftypes.Value) 
 		attributes[k] = a
 	}
 
-	return NewPostgresValueMust(PostgresValue{}.AttributeTypes(ctx), attributes), nil
+	return NewSqlServerValueMust(SqlServerValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PostgresType) ValueType(ctx context.Context) attr.Value {
-	return PostgresValue{}
+func (t SqlServerType) ValueType(ctx context.Context) attr.Value {
+	return SqlServerValue{}
 }
 
-var _ basetypes.ObjectValuable = PostgresValue{}
+var _ basetypes.ObjectValuable = SqlServerValue{}
 
-type PostgresValue struct {
-	DbName     basetypes.StringValue `tfsdk:"db_name"`
-	Host       basetypes.StringValue `tfsdk:"host"`
-	Password   basetypes.StringValue `tfsdk:"password"`
-	Port       basetypes.Int64Value  `tfsdk:"port"`
-	SslRequire basetypes.BoolValue   `tfsdk:"ssl_require"`
-	User       basetypes.StringValue `tfsdk:"user"`
-	state      attr.ValueState
+type SqlServerValue struct {
+	DbName   basetypes.StringValue `tfsdk:"db_name"`
+	Host     basetypes.StringValue `tfsdk:"host"`
+	Password basetypes.StringValue `tfsdk:"password"`
+	Port     basetypes.Int64Value  `tfsdk:"port"`
+	User     basetypes.StringValue `tfsdk:"user"`
+	state    attr.ValueState
 }
 
-func (v PostgresValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 6)
+func (v SqlServerValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 5)
 
 	var val tftypes.Value
 	var err error
@@ -4042,14 +4135,13 @@ func (v PostgresValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	attrTypes["host"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["password"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["port"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["ssl_require"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["user"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 6)
+		vals := make(map[string]tftypes.Value, 5)
 
 		val, err = v.DbName.ToTerraformValue(ctx)
 
@@ -4083,14 +4175,6 @@ func (v PostgresValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 		vals["port"] = val
 
-		val, err = v.SslRequire.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["ssl_require"] = val
-
 		val, err = v.User.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -4113,28 +4197,27 @@ func (v PostgresValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}
 }
 
-func (v PostgresValue) IsNull() bool {
+func (v SqlServerValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PostgresValue) IsUnknown() bool {
+func (v SqlServerValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PostgresValue) String() string {
-	return "PostgresValue"
+func (v SqlServerValue) String() string {
+	return "SqlServerValue"
 }
 
-func (v PostgresValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v SqlServerValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"db_name":     basetypes.StringType{},
-		"host":        basetypes.StringType{},
-		"password":    basetypes.StringType{},
-		"port":        basetypes.Int64Type{},
-		"ssl_require": basetypes.BoolType{},
-		"user":        basetypes.StringType{},
+		"db_name":  basetypes.StringType{},
+		"host":     basetypes.StringType{},
+		"password": basetypes.StringType{},
+		"port":     basetypes.Int64Type{},
+		"user":     basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -4148,19 +4231,18 @@ func (v PostgresValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"db_name":     v.DbName,
-			"host":        v.Host,
-			"password":    v.Password,
-			"port":        v.Port,
-			"ssl_require": v.SslRequire,
-			"user":        v.User,
+			"db_name":  v.DbName,
+			"host":     v.Host,
+			"password": v.Password,
+			"port":     v.Port,
+			"user":     v.User,
 		})
 
 	return objVal, diags
 }
 
-func (v PostgresValue) Equal(o attr.Value) bool {
-	other, ok := o.(PostgresValue)
+func (v SqlServerValue) Equal(o attr.Value) bool {
+	other, ok := o.(SqlServerValue)
 
 	if !ok {
 		return false
@@ -4190,10 +4272,6 @@ func (v PostgresValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.SslRequire.Equal(other.SslRequire) {
-		return false
-	}
-
 	if !v.User.Equal(other.User) {
 		return false
 	}
@@ -4201,21 +4279,20 @@ func (v PostgresValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v PostgresValue) Type(ctx context.Context) attr.Type {
-	return PostgresType{
+func (v SqlServerValue) Type(ctx context.Context) attr.Type {
+	return SqlServerType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PostgresValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v SqlServerValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"db_name":     basetypes.StringType{},
-		"host":        basetypes.StringType{},
-		"password":    basetypes.StringType{},
-		"port":        basetypes.Int64Type{},
-		"ssl_require": basetypes.BoolType{},
-		"user":        basetypes.StringType{},
+		"db_name":  basetypes.StringType{},
+		"host":     basetypes.StringType{},
+		"password": basetypes.StringType{},
+		"port":     basetypes.Int64Type{},
+		"user":     basetypes.StringType{},
 	}
 }

@@ -1021,6 +1021,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -1170,6 +1171,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -1321,6 +1323,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -1565,6 +1568,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -1591,6 +1595,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -1757,6 +1762,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -1803,6 +1809,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2034,6 +2041,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2108,6 +2116,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2203,6 +2212,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2253,6 +2263,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2314,6 +2325,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2363,6 +2375,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2560,6 +2573,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2586,6 +2600,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2622,6 +2637,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2789,6 +2805,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2827,6 +2844,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -2874,6 +2892,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -3154,6 +3173,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -3379,6 +3399,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -3637,6 +3658,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -3796,6 +3818,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -3958,6 +3981,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -4226,6 +4250,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -4251,6 +4276,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 
@@ -4297,6 +4323,7 @@ Required:
 
 Optional:
 
+- `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `unit` (String) Text label describing the custom unit. Must not be empty.
 
 

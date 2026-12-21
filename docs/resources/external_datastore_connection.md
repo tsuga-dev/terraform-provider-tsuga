@@ -63,6 +63,7 @@ Optional:
 - `databricks` (Attributes) (see [below for nested schema](#nestedatt--connection_params--databricks))
 - `my_sql` (Attributes) (see [below for nested schema](#nestedatt--connection_params--my_sql))
 - `postgres` (Attributes) (see [below for nested schema](#nestedatt--connection_params--postgres))
+- `sql_server` (Attributes) (see [below for nested schema](#nestedatt--connection_params--sql_server))
 
 <a id="nestedatt--connection_params--big_query"></a>
 ### Nested Schema for `connection_params.big_query`
@@ -137,4 +138,16 @@ Required:
 - `password` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.
 - `port` (Number) TCP port of the database server.
 - `ssl_require` (Boolean) Whether the connection must use TLS.
+- `user` (String) Database user that Tsuga connects as. Grant it read-only access.
+
+
+<a id="nestedatt--connection_params--sql_server"></a>
+### Nested Schema for `connection_params.sql_server`
+
+Required:
+
+- `db_name` (String) Name of the database to query.
+- `host` (String) Host name or IP address of the database server, reachable from the cluster.
+- `password` (String) Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.
+- `port` (Number) TCP port of the database server.
 - `user` (String) Database user that Tsuga connects as. Grant it read-only access.

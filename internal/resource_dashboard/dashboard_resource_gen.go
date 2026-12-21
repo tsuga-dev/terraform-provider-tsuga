@@ -477,6 +477,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -1192,6 +1197,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -1587,6 +1597,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -1935,6 +1950,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -2306,6 +2326,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 									Attributes: map[string]schema.Attribute{
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -2452,6 +2477,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -2881,6 +2911,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -3217,6 +3252,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -3696,6 +3736,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 									Attributes: map[string]schema.Attribute{
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -3915,6 +3960,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 													},
 													"normalizer": schema.SingleNestedAttribute{
 														Attributes: map[string]schema.Attribute{
+															"base": schema.Float64Attribute{
+																Optional:            true,
+																Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+																MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+															},
 															"type": schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
@@ -4040,6 +4090,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 													},
 													"normalizer": schema.SingleNestedAttribute{
 														Attributes: map[string]schema.Attribute{
+															"base": schema.Float64Attribute{
+																Optional:            true,
+																Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+																MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+															},
 															"type": schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
@@ -4186,6 +4241,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 													},
 													"normalizer": schema.SingleNestedAttribute{
 														Attributes: map[string]schema.Attribute{
+															"base": schema.Float64Attribute{
+																Optional:            true,
+																Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+																MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+															},
 															"type": schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
@@ -4303,6 +4363,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 													},
 													"normalizer": schema.SingleNestedAttribute{
 														Attributes: map[string]schema.Attribute{
+															"base": schema.Float64Attribute{
+																Optional:            true,
+																Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+																MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+															},
 															"type": schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
@@ -4577,6 +4642,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -4959,6 +5029,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -5051,6 +5126,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -5204,6 +5284,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -5631,6 +5716,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -5774,6 +5864,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -6128,6 +6223,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 													},
 													"normalizer": schema.SingleNestedAttribute{
 														Attributes: map[string]schema.Attribute{
+															"base": schema.Float64Attribute{
+																Optional:            true,
+																Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+																MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+															},
 															"type": schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
@@ -6728,6 +6828,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -7499,6 +7604,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -8245,6 +8355,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -8666,6 +8781,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -9101,6 +9221,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -9471,6 +9596,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -9597,6 +9727,11 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"normalizer": schema.SingleNestedAttribute{
 											Attributes: map[string]schema.Attribute{
+												"base": schema.Float64Attribute{
+													Optional:            true,
+													Description:         "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+													MarkdownDescription: "Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.",
+												},
 												"type": schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
@@ -34385,6 +34520,24 @@ func (t ListListColumnsNormalizerType) ValueFromObject(ctx context.Context, in b
 
 	attributes := in.Attributes()
 
+	baseAttribute, ok := attributes["base"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`base is missing from object`)
+
+		return nil, diags
+	}
+
+	baseVal, ok := baseAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`base expected to be basetypes.Float64Value, was: %T`, baseAttribute))
+	}
+
 	typeAttribute, ok := attributes["type"]
 
 	if !ok {
@@ -34426,6 +34579,7 @@ func (t ListListColumnsNormalizerType) ValueFromObject(ctx context.Context, in b
 	}
 
 	return ListListColumnsNormalizerValue{
+		Base:                          baseVal,
 		ListListColumnsNormalizerType: typeVal,
 		Unit:                          unitVal,
 		state:                         attr.ValueStateKnown,
@@ -34495,6 +34649,24 @@ func NewListListColumnsNormalizerValue(attributeTypes map[string]attr.Type, attr
 		return NewListListColumnsNormalizerValueUnknown(), diags
 	}
 
+	baseAttribute, ok := attributes["base"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`base is missing from object`)
+
+		return NewListListColumnsNormalizerValueUnknown(), diags
+	}
+
+	baseVal, ok := baseAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`base expected to be basetypes.Float64Value, was: %T`, baseAttribute))
+	}
+
 	typeAttribute, ok := attributes["type"]
 
 	if !ok {
@@ -34536,6 +34708,7 @@ func NewListListColumnsNormalizerValue(attributeTypes map[string]attr.Type, attr
 	}
 
 	return ListListColumnsNormalizerValue{
+		Base:                          baseVal,
 		ListListColumnsNormalizerType: typeVal,
 		Unit:                          unitVal,
 		state:                         attr.ValueStateKnown,
@@ -34610,17 +34783,19 @@ func (t ListListColumnsNormalizerType) ValueType(ctx context.Context) attr.Value
 var _ basetypes.ObjectValuable = ListListColumnsNormalizerValue{}
 
 type ListListColumnsNormalizerValue struct {
-	ListListColumnsNormalizerType basetypes.StringValue `tfsdk:"type"`
-	Unit                          basetypes.StringValue `tfsdk:"unit"`
+	Base                          basetypes.Float64Value `tfsdk:"base"`
+	ListListColumnsNormalizerType basetypes.StringValue  `tfsdk:"type"`
+	Unit                          basetypes.StringValue  `tfsdk:"unit"`
 	state                         attr.ValueState
 }
 
 func (v ListListColumnsNormalizerValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
+	attrTypes["base"] = basetypes.Float64Type{}.TerraformType(ctx)
 	attrTypes["type"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["unit"] = basetypes.StringType{}.TerraformType(ctx)
 
@@ -34628,7 +34803,15 @@ func (v ListListColumnsNormalizerValue) ToTerraformValue(ctx context.Context) (t
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Base.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["base"] = val
 
 		val, err = v.ListListColumnsNormalizerType.ToTerraformValue(ctx)
 
@@ -34676,6 +34859,7 @@ func (v ListListColumnsNormalizerValue) ToObjectValue(ctx context.Context) (base
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
+		"base": basetypes.Float64Type{},
 		"type": basetypes.StringType{},
 		"unit": basetypes.StringType{},
 	}
@@ -34691,6 +34875,7 @@ func (v ListListColumnsNormalizerValue) ToObjectValue(ctx context.Context) (base
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
+			"base": v.Base,
 			"type": v.ListListColumnsNormalizerType,
 			"unit": v.Unit,
 		})
@@ -34711,6 +34896,10 @@ func (v ListListColumnsNormalizerValue) Equal(o attr.Value) bool {
 
 	if v.state != attr.ValueStateKnown {
 		return true
+	}
+
+	if !v.Base.Equal(other.Base) {
+		return false
 	}
 
 	if !v.ListListColumnsNormalizerType.Equal(other.ListListColumnsNormalizerType) {
@@ -34734,6 +34923,7 @@ func (v ListListColumnsNormalizerValue) Type(ctx context.Context) attr.Type {
 
 func (v ListListColumnsNormalizerValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
+		"base": basetypes.Float64Type{},
 		"type": basetypes.StringType{},
 		"unit": basetypes.StringType{},
 	}
