@@ -96,8 +96,20 @@ function expandDeep(schema, refs = [], unionPattern = null) {
     else delete node.properties[name];
   }
   if (node.items && !(node.items = expandDeep(node.items, refs, unionPattern))) return null;
+  for (const key of ["anyOf", "oneOf"]) mergeEnums(node, key);
   if (node.anyOf) node.anyOf = node.anyOf.map((s) => expandDeep(s, refs, unionPattern)).filter(Boolean);
   return node;
+}
+
+// tfplugingen reads a union of enums of one type (the data normalizer `base`: 1000 or 1024) as an
+// unsupported multi-type and skips the whole resource. Such a union becomes one enum of all the values.
+const ENUM_KEYS = new Set(["type", "enum", "description", "title"]);
+function mergeEnums(node, key) {
+  const members = (node[key] || []).map(deref);
+  const same = (m) => m.type && m.enum && m.type === members[0].type && Object.keys(m).every((k) => ENUM_KEYS.has(k));
+  if (!members.length || !members.every(same)) return;
+  delete node[key];
+  Object.assign(node, {type: members[0].type, enum: [...new Set(members.flatMap((m) => m.enum))]});
 }
 
 // unionOneOf for a union nested in expandDeep: the enum lists every discriminator value the variants
