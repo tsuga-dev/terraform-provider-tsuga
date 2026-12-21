@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tsuga_slo`: `configuration.time.query.queries[].fill`, the value a query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for that query; `null`, the default, leaves the slice without data so `no_data_behavior` applies. It applies to `count` and `sum` queries only, and for logs, traces and rum, only to those with a `rate`, `per-second`, `per-minute` or `per-hour` function.
+- `tsuga_dashboard`: `group_color` on `group` widgets, the group's background color from the note palette. Without it, the group stays the default gray.
+
+### Changed
+
+- `tsuga_slo`: event SLO queries in `good_query` and `total_query` accept only `count`, `unique_count` and `sum` aggregates, as the Tsuga API does. A plan with `average`, `min`, `max` or `percentile` there fails.
+
 ## [4.7.0] - 2026-12-17
 
 ### Added
