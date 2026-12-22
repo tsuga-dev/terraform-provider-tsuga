@@ -27,7 +27,7 @@ resource "tsuga_retention_policy" "retention_policy" {
 
 ### Required
 
-- `data_source` (String) Telemetry signal retained by this policy: logs, metrics, traces or rum.
+- `data_source` (String) Telemetry signal retained by this policy: logs, metrics, traces, rum (RUM events) or rum-replay (session replays). Replays follow the most specific scope (team and env, then env, then default) that has an enabled rum-replay policy or a rum policy. At the same scope, rum-replay takes precedence over rum.
 - `duration_days` (Number) Number of days Tsuga should retain matching telemetry. Valid values are 1 through 3650.
 - `is_enabled` (Boolean) Set to true for the policy to participate in retention resolution.
 

@@ -46920,7 +46920,7 @@
             "name": "data_source",
             "string": {
               "computed_optional_required": "required",
-              "description": "Telemetry signal retained by this policy: logs, metrics, traces or rum.",
+              "description": "Telemetry signal retained by this policy: logs, metrics, traces, rum (RUM events) or rum-replay (session replays). Replays follow the most specific scope (team and env, then env, then default) that has an enabled rum-replay policy or a rum policy. At the same scope, rum-replay takes precedence over rum.",
               "validators": [
                 {
                   "custom": {
@@ -46929,7 +46929,7 @@
                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                       }
                     ],
-                    "schema_definition": "stringvalidator.OneOf(\n\"logs\",\n\"metrics\",\n\"traces\",\n\"rum\",\n)"
+                    "schema_definition": "stringvalidator.OneOf(\n\"logs\",\n\"metrics\",\n\"traces\",\n\"rum\",\n\"rum-replay\",\n)"
                   }
                 }
               ]

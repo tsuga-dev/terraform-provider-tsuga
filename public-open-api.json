@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261221.37.0+2e6c73f",
+    "version": "20261221.45.0+5586127",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -6664,6 +6664,10 @@
                       "vpcId": {
                         "type": "string"
                       },
+                      "availabilityZone": {
+                        "type": "string",
+                        "description": "Zone where the machine runs, for example `eu-central-1a` or `europe-west1-b`. Only present for AWS and GCP."
+                      },
                       "k8sClusterId": {
                         "type": "string",
                         "description": "Fully qualified resource ID of the Kubernetes cluster that the machine is a node of."
@@ -8015,6 +8019,10 @@
                             },
                             "vpcId": {
                               "type": "string"
+                            },
+                            "availabilityZone": {
+                              "type": "string",
+                              "description": "Zone where the machine runs, for example `eu-central-1a` or `europe-west1-b`. Only present for AWS and GCP."
                             },
                             "k8sClusterId": {
                               "type": "string",
@@ -15509,9 +15517,10 @@
               "logs",
               "metrics",
               "traces",
-              "rum"
+              "rum",
+              "rum-replay"
             ],
-            "description": "Telemetry signal retained by this policy: logs, metrics, traces or rum.",
+            "description": "Telemetry signal retained by this policy: logs, metrics, traces, rum (RUM events) or rum-replay (session replays). Replays follow the most specific scope (team and env, then env, then default) that has an enabled rum-replay policy or a rum policy. At the same scope, rum-replay takes precedence over rum.",
             "type": "string"
           },
           "durationDays": {
@@ -80389,9 +80398,10 @@
                       "logs",
                       "metrics",
                       "traces",
-                      "rum"
+                      "rum",
+                      "rum-replay"
                     ],
-                    "description": "Telemetry signal retained by this policy: logs, metrics, traces or rum.",
+                    "description": "Telemetry signal retained by this policy: logs, metrics, traces, rum (RUM events) or rum-replay (session replays). Replays follow the most specific scope (team and env, then env, then default) that has an enabled rum-replay policy or a rum policy. At the same scope, rum-replay takes precedence over rum.",
                     "type": "string"
                   },
                   "durationDays": {
@@ -80602,9 +80612,10 @@
                       "logs",
                       "metrics",
                       "traces",
-                      "rum"
+                      "rum",
+                      "rum-replay"
                     ],
-                    "description": "Telemetry signal retained by this policy: logs, metrics, traces or rum.",
+                    "description": "Telemetry signal retained by this policy: logs, metrics, traces, rum (RUM events) or rum-replay (session replays). Replays follow the most specific scope (team and env, then env, then default) that has an enabled rum-replay policy or a rum policy. At the same scope, rum-replay takes precedence over rum.",
                     "type": "string"
                   },
                   "durationDays": {

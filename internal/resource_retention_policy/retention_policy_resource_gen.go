@@ -17,14 +17,15 @@ func RetentionPolicyResourceSchema(ctx context.Context) schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"data_source": schema.StringAttribute{
 				Required:            true,
-				Description:         "Telemetry signal retained by this policy: logs, metrics, traces or rum.",
-				MarkdownDescription: "Telemetry signal retained by this policy: logs, metrics, traces or rum.",
+				Description:         "Telemetry signal retained by this policy: logs, metrics, traces, rum (RUM events) or rum-replay (session replays). Replays follow the most specific scope (team and env, then env, then default) that has an enabled rum-replay policy or a rum policy. At the same scope, rum-replay takes precedence over rum.",
+				MarkdownDescription: "Telemetry signal retained by this policy: logs, metrics, traces, rum (RUM events) or rum-replay (session replays). Replays follow the most specific scope (team and env, then env, then default) that has an enabled rum-replay policy or a rum policy. At the same scope, rum-replay takes precedence over rum.",
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						"logs",
 						"metrics",
 						"traces",
 						"rum",
+						"rum-replay",
 					),
 				},
 			},
