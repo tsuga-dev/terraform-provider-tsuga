@@ -246,6 +246,14 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"logs": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
+														"attribute": schema.StringAttribute{
+															Optional:            true,
+															Description:         "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															MarkdownDescription: "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															Validators: []validator.String{
+																stringvalidator.LengthBetween(1, 250),
+															},
+														},
 														"query": schema.StringAttribute{
 															Optional:            true,
 															Description:         "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.",
@@ -1036,6 +1044,14 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"logs": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
+														"attribute": schema.StringAttribute{
+															Optional:            true,
+															Description:         "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															MarkdownDescription: "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															Validators: []validator.String{
+																stringvalidator.LengthBetween(1, 250),
+															},
+														},
 														"query": schema.StringAttribute{
 															Optional:            true,
 															Description:         "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.",
@@ -1436,6 +1452,14 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"logs": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
+														"attribute": schema.StringAttribute{
+															Optional:            true,
+															Description:         "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															MarkdownDescription: "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															Validators: []validator.String{
+																stringvalidator.LengthBetween(1, 250),
+															},
+														},
 														"query": schema.StringAttribute{
 															Optional:            true,
 															Description:         "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.",
@@ -3036,6 +3060,14 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"logs": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
+														"attribute": schema.StringAttribute{
+															Optional:            true,
+															Description:         "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															MarkdownDescription: "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															Validators: []validator.String{
+																stringvalidator.LengthBetween(1, 250),
+															},
+														},
 														"query": schema.StringAttribute{
 															Optional:            true,
 															Description:         "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.",
@@ -7347,6 +7379,14 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"logs": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
+														"attribute": schema.StringAttribute{
+															Optional:            true,
+															Description:         "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															MarkdownDescription: "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															Validators: []validator.String{
+																stringvalidator.LengthBetween(1, 250),
+															},
+														},
 														"query": schema.StringAttribute{
 															Optional:            true,
 															Description:         "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.",
@@ -8168,6 +8208,14 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"logs": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
+														"attribute": schema.StringAttribute{
+															Optional:            true,
+															Description:         "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															MarkdownDescription: "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															Validators: []validator.String{
+																stringvalidator.LengthBetween(1, 250),
+															},
+														},
 														"query": schema.StringAttribute{
 															Optional:            true,
 															Description:         "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.",
@@ -8594,6 +8642,14 @@ func DashboardResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"logs": schema.SingleNestedAttribute{
 													Attributes: map[string]schema.Attribute{
+														"attribute": schema.StringAttribute{
+															Optional:            true,
+															Description:         "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															MarkdownDescription: "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+															Validators: []validator.String{
+																stringvalidator.LengthBetween(1, 250),
+															},
+														},
 														"query": schema.StringAttribute{
 															Optional:            true,
 															Description:         "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.",
@@ -17279,6 +17335,24 @@ func (t BarEventsOverlayLogsType) ValueFromObject(ctx context.Context, in basety
 
 	attributes := in.Attributes()
 
+	attributeAttribute, ok := attributes["attribute"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`attribute is missing from object`)
+
+		return nil, diags
+	}
+
+	attributeVal, ok := attributeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`attribute expected to be basetypes.StringValue, was: %T`, attributeAttribute))
+	}
+
 	queryAttribute, ok := attributes["query"]
 
 	if !ok {
@@ -17302,8 +17376,9 @@ func (t BarEventsOverlayLogsType) ValueFromObject(ctx context.Context, in basety
 	}
 
 	return BarEventsOverlayLogsValue{
-		Query: queryVal,
-		state: attr.ValueStateKnown,
+		Attribute: attributeVal,
+		Query:     queryVal,
+		state:     attr.ValueStateKnown,
 	}, diags
 }
 
@@ -17370,6 +17445,24 @@ func NewBarEventsOverlayLogsValue(attributeTypes map[string]attr.Type, attribute
 		return NewBarEventsOverlayLogsValueUnknown(), diags
 	}
 
+	attributeAttribute, ok := attributes["attribute"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`attribute is missing from object`)
+
+		return NewBarEventsOverlayLogsValueUnknown(), diags
+	}
+
+	attributeVal, ok := attributeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`attribute expected to be basetypes.StringValue, was: %T`, attributeAttribute))
+	}
+
 	queryAttribute, ok := attributes["query"]
 
 	if !ok {
@@ -17393,8 +17486,9 @@ func NewBarEventsOverlayLogsValue(attributeTypes map[string]attr.Type, attribute
 	}
 
 	return BarEventsOverlayLogsValue{
-		Query: queryVal,
-		state: attr.ValueStateKnown,
+		Attribute: attributeVal,
+		Query:     queryVal,
+		state:     attr.ValueStateKnown,
 	}, diags
 }
 
@@ -17466,23 +17560,33 @@ func (t BarEventsOverlayLogsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = BarEventsOverlayLogsValue{}
 
 type BarEventsOverlayLogsValue struct {
-	Query basetypes.StringValue `tfsdk:"query"`
-	state attr.ValueState
+	Attribute basetypes.StringValue `tfsdk:"attribute"`
+	Query     basetypes.StringValue `tfsdk:"query"`
+	state     attr.ValueState
 }
 
 func (v BarEventsOverlayLogsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 1)
+	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
 	var err error
 
+	attrTypes["attribute"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["query"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 1)
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Attribute.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["attribute"] = val
 
 		val, err = v.Query.ToTerraformValue(ctx)
 
@@ -17522,7 +17626,8 @@ func (v BarEventsOverlayLogsValue) ToObjectValue(ctx context.Context) (basetypes
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"query": basetypes.StringType{},
+		"attribute": basetypes.StringType{},
+		"query":     basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -17536,7 +17641,8 @@ func (v BarEventsOverlayLogsValue) ToObjectValue(ctx context.Context) (basetypes
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"query": v.Query,
+			"attribute": v.Attribute,
+			"query":     v.Query,
 		})
 
 	return objVal, diags
@@ -17557,6 +17663,10 @@ func (v BarEventsOverlayLogsValue) Equal(o attr.Value) bool {
 		return true
 	}
 
+	if !v.Attribute.Equal(other.Attribute) {
+		return false
+	}
+
 	if !v.Query.Equal(other.Query) {
 		return false
 	}
@@ -17574,7 +17684,8 @@ func (v BarEventsOverlayLogsValue) Type(ctx context.Context) attr.Type {
 
 func (v BarEventsOverlayLogsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"query": basetypes.StringType{},
+		"attribute": basetypes.StringType{},
+		"query":     basetypes.StringType{},
 	}
 }
 

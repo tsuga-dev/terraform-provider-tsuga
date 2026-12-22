@@ -963,6 +963,7 @@ Optional:
 
 Optional:
 
+- `attribute` (String) Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.
 - `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
 
 
@@ -1127,6 +1128,7 @@ Optional:
 
 Optional:
 
+- `attribute` (String) Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.
 - `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
 
 
@@ -1279,6 +1281,7 @@ Optional:
 
 Optional:
 
+- `attribute` (String) Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.
 - `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
 
 
@@ -1983,6 +1986,7 @@ Optional:
 
 Optional:
 
+- `attribute` (String) Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.
 - `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
 
 
@@ -3591,6 +3595,7 @@ Optional:
 
 Optional:
 
+- `attribute` (String) Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.
 - `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
 
 
@@ -3765,6 +3770,7 @@ Optional:
 
 Optional:
 
+- `attribute` (String) Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.
 - `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
 
 
@@ -3928,6 +3934,7 @@ Optional:
 
 Optional:
 
+- `attribute` (String) Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.
 - `query` (String) Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range.
 
 

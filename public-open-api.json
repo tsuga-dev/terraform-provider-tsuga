@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261221.45.0+5586127",
+    "version": "20261222.26.0+b71cc2f",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -31240,6 +31240,10 @@
           "query": {
             "type": "string",
             "description": "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range."
+          },
+          "attribute": {
+            "type": "string",
+            "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted."
           }
         },
         "title": "LogsOverlay"
@@ -31377,6 +31381,12 @@
             "minLength": 0,
             "maxLength": 10000,
             "description": "Tsuga query selecting the log events drawn over the chart. Nothing is drawn when omitted. An empty string draws every log event in the time range."
+          },
+          "attribute": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted."
           }
         },
         "title": "LogsOverlay"

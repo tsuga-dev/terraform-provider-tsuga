@@ -3152,6 +3152,25 @@
                                         "computed_optional_required": "optional",
                                         "attributes": [
                                           {
+                                            "name": "attribute",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
                                             "name": "query",
                                             "string": {
                                               "computed_optional_required": "optional",
@@ -4453,6 +4472,25 @@
                                         "computed_optional_required": "optional",
                                         "attributes": [
                                           {
+                                            "name": "attribute",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
                                             "name": "query",
                                             "string": {
                                               "computed_optional_required": "optional",
@@ -5160,6 +5198,25 @@
                                       "single_nested": {
                                         "computed_optional_required": "optional",
                                         "attributes": [
+                                          {
+                                            "name": "attribute",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
                                           {
                                             "name": "query",
                                             "string": {
@@ -7679,6 +7736,25 @@
                                       "single_nested": {
                                         "computed_optional_required": "optional",
                                         "attributes": [
+                                          {
+                                            "name": "attribute",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
                                           {
                                             "name": "query",
                                             "string": {
@@ -14373,6 +14449,25 @@
                                         "computed_optional_required": "optional",
                                         "attributes": [
                                           {
+                                            "name": "attribute",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
                                             "name": "query",
                                             "string": {
                                               "computed_optional_required": "optional",
@@ -15716,6 +15811,25 @@
                                         "computed_optional_required": "optional",
                                         "attributes": [
                                           {
+                                            "name": "attribute",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
                                             "name": "query",
                                             "string": {
                                               "computed_optional_required": "optional",
@@ -16458,6 +16572,25 @@
                                       "single_nested": {
                                         "computed_optional_required": "optional",
                                         "attributes": [
+                                          {
+                                            "name": "attribute",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "Log attribute, such as `context.service.name`, whose value is shown with the log message when hovering a marker that holds a single log. Only the message is shown when omitted.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
                                           {
                                             "name": "query",
                                             "string": {
