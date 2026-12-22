@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Upgraded `golangci/golangci-lint-action` from `v9` to `v10.0.0`.
+- Upgraded `golangci/golangci-lint-action` from `v9.3.0` to `v10.0.0`.
 - `tsuga_slo`: event SLO queries in `good_query` and `total_query` accept only `count`, `unique_count` and `sum` aggregates, as the Tsuga API does. A plan with `average`, `min`, `max` or `percentile` there fails.
 
 ## [4.7.0] - 2026-12-17
