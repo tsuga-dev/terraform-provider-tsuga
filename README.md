@@ -16,7 +16,7 @@ Then run the codegen script:
 sh codegen.sh
 ```
 
-Note: the codegen script will only update the code for resources defined in `generator_config.yml`. For other resources, you will need to update the code manually.
+Note: the codegen script only generates the resources in the `resources:` block of `generator_config.yml` (`tools/sync-generator-config.js` appends the new CRUD resources of the spec to it); for other resources, update the code manually. The `data_sources:` block is derived from the OpenAPI spec by `tools/gen-data-source-config.js` (every by-id and list GET, minus the tags and endpoints excluded with a reason in `tools/api-coverage-ignore.json`), so do not edit it.
 
 Remember to update the examples folder too.
 

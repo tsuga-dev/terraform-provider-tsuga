@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/big"
 	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -26,6 +28,17 @@ var apiUnions = map[string]string{
 	"processors": "type", "params": "subtype",
 	"visualization": "type", "events_overlay": "type", "organize_by": "type", "jit_config": "type",
 	"config": "type", "links": "type", "connection_params": "type", "auth": "type",
+	"setting": "type", "schedule": "type",
+}
+
+// apiNames maps the attributes whose API name is not the camelCase of their Terraform name.
+var apiNames = map[string]string{"renotify": "renotifyConfig", "identity_provider": "provider"}
+
+func apiName(name string) string {
+	if n, ok := apiNames[name]; ok {
+		return n
+	}
+	return camelCase(name)
 }
 
 // apiNumberStrings names the attributes the API types as a number or a keyword (`precision`: a
@@ -126,7 +139,7 @@ func expandAPIValue(ctx context.Context, v attr.Value, union string) (value any,
 				}
 			}
 			if ok {
-				result[camelCase(name)] = child
+				result[apiName(name)] = child
 			}
 		}
 		return result, true, diags
@@ -180,8 +193,26 @@ func nestedAttributes(a schema.Attribute) map[string]schema.Attribute {
 		return v.NestedObject.Attributes
 	case schema.MapNestedAttribute:
 		return v.NestedObject.Attributes
+	case dsschema.SingleNestedAttribute:
+		return resourceAttributes(v.Attributes)
+	case dsschema.ListNestedAttribute:
+		return resourceAttributes(v.NestedObject.Attributes)
+	case dsschema.SetNestedAttribute:
+		return resourceAttributes(v.NestedObject.Attributes)
+	case dsschema.MapNestedAttribute:
+		return resourceAttributes(v.NestedObject.Attributes)
 	}
 	return nil
+}
+
+// resourceAttributes lets flattenAPIValue read the attributes of a data source schema, which share
+// the resource attribute interface.
+func resourceAttributes(attrs map[string]dsschema.Attribute) map[string]schema.Attribute {
+	out := make(map[string]schema.Attribute, len(attrs))
+	for name, a := range attrs {
+		out[name] = a
+	}
+	return out
 }
 
 func nullOf(ctx context.Context, typ attr.Type) attr.Value {
@@ -262,7 +293,17 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 	case basetypes.StringTypable:
 		s, ok := raw.(string)
 		if !ok {
-			return mismatch()
+			switch raw.(type) {
+			case map[string]any, []any:
+				// free-form JSON (e.g. a webhook payload template) the schema carries as a string
+				b, err := json.Marshal(raw)
+				if err != nil {
+					return mismatch()
+				}
+				s = string(b)
+			default:
+				return mismatch()
+			}
 		}
 		if s == "" && emptyAsNull {
 			return nullOf(ctx, typ), diags
@@ -282,6 +323,13 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 			return mismatch()
 		}
 		v, d := t.ValueFromFloat64(ctx, types.Float64Value(n))
+		return v, append(diags, d...)
+	case basetypes.NumberTypable:
+		n, ok := raw.(float64)
+		if !ok {
+			return mismatch()
+		}
+		v, d := t.ValueFromNumber(ctx, types.NumberValue(big.NewFloat(n)))
 		return v, append(diags, d...)
 	case basetypes.BoolTypable:
 		b, ok := raw.(bool)
@@ -316,6 +364,28 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 			return nullOf(ctx, typ), diags
 		}
 		v, d := t.ValueFromList(ctx, list)
+		return v, append(diags, d...)
+	case basetypes.SetTypable:
+		items, ok := raw.([]any)
+		if !ok {
+			return mismatch()
+		}
+		if len(items) == 0 && emptyAsNull {
+			return nullOf(ctx, typ), diags
+		}
+		elemType := t.(attr.TypeWithElementType).ElementType()
+		elems := make([]attr.Value, 0, len(items))
+		for _, item := range items {
+			elem, d := flattenAPIValue(ctx, item, elemType, children, union, false, nil)
+			diags.Append(d...)
+			elems = append(elems, elem)
+		}
+		set, d := types.SetValue(elemType, elems)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nullOf(ctx, typ), diags
+		}
+		v, d := t.ValueFromSet(ctx, set)
 		return v, append(diags, d...)
 	case basetypes.MapTypable:
 		items, ok := raw.(map[string]any)
@@ -369,7 +439,7 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 		} else {
 			for name, attrType := range attrTypes {
 				child := children[name]
-				raw := m[camelCase(name)]
+				raw := m[apiName(name)]
 				if number, isNumber := raw.(float64); isNumber && apiNumberStrings[name] {
 					raw = strconv.FormatFloat(number, 'f', -1, 64)
 				}

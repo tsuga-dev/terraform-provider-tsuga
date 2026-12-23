@@ -67,7 +67,7 @@ func (r *samlConfigResource) Create(ctx context.Context, req resource.CreateRequ
 		return
 	}
 
-	requestBody, diags := expandSamlConfig(ctx, plan)
+	requestBody, diags := expandAPIObject(ctx, plan)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -130,7 +130,7 @@ func (r *samlConfigResource) Update(ctx context.Context, req resource.UpdateRequ
 		return
 	}
 
-	requestBody, diags := expandSamlConfig(ctx, plan)
+	requestBody, diags := expandAPIObject(ctx, plan)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -187,27 +187,11 @@ func (r *samlConfigResource) createOrUpdateSamlConfig(ctx context.Context, metho
 	return parseSamlConfigResponse(ctx, httpResp.Body)
 }
 
-// `provider` is a Terraform meta-argument, so the schema calls it identity_provider.
-func expandSamlConfig(ctx context.Context, plan attr.Value) (map[string]any, diag.Diagnostics) {
-	body, diags := expandAPIObject(ctx, plan)
-	if diags.HasError() {
-		return nil, diags
-	}
-	body["provider"] = body["identityProvider"]
-	delete(body, "identityProvider")
-	return body, diags
-}
-
 func parseSamlConfigResponse(ctx context.Context, body io.Reader) (attr.Value, diag.Diagnostics) {
 	data, diags := decodeAPIData(body)
 	if diags.HasError() {
 		return nil, diags
 	}
-	if provider, ok := data["provider"]; ok {
-		data["identityProvider"] = provider
-		delete(data, "provider")
-	}
-
 	s := resource_saml_config.SamlConfigResourceSchema(ctx)
 	state, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, nil)
 	return state, append(diags, d...)

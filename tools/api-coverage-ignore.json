@@ -1,0 +1,31 @@
+{
+  "tags": {
+    "aggregation": "query: aggregations over telemetry, not an object",
+    "alerts": "query: POST search of ongoing alerts, not an object",
+    "billing": "usage export, not an object",
+    "docs": "documentation search, not an object",
+    "explain": "query: explains a spike in a timeseries, not an object",
+    "feedback": "action: sends feedback",
+    "grok": "action: tests a grok pattern",
+    "interesting-fields": "query: field suggestions over telemetry",
+    "invitations": "POST only: sends or searches invitations, no read-by-id or GET list",
+    "issues": "query: issues detected in telemetry, read over a required time range, not configuration",
+    "kubernetes-explorer": "query: live cluster state, not an object",
+    "logs": "query: log search and patterns",
+    "metrics": "query: metric catalog and usage, not an object",
+    "promql": "query: PromQL evaluation",
+    "rum": "query: RUM search and attributes",
+    "short-urls": "resolves a link, not an object",
+    "traces": "query: trace search and summaries",
+    "widget-shares": "resolves a shared widget, not an object"
+  },
+  "endpoints": {
+    "GET /v1/me": "identity of the caller, not an object",
+    "GET /v1/users": "the generator drops it: `role` is a string-or-object it cannot map; tsuga_user covers the tag",
+    "GET /v1/quality-reports/latest": "the generator cannot map the examples schema (untyped link params)",
+    "GET /v1/quality-reports/{id}/examples": "needs a report id from the latest report, which is not modelled; also not a by-id read",
+    "GET /v1/queues/by-name": "requires query parameters, so it is a lookup, not a list",
+    "GET /v1/services/{serviceId}/notification-targets": "sub-resource of a service, not a by-id read or a list",
+    "GET /v1/services/{serviceId}/graph": "query: service dependency graph, not an object"
+  }
+}

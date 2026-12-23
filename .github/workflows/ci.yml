@@ -47,6 +47,9 @@ jobs:
           git config --global url."https://x-access-token:$TOKEN@github.com/tsuga-dev/terraform-plugin-codegen-framework".insteadOf https://github.com/tsuga-dev/terraform-plugin-codegen-framework
           echo GOPRIVATE=github.com/tsuga-dev/terraform-plugin-codegen-framework >> "$GITHUB_ENV"
 
+      - name: Check every API tag is covered
+        run: node tools/check-api-coverage.js
+
       - name: Run codegen script
         run: sh codegen.sh
 

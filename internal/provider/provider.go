@@ -114,10 +114,10 @@ func (p *tsugaProvider) Metadata(_ context.Context, _ provider.MetadataRequest, 
 }
 
 func (p *tsugaProvider) DataSources(_ context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{
+	return append([]func() datasource.DataSource{
 		NewTeamDataSource,
 		NewUserDataSource,
-	}
+	}, generatedDataSources()...)
 }
 
 func (p *tsugaProvider) Resources(_ context.Context) []func() resource.Resource {

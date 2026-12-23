@@ -24,7 +24,7 @@ func TestSamlConfigRoundTrip(t *testing.T) {
 		if diags.HasError() {
 			t.Fatalf("unexpected diagnostics: %v", diags)
 		}
-		got, diags := expandSamlConfig(context.Background(), state)
+		got, diags := expandAPIObject(context.Background(), state)
 		if diags.HasError() {
 			t.Fatalf("unexpected diagnostics: %v", diags)
 		}

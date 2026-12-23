@@ -1,6 +1,7 @@
 provider:
   name: tsuga
 
+# Derived from the spec by tools/gen-data-source-config.js: do not edit, see tools/api-coverage-ignore.json.
 data_sources:
   team:
     read:
@@ -9,6 +10,202 @@ data_sources:
   user:
     read:
       path: /v1/users/{id}
+      method: GET
+  ingestion_api_keys:
+    read:
+      path: /v1/ingestion-api-keys
+      method: GET
+  ingestion_api_key:
+    read:
+      path: /v1/ingestion-api-keys/{id}
+      method: GET
+  saml_configs:
+    read:
+      path: /v1/saml-configs
+      method: GET
+  saml_config:
+    read:
+      path: /v1/saml-configs/{id}
+      method: GET
+  operation_api_keys:
+    read:
+      path: /v1/operation-api-keys
+      method: GET
+  operation_api_key:
+    read:
+      path: /v1/operation-api-keys/{id}
+      method: GET
+  rum_public_tokens:
+    read:
+      path: /v1/public-tokens
+      method: GET
+  rum_public_token:
+    read:
+      path: /v1/public-tokens/{id}
+      method: GET
+  clusters:
+    read:
+      path: /v1/clusters
+      method: GET
+  external_datastore_connections:
+    read:
+      path: /v1/external-datastore-connections
+      method: GET
+  external_datastore_connection:
+    read:
+      path: /v1/external-datastore-connections/{id}
+      method: GET
+  custom_roles:
+    read:
+      path: /v1/custom-roles
+      method: GET
+  custom_role:
+    read:
+      path: /v1/custom-roles/{id}
+      method: GET
+  custom_usage_tags:
+    read:
+      path: /v1/custom-usage-tags
+      method: GET
+  custom_usage_tag:
+    read:
+      path: /v1/custom-usage-tags/{id}
+      method: GET
+  data_deletion_requests:
+    read:
+      path: /v1/data-deletion-requests
+      method: GET
+  dashboard:
+    read:
+      path: /v1/dashboards/{id}
+      method: GET
+  dashboard_folder:
+    read:
+      path: /v1/dashboard-folders/{id}
+      method: GET
+  monitor_folder:
+    read:
+      path: /v1/monitor-folders/{id}
+      method: GET
+  queues:
+    read:
+      path: /v1/queues
+      method: GET
+  cloud_accounts:
+    read:
+      path: /v1/inventory/cloud-accounts
+      method: GET
+  cloud_account:
+    read:
+      path: /v1/inventory/cloud-accounts/{id}
+      method: GET
+  metric_routes:
+    read:
+      path: /v1/metrics/routes
+      method: GET
+  metric_route:
+    read:
+      path: /v1/metrics/routes/{id}
+      method: GET
+  monitor:
+    read:
+      path: /v1/monitors/{id}
+      method: GET
+  notification_rules:
+    read:
+      path: /v1/notification-rules
+      method: GET
+  notification_rule:
+    read:
+      path: /v1/notification-rules/{id}
+      method: GET
+  adaptive_notification_rules:
+    read:
+      path: /v1/adaptive-notification-rules
+      method: GET
+  adaptive_notification_rule:
+    read:
+      path: /v1/adaptive-notification-rules/{id}
+      method: GET
+  notification_integrations:
+    read:
+      path: /v1/notification-integrations
+      method: GET
+  notification_integration:
+    read:
+      path: /v1/notification-integrations/{id}
+      method: GET
+  notification_silences:
+    read:
+      path: /v1/notification-silences
+      method: GET
+  notification_silence:
+    read:
+      path: /v1/notification-silences/{id}
+      method: GET
+  allowed_domains:
+    read:
+      path: /v1/allowed-domains
+      method: GET
+  rum_routes:
+    read:
+      path: /v1/rum/routes
+      method: GET
+  rum_route:
+    read:
+      path: /v1/rum/routes/{id}
+      method: GET
+  retention_policies:
+    read:
+      path: /v1/retention-policies
+      method: GET
+  retention_policy:
+    read:
+      path: /v1/retention-policies/{id}
+      method: GET
+  routes:
+    read:
+      path: /v1/routes
+      method: GET
+  route:
+    read:
+      path: /v1/routes/{id}
+      method: GET
+  sensitive_data_scanner_rule:
+    read:
+      path: /v1/sensitive-data-scanner-rules/{key}
+      method: GET
+  service:
+    read:
+      path: /v1/services/{serviceId}
+      method: GET
+  slo:
+    read:
+      path: /v1/slos/{id}
+      method: GET
+  span_routes:
+    read:
+      path: /v1/spans/routes
+      method: GET
+  span_route:
+    read:
+      path: /v1/spans/routes/{id}
+      method: GET
+  tag_policies:
+    read:
+      path: /v1/tag-policies
+      method: GET
+  tag_policy:
+    read:
+      path: /v1/tag-policies/{id}
+      method: GET
+  teams:
+    read:
+      path: /v1/teams
+      method: GET
+  team_memberships:
+    read:
+      path: /v1/team-memberships
       method: GET
 
 resources:

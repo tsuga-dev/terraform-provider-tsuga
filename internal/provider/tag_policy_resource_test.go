@@ -11,7 +11,7 @@ func TestAccTagPolicyResource_telemetry(t *testing.T) {
 	telemetryTagKey := fmt.Sprintf("environment-%s", randomString(8))
 	assetTagKey := fmt.Sprintf("cost-center-%s", randomString(8))
 	ownerTeamName := fmt.Sprintf("owner-%s", randomString(8))
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			// Create with telemetry configuration
@@ -48,7 +48,7 @@ func TestAccTagPolicyResource_telemetry(t *testing.T) {
 
 func TestAccTagPolicyResource_withTeamScope(t *testing.T) {
 	tagKey := fmt.Sprintf("hi-this-is-a-test-%s", randomString(8))
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
@@ -65,7 +65,7 @@ func TestAccTagPolicyResource_withTeamScope(t *testing.T) {
 
 func TestAccTagPolicyResource_emptyAllowedTagValues(t *testing.T) {
 	tagKey := fmt.Sprintf("some-random-test-key-%s", randomString(8))
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{

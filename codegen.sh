@@ -8,6 +8,9 @@ node ./tools/sync-generator-config.js ./public-open-api.json ./generator_config.
 # a no-op once present), see EXTRACTIONS in the script.
 node ./tools/extract-schemas.js ./public-open-api.json
 
+# Derive the data_sources block of generator_config.yml from the spec.
+node ./tools/gen-data-source-config.js
+
 # Flatten top-level API responses by unwrapping {"data": {...}} envelopes into the top-level
 # so tfplugingen generates flat schemas without duplicate nested data blocks.
 TMP_SPEC="$(mktemp)"
@@ -51,6 +54,12 @@ go tool -modfile=tools/go.mod tfplugingen-framework generate data-sources \
 	--input ./provider-code-spec.json \
 	--output ./internal
 
+# Same as for the resources: every copy of a type ships in the provider binary.
+for gen in ./internal/datasource_*/*_data_source_gen.go; do
+	node ./tools/dedupe-generated-types.js "$gen"
+	gofmt -w "$gen"
+done
+
 # Generate the API types of the notification rules (request and response bodies, discriminated
 # target configs) from the spec without the flatten/expand rewrites, see oapi-codegen.yml.
 go tool -modfile=tools/go.mod oapi-codegen --config ./oapi-codegen.yml ./public-open-api.json
@@ -59,3 +68,7 @@ go tool -modfile=tools/go.mod oapi-codegen --config ./oapi-codegen.yml ./public-
 # tfplugingen cannot express) come from the spec.
 node ./tools/gen-normalizer-units.js ./public-open-api.json
 gofmt -w ./internal/normalizer/units_gen.go
+
+# Register the generated data sources.
+node ./tools/gen-data-sources.js
+gofmt -w ./internal/provider/data_sources_gen.go

@@ -428,7 +428,7 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config", "links", "connection_params", "auth"];
+const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config", "links", "connection_params", "auth", "setting", "schedule"];
 const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
@@ -923,6 +923,50 @@ for (const name of ["monitor", "slo", "dashboard", "rum_route"]) {
       attr.element_type = {float64: attr.element_type.number};
     }
   });
+}
+
+// Data sources.
+const datasourcePaths = Object.fromEntries(
+  [...fs.readFileSync("generator_config.yml", "utf8").split(/^resources:/m)[0].matchAll(/^  (\w+):\n    read:\n      path: (\S+)/gm)]
+    .map(([, name, apiPath]) => [name, apiPath]),
+);
+const LIMIT_OFFSET_DESCRIPTION =
+  "Omit both `limit` and `offset` to read every page. Setting either one reads a single page (the API default `limit` is 100).";
+for (const ds of spec.datasources) {
+  walkAttrs(ds.schema.attributes, (body, kind, name, holder) => {
+    // camelCase of the API's p90ProcessingMs would otherwise give p90processing_ms.
+    if (name === "p90processing_ms") holder.name = "p90_processing_ms";
+    // Closed objects keyed by resource type, as the resources have them (the hyphens would be stripped).
+    if (kind === "single_nested" && (name === "assets" || name === "permissions")) {
+      holder.map = {
+        computed_optional_required: body.computed_optional_required,
+        element_type: {string: {}},
+        description: name === "assets" ? assets.map.description : permissions.map.description,
+      };
+      delete holder.single_nested;
+    }
+    if (body.description && /The `\w+` discriminator selects/.test(body.description)) {
+      body.description = body.description.replace(/The `\w+` discriminator selects/g, "The one populated block selects");
+    }
+  });
+  for (const attr of ds.schema.attributes) {
+    if (attr.name === "limit" || attr.name === "offset") attr[kindOf(attr)].description = LIMIT_OFFSET_DESCRIPTION;
+    // The order of the items is the API's: a set would also drop duplicates.
+    if (attr.name === ds.name && attr.set_nested) {
+      attr.list_nested = attr.set_nested;
+      delete attr.set_nested;
+    }
+  }
+  // An object that has a name and a GET list can be selected by either: internal/provider/api_data_source.go finds
+  // the id in the list. `team` is hand-written, and set above.
+  const listPath = datasourcePaths[ds.name].replace(/\/\{id\}$/, "");
+  const name = ds.schema.attributes.find((attr) => attr.name === "name");
+  if (name && ds.name !== "team" && listPath !== datasourcePaths[ds.name] && Object.values(datasourcePaths).includes(listPath)) {
+    const id = ds.schema.attributes.find((attr) => attr.name === "id");
+    id.string.computed_optional_required = name.string.computed_optional_required = "computed_optional";
+    id.string.description = `${id.string.description.replace(/ Use the `id` returned by .*/, "")} Set either \`id\` or \`name\`.`;
+    name.string.description = `${name.string.description || "Name of the object."} Set it instead of \`id\` to look the object up by its exact name, which must match a single object.`;
+  }
 }
 
 // gofmt rejects raw non-ASCII such as U+FEFF in generated Go; the spec's patterns put it inside string literals, where \u escapes are equivalent.

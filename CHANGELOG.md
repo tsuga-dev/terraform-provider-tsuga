@@ -7,6 +7,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Data sources that read one object, by `id` or by its exact `name`. A name that matches no object, or several, is an error:
+  - `tsuga_adaptive_notification_rule`
+  - `tsuga_custom_role`
+  - `tsuga_external_datastore_connection`
+  - `tsuga_ingestion_api_key`
+  - `tsuga_metric_route`
+  - `tsuga_notification_integration`
+  - `tsuga_notification_rule`
+  - `tsuga_notification_silence`
+  - `tsuga_operation_api_key`
+  - `tsuga_route`
+  - `tsuga_rum_public_token`
+  - `tsuga_rum_route`
+  - `tsuga_span_route`
+  - `tsuga_tag_policy`
+- Data sources that read one object by its `id` (`service_id` for `tsuga_service`, `key` for `tsuga_sensitive_data_scanner_rule`):
+  - `tsuga_cloud_account`
+  - `tsuga_custom_usage_tag`
+  - `tsuga_dashboard`
+  - `tsuga_dashboard_folder`
+  - `tsuga_monitor`
+  - `tsuga_monitor_folder`
+  - `tsuga_retention_policy`
+  - `tsuga_saml_config`
+  - `tsuga_sensitive_data_scanner_rule`
+  - `tsuga_service`
+  - `tsuga_slo`
+- Data sources that read a list. A list reads every page unless `limit` or `offset` is set, and its other optional arguments are filters:
+  - `tsuga_adaptive_notification_rules`
+  - `tsuga_allowed_domains`
+  - `tsuga_cloud_accounts`
+  - `tsuga_clusters`
+  - `tsuga_custom_roles`
+  - `tsuga_custom_usage_tags`
+  - `tsuga_data_deletion_requests`
+  - `tsuga_external_datastore_connections`
+  - `tsuga_ingestion_api_keys`
+  - `tsuga_metric_routes`
+  - `tsuga_notification_integrations`
+  - `tsuga_notification_rules`
+  - `tsuga_notification_silences`
+  - `tsuga_operation_api_keys`
+  - `tsuga_queues`
+  - `tsuga_retention_policies`
+  - `tsuga_routes`
+  - `tsuga_rum_public_tokens`
+  - `tsuga_rum_routes`
+  - `tsuga_saml_configs`
+  - `tsuga_span_routes`
+  - `tsuga_tag_policies`
+  - `tsuga_team_memberships`
+  - `tsuga_teams`
+- List data sources not available, as the API only lists these through POST queries (all but inventory resources can be read one at a time by ID):
+  - dashboards
+  - folders
+  - inventory resources
+  - monitors
+  - services
+  - SLOs
+
 ### Changed
 
 - Upgraded `actions/create-github-app-token` from `f418cff` to `acaece7`.
