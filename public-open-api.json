@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261222.26.0+b71cc2f",
+    "version": "20261222.51.0+5376f98",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -3065,14 +3065,6 @@
                 "type": "string"
               },
               "monitor": {
-                "enum": [
-                  "read",
-                  "write"
-                ],
-                "description": "Access granted on this resource type. `write` implies `read`.",
-                "type": "string"
-              },
-              "notebook": {
                 "enum": [
                   "read",
                   "write"
@@ -62550,14 +62542,6 @@
                         "description": "Access granted on this resource type. `write` implies `read`.",
                         "type": "string"
                       },
-                      "notebook": {
-                        "enum": [
-                          "read",
-                          "write"
-                        ],
-                        "description": "Access granted on this resource type. `write` implies `read`.",
-                        "type": "string"
-                      },
                       "notification-integration": {
                         "enum": [
                           "read",
@@ -63197,14 +63181,6 @@
                         "type": "string"
                       },
                       "monitor": {
-                        "enum": [
-                          "read",
-                          "write"
-                        ],
-                        "description": "Access granted on this resource type. `write` implies `read`.",
-                        "type": "string"
-                      },
-                      "notebook": {
                         "enum": [
                           "read",
                           "write"
