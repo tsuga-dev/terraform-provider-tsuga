@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.9.0] - 2026-12-23
+
 ### Added
 
 - Data sources that read one object, by `id` or by its exact `name`. A name that matches no object, or several, is an error:
