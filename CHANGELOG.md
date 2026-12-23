@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.8.0] - 2026-12-23
+
 ### Added
 
 - `tsuga_slo`: `configuration.time.query.queries[].fill`, the value a query takes in a time slice where it returns no data. `zero` evaluates the formula with 0 for that query; `null`, the default, leaves the slice without data so `no_data_behavior` applies. It applies to `count` and `sum` queries only, and for logs, traces and rum, only to those with a `rate`, `per-second`, `per-minute` or `per-hour` function.
