@@ -1,3 +1,4 @@
+---
 name: Validate Examples
 
 on:
@@ -221,7 +222,9 @@ jobs:
 
   notify-failure:
     name: Notify Slack on failure
-    needs: [validate-resource-examples, validate-data-source-examples]
+    needs:
+      - validate-resource-examples
+      - validate-data-source-examples
     if: always() && (needs.validate-resource-examples.result == 'failure' || needs.validate-data-source-examples.result == 'failure') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:

@@ -1,3 +1,4 @@
+---
 package: apiclient
 output: internal/apiclient/notification_rules_gen.go
 generate:
