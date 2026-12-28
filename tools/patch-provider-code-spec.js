@@ -621,7 +621,7 @@ const datastoreConnection = requireResource("external_datastore_connection");
 patchUnionResource(datastoreConnection, "Connection to an external database (BigQuery, PostgreSQL, MySQL or Databricks) that Tsuga queries with SQL from a cluster", []);
 // The API never returns the password or client secret: they are sensitive here, and write-only in
 // the resource's Schema method, as for tsuga_notification_integration.
-for (const secretPath of ["postgres.password", "my_sql.password", "databricks.client_secret"]) {
+for (const secretPath of ["postgres.password", "my_sql.password", "sql_server.password", "databricks.client_secret"]) {
   let attributes = requireAttr(datastoreConnection, "connection_params").single_nested.attributes;
   let attr;
   for (const name of secretPath.split(".")) {

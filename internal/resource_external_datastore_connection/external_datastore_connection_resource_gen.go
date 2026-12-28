@@ -294,6 +294,7 @@ func ExternalDatastoreConnectionResourceSchema(ctx context.Context) schema.Schem
 							},
 							"password": schema.StringAttribute{
 								Required:            true,
+								Sensitive:           true,
 								Description:         "Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.",
 								MarkdownDescription: "Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.",
 								Validators: []validator.String{

@@ -148,6 +148,6 @@ Required:
 
 - `db_name` (String) Name of the database to query.
 - `host` (String) Host name or IP address of the database server, reachable from the cluster.
-- `password` (String) Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.
+- `password` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Password of the database user. Write-only: Tsuga stores it encrypted and never returns it.
 - `port` (Number) TCP port of the database server.
 - `user` (String) Database user that Tsuga connects as. Grant it read-only access.

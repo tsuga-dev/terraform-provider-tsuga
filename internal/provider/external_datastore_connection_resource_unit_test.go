@@ -7,8 +7,11 @@ import (
 	"strings"
 	"testing"
 
+	"terraform-provider-tsuga/internal/datasource_external_datastore_connection"
+
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -17,6 +20,7 @@ func TestExternalDatastoreConnectionRoundTrip(t *testing.T) {
 	for _, connectionParams := range []string{
 		`{"type": "postgres", "user": "tsuga", "host": "db.example.com", "port": 5432, "dbName": "app", "sslRequire": true}`,
 		`{"type": "my-sql", "user": "tsuga", "host": "db.example.com", "port": 3306, "dbName": "app", "sslRequire": false}`,
+		`{"type": "sql-server", "user": "tsuga", "host": "db.example.com", "port": 1433, "dbName": "app"}`,
 		`{"type": "databricks", "host": "dbc-1.cloud.databricks.com", "warehouseId": "wh-1", "clientId": "client-1", "catalog": "main"}`,
 		`{"type": "big-query", "auth": {"type": "gcp-cluster-identity", "projectId": "project-1"}}`,
 		`{"type": "big-query", "auth": {"type": "workload-identity-direct-access", "projectId": "project-1", "workloadIdentityCredentialFile": "{}"}}`,
@@ -45,12 +49,30 @@ func TestExternalDatastoreConnectionRoundTrip(t *testing.T) {
 	}
 }
 
+// The data source holds what the API returns, so an attribute that only the resource has is a secret.
 func TestExternalDatastoreConnectionSecretsAreWriteOnly(t *testing.T) {
-	s := externalDatastoreConnectionSchema(context.Background())
-	params := nestedAttributes(s.Attributes["connection_params"])
-	for _, secret := range [][2]string{{"postgres", "password"}, {"my_sql", "password"}, {"databricks", "client_secret"}} {
-		if !nestedAttributes(params[secret[0]])[secret[1]].IsWriteOnly() {
-			t.Errorf("%s.%s is not write-only", secret[0], secret[1])
+	ctx := context.Background()
+	secrets := map[string]bool{}
+	var check func(prefix string, accepted, returned map[string]schema.Attribute)
+	check = func(prefix string, accepted, returned map[string]schema.Attribute) {
+		for name, attribute := range accepted {
+			if _, ok := returned[name]; ok {
+				check(prefix+name+".", nestedAttributes(attribute), nestedAttributes(returned[name]))
+				continue
+			}
+			secrets[prefix+name] = true
+			if !attribute.IsSensitive() || !attribute.IsWriteOnly() {
+				t.Errorf("%s%s is never returned by the API but is not sensitive and write-only", prefix, name)
+			}
+		}
+	}
+	check("",
+		nestedAttributes(externalDatastoreConnectionSchema(ctx).Attributes["connection_params"]),
+		nestedAttributes(datasource_external_datastore_connection.ExternalDatastoreConnectionDataSourceSchema(ctx).Attributes["connection_params"]))
+
+	for _, secret := range []string{"postgres.password", "my_sql.password", "sql_server.password", "databricks.client_secret"} {
+		if !secrets[secret] {
+			t.Errorf("%s was not checked", secret)
 		}
 	}
 }

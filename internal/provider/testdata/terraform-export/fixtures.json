@@ -1490,5 +1490,17 @@
       "enabledForAggregationWidgets": true,
       "connectionParams": {"type": "postgres", "user": "tsuga", "host": "orders.example.com", "port": 5432, "dbName": "orders", "sslRequire": true}
     }
+  },
+  {
+    "name": "external-datastore-connection-sql-server",
+    "resourceType": "tsuga_external_datastore_connection",
+    "resource": {
+      "id": "conn-123",
+      "name": "Orders database",
+      "clusterId": "cluster-123",
+      "owner": "team-123",
+      "enabledForAggregationWidgets": true,
+      "connectionParams": {"type": "sql-server", "user": "tsuga", "host": "orders.example.com", "port": 1433, "dbName": "orders"}
+    }
   }
 ]

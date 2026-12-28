@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `tsuga_external_datastore_connection`: `connection_params.sql_server.password` is sensitive and write-only, as the secrets of the other database types are.
+
 ## [4.9.0] - 2026-12-23
 
 ### Added
