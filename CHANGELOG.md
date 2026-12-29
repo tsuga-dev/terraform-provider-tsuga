@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.10.1] - 2026-12-29
+
 ### Changed
 
 - Dropped the read-only `created_at`, `updated_at` and `monitor_status` of the synthetic resources and data sources
