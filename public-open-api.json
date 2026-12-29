@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261229.23.0+04458c9",
+    "version": "20261229.44.0+061b7df",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -3403,6 +3403,14 @@
                 "type": "string"
               },
               "rum-public-token": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "Access granted on this resource type. `write` implies `read`.",
+                "type": "string"
+              },
+              "ai-task": {
                 "enum": [
                   "read",
                   "write"
@@ -10881,10 +10889,10 @@
             "items": {
               "type": "object",
               "required": [
-                "statefulSet"
+                "statefulset"
               ],
               "properties": {
-                "statefulSet": {
+                "statefulset": {
                   "type": "string",
                   "description": "Kubernetes StatefulSet name from workload telemetry."
                 },
@@ -10935,7 +10943,7 @@
               "description": "A Kubernetes StatefulSet with replica counts, aggregate resource usage, and its latest revision.",
               "examples": [
                 {
-                  "statefulSet": "postgres",
+                  "statefulset": "postgres",
                   "namespace": "production",
                   "cluster": "prod-us-east",
                   "team": "platform",
@@ -10970,10 +10978,10 @@
             "items": {
               "type": "object",
               "required": [
-                "daemonSet"
+                "daemonset"
               ],
               "properties": {
-                "daemonSet": {
+                "daemonset": {
                   "type": "string",
                   "description": "Kubernetes DaemonSet name from workload telemetry."
                 },
@@ -11032,7 +11040,7 @@
               "description": "A Kubernetes DaemonSet with eligible-node readiness, aggregate resource usage, and its latest revision.",
               "examples": [
                 {
-                  "daemonSet": "otel-collector",
+                  "daemonset": "otel-collector",
                   "namespace": "observability",
                   "cluster": "prod-us-east",
                   "team": "platform",
@@ -65795,6 +65803,14 @@
                         "description": "Access granted on this resource type. `write` implies `read`.",
                         "type": "string"
                       },
+                      "ai-task": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Access granted on this resource type. `write` implies `read`.",
+                        "type": "string"
+                      },
                       "sandbox-configuration": {
                         "enum": [
                           "read",
@@ -66434,6 +66450,14 @@
                         "type": "string"
                       },
                       "rum-public-token": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "Access granted on this resource type. `write` implies `read`.",
+                        "type": "string"
+                      },
+                      "ai-task": {
                         "enum": [
                           "read",
                           "write"
@@ -74191,7 +74215,7 @@
           {
             "schema": {
               "enum": [
-                "statefulSet",
+                "statefulset",
                 "namespace",
                 "cluster",
                 "team",
@@ -74353,7 +74377,7 @@
           {
             "schema": {
               "enum": [
-                "daemonSet",
+                "daemonset",
                 "namespace",
                 "cluster",
                 "team",
