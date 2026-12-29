@@ -70,7 +70,9 @@ func (r *crudResource) Metadata(_ context.Context, req resource.MetadataRequest,
 }
 
 func (r *crudResource) schema(ctx context.Context) schema.Schema {
-	return schematype.Cache(r.d.Schema(ctx))
+	s := r.d.Schema(ctx)
+	markWriteOnlySecrets(s.Attributes)
+	return schematype.Cache(s)
 }
 
 func (r *crudResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
@@ -100,12 +102,13 @@ func (o crudOp) project(body map[string]any) map[string]any {
 }
 
 func (r *crudResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var plan types.Object
+	var plan, config types.Object
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	state, diags := r.write(ctx, r.d.Create, "", plan, "create")
+	state, diags := r.write(ctx, r.d.Create, "", plan, config, "create")
 	resp.Diagnostics.Append(diags...)
 	if !resp.Diagnostics.HasError() {
 		resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
@@ -113,25 +116,33 @@ func (r *crudResource) Create(ctx context.Context, req resource.CreateRequest, r
 }
 
 func (r *crudResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var plan types.Object
+	var plan, config types.Object
 	var id types.String
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("id"), &id)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	state, diags := r.write(ctx, r.d.Update, id.ValueString(), plan, "update")
+	state, diags := r.write(ctx, r.d.Update, id.ValueString(), plan, config, "update")
 	resp.Diagnostics.Append(diags...)
 	if !resp.Diagnostics.HasError() {
 		resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 	}
 }
 
-func (r *crudResource) write(ctx context.Context, op crudOp, id string, plan types.Object, verb string) (types.Object, diag.Diagnostics) {
+func (r *crudResource) write(ctx context.Context, op crudOp, id string, plan, config types.Object, verb string) (types.Object, diag.Diagnostics) {
 	body, diags := expandAPIObject(ctx, plan)
 	if diags.HasError() {
 		return types.Object{}, diags
 	}
+	// Write-only secrets are only present in the config.
+	configured, d := expandAPIObject(ctx, config)
+	diags.Append(d...)
+	if diags.HasError() {
+		return types.Object{}, diags
+	}
+	fillMissing(body, configured)
 	httpResp, err := r.client.doRequest(ctx, op.Method, op.url(id), op.project(body))
 	if err != nil {
 		diags.AddError("Client Error", fmt.Sprintf("Unable to %s %s: %s", verb, r.d.Name, err))
@@ -142,8 +153,28 @@ func (r *crudResource) write(ctx context.Context, op crudOp, id string, plan typ
 		diags.AddError("API Error", fmt.Sprintf("Unable to %s %s: %s", verb, r.d.Name, err))
 		return types.Object{}, diags
 	}
-	state, d := r.parse(ctx, httpResp.Body)
+	state, d := r.parse(ctx, httpResp.Body, plan)
 	return state, append(diags, d...)
+}
+
+func fillMissing(into, from any) {
+	switch into := into.(type) {
+	case map[string]any:
+		from, _ := from.(map[string]any)
+		for key, value := range from {
+			if _, ok := into[key]; ok {
+				fillMissing(into[key], value)
+			} else {
+				into[key] = value
+			}
+		}
+	case []any:
+		if from, ok := from.([]any); ok && len(from) == len(into) {
+			for i := range into {
+				fillMissing(into[i], from[i])
+			}
+		}
+	}
 }
 
 func (r *crudResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -170,20 +201,25 @@ func (r *crudResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 }
 
 func (r *crudResource) readJSON(ctx context.Context, body io.Reader, resp *resource.ReadResponse) {
-	state, diags := r.parse(ctx, body)
+	// The state holds only the id on import and all-null values on export, so it is a no-op prior there.
+	var prior types.Object
+	if resp.State.Get(ctx, &prior).HasError() {
+		prior = types.ObjectNull(nil)
+	}
+	state, diags := r.parse(ctx, body, prior)
 	resp.Diagnostics.Append(diags...)
 	if !resp.Diagnostics.HasError() {
 		resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 	}
 }
 
-func (r *crudResource) parse(ctx context.Context, body io.Reader) (types.Object, diag.Diagnostics) {
+func (r *crudResource) parse(ctx context.Context, body io.Reader, prior types.Object) (types.Object, diag.Diagnostics) {
 	data, diags := decodeAPIData(body)
 	if diags.HasError() {
 		return types.Object{}, diags
 	}
 	s := r.schema(ctx)
-	v, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, nil)
+	v, d := flattenAPIValue(ctx, data, s.Type(), s.Attributes, "", false, prior)
 	diags = append(diags, d...)
 	if diags.HasError() {
 		return types.Object{}, diags
@@ -191,6 +227,14 @@ func (r *crudResource) parse(ctx context.Context, body io.Reader) (types.Object,
 	obj, ok := v.(types.Object)
 	if !ok {
 		diags.AddError("Parse Error", fmt.Sprintf("unexpected %T for %s state", v, r.d.Name))
+		return obj, diags
+	}
+	// secrets_version is provider-only (see patch-provider-code-spec.js): the API does not return it.
+	if version, ok := prior.Attributes()["secrets_version"]; ok {
+		attrs := obj.Attributes()
+		attrs["secrets_version"] = version
+		obj, d = types.ObjectValue(obj.AttributeTypes(ctx), attrs)
+		diags.Append(d...)
 	}
 	return obj, diags
 }

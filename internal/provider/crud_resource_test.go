@@ -13,7 +13,9 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
@@ -105,7 +107,7 @@ func TestCRUDResourceLifecycle(t *testing.T) {
 
 	// create: unknown id, tags (computed) never sent
 	createResp := resource.CreateResponse{State: emptyState}
-	r.Create(ctx, resource.CreateRequest{Plan: build(tftypes.UnknownValue, "n1")}, &createResp)
+	r.Create(ctx, resource.CreateRequest{Plan: build(tftypes.UnknownValue, "n1"), Config: tfsdk.Config(build(nil, "n1"))}, &createResp)
 	if createResp.Diagnostics.HasError() {
 		t.Fatal(createResp.Diagnostics)
 	}
@@ -124,7 +126,7 @@ func TestCRUDResourceLifecycle(t *testing.T) {
 
 	// update: id placeholder escaped, known computed tags projected away
 	updateResp := resource.UpdateResponse{State: state("a b")}
-	r.Update(ctx, resource.UpdateRequest{Plan: build("a b", "n2"), State: state("a b")}, &updateResp)
+	r.Update(ctx, resource.UpdateRequest{Plan: build("a b", "n2"), Config: tfsdk.Config(build(nil, "n2")), State: state("a b")}, &updateResp)
 	if updateResp.Diagnostics.HasError() {
 		t.Fatal(updateResp.Diagnostics)
 	}
@@ -170,5 +172,98 @@ func TestCRUDResourceSchemaRequiresComputedID(t *testing.T) {
 	r.Schema(context.Background(), resource.SchemaRequest{}, &sr)
 	if sr.Diagnostics.HasError() {
 		t.Fatal(sr.Diagnostics)
+	}
+}
+
+func TestCRUDResourceSendsWriteOnlySecrets(t *testing.T) {
+	ctx := context.Background()
+	var bodies []map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		raw, _ := io.ReadAll(req.Body)
+		var body map[string]any
+		_ = json.Unmarshal(raw, &body)
+		bodies = append(bodies, body)
+		// No response carries a secret.
+		_, _ = io.WriteString(w, `{"data":{"id":"s1","name":"n1","items":[{"name":"a"}]}}`)
+	}))
+	defer server.Close()
+
+	fields := []string{"items", "name", "value"}
+	r := newCRUDResource(crudDescriptor{
+		Name: "secret",
+		Schema: func(context.Context) schema.Schema {
+			return schema.Schema{Attributes: map[string]schema.Attribute{
+				"id":              schema.StringAttribute{Computed: true},
+				"name":            schema.StringAttribute{Required: true},
+				"value":           schema.StringAttribute{Required: true, Sensitive: true},
+				"secrets_version": schema.StringAttribute{Optional: true},
+				"items": schema.ListNestedAttribute{Required: true, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+					"name":  schema.StringAttribute{Required: true},
+					"token": schema.StringAttribute{Required: true, Sensitive: true},
+				}}},
+			}}
+		},
+		Create: crudOp{Method: http.MethodPost, Path: "/v1/secrets", Fields: fields},
+		Read:   crudOp{Method: http.MethodGet, Path: "/v1/secrets/{id}"},
+		Update: crudOp{Method: http.MethodPut, Path: "/v1/secrets/{id}", Fields: fields},
+		Delete: crudOp{Method: http.MethodDelete, Path: "/v1/secrets/{id}"},
+	}).(*crudResource)
+	r.client = &TsugaClient{BaseURL: server.URL, Token: "t"}
+
+	s := r.schema(ctx)
+	rawType := s.Type().TerraformType(ctx)
+	itemType := rawType.(tftypes.Object).AttributeTypes["items"].(tftypes.List).ElementType
+	// As Terraform does, the plan and the state hold null for a write-only value.
+	raw := func(id, value, token any) tftypes.Value {
+		return tftypes.NewValue(rawType, map[string]tftypes.Value{
+			"id":              tftypes.NewValue(tftypes.String, id),
+			"name":            tftypes.NewValue(tftypes.String, "n1"),
+			"value":           tftypes.NewValue(tftypes.String, value),
+			"secrets_version": tftypes.NewValue(tftypes.String, "v1"),
+			"items": tftypes.NewValue(tftypes.List{ElementType: itemType}, []tftypes.Value{tftypes.NewValue(itemType, map[string]tftypes.Value{
+				"name":  tftypes.NewValue(tftypes.String, "a"),
+				"token": tftypes.NewValue(tftypes.String, token),
+			})}),
+		})
+	}
+	config := tfsdk.Config{Schema: s, Raw: raw(nil, "s3cret", "t0ken")}
+	sent := map[string]any{"name": "n1", "value": "s3cret", "items": []any{map[string]any{"name": "a", "token": "t0ken"}}}
+	checkState := func(state tfsdk.State) {
+		t.Helper()
+		var value, version types.String
+		if diags := state.GetAttribute(ctx, path.Root("value"), &value); diags.HasError() {
+			t.Fatal(diags)
+		}
+		if diags := state.GetAttribute(ctx, path.Root("secrets_version"), &version); diags.HasError() {
+			t.Fatal(diags)
+		}
+		if !value.IsNull() || version.ValueString() != "v1" {
+			t.Fatalf("the state holds no secret and keeps secrets_version, got %s and %s", value, version)
+		}
+	}
+
+	createResp := resource.CreateResponse{State: tfsdk.State{Schema: s, Raw: tftypes.NewValue(rawType, nil)}}
+	r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan{Schema: s, Raw: raw(tftypes.UnknownValue, nil, nil)}, Config: config}, &createResp)
+	if createResp.Diagnostics.HasError() {
+		t.Fatal(createResp.Diagnostics)
+	}
+	checkState(createResp.State)
+
+	readResp := resource.ReadResponse{State: createResp.State}
+	r.Read(ctx, resource.ReadRequest{State: createResp.State}, &readResp)
+	if readResp.Diagnostics.HasError() {
+		t.Fatal(readResp.Diagnostics)
+	}
+	checkState(readResp.State)
+
+	updateResp := resource.UpdateResponse{State: readResp.State}
+	r.Update(ctx, resource.UpdateRequest{Plan: tfsdk.Plan{Schema: s, Raw: raw("s1", nil, nil)}, Config: config, State: readResp.State}, &updateResp)
+	if updateResp.Diagnostics.HasError() {
+		t.Fatal(updateResp.Diagnostics)
+	}
+	checkState(updateResp.State)
+
+	if !reflect.DeepEqual(bodies[0], sent) || !reflect.DeepEqual(bodies[2], sent) {
+		t.Fatalf("create and update send the configured secrets, got %+v and %+v", bodies[0], bodies[2])
 	}
 }

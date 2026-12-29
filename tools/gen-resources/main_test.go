@@ -81,6 +81,9 @@ func TestHandwrittenWinsAndOutputIsDeterministic(t *testing.T) {
 	if !strings.Contains(a, `[]string{"name", "owner"}`) || strings.Contains(a, "createdAt") {
 		t.Fatalf("readOnly fields must be excluded:\n%s", a)
 	}
+	if !strings.Contains(a, "func NewAlphaResource() resource.Resource {") || !strings.Contains(a, "\t\tNewAlphaResource,\n") {
+		t.Fatalf("each resource needs a named factory:\n%s", a)
+	}
 }
 
 func TestRejectsRequestBodyRef(t *testing.T) {

@@ -70,6 +70,8 @@ func markWriteOnlySecrets(attributes map[string]schema.Attribute) {
 			}
 		case schema.SingleNestedAttribute:
 			markWriteOnlySecrets(a.Attributes)
+		case schema.ListNestedAttribute:
+			markWriteOnlySecrets(a.NestedObject.Attributes)
 		}
 	}
 }

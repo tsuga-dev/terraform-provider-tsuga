@@ -33,7 +33,8 @@ const head = source.slice(0, families[0].start);
 for (const family of families) family.text = source.slice(family.start, family.end);
 
 const names = families.map((f) => f.name).sort((a, b) => b.length - a.length);
-const reference = new RegExp(`\\b(New)?(${names.join("|")})(Type|Value)(Null|Unknown|Must)?\\b`, "g");
+// A type of another generated package (`resource_team.TagsType`) is not one of this file's, whatever its name.
+const reference = new RegExp(`(?<!\\b(?:resource|datasource)_\\w+\\.)\\b(New)?(${names.join("|")})(Type|Value)(Null|Unknown|Must)?\\b`, "g");
 
 const canonical = new Map();
 const signatures = new Map();
