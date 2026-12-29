@@ -541,7 +541,7 @@ resource "tsuga_dashboard" "dashboard" {
       }
       visualization = {
         list = {
-          query = "object.reason:* OR object.note:*"
+          query = "object.reason:* OR object.message:*"
 
           list_columns = [
             {
@@ -551,10 +551,10 @@ resource "tsuga_dashboard" "dashboard" {
               attribute = "type"
             },
             {
-              attribute = "object.reportingController"
+              attribute = "object.reportingComponent"
             },
             {
-              attribute = "object.note"
+              attribute = "object.message"
             },
             {
               attribute = "object.reason"
