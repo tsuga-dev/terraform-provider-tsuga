@@ -14,11 +14,6 @@ import (
 func SyntheticVariableDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"created_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the variable was created, in ISO 8601.",
-				MarkdownDescription: "When the variable was created, in ISO 8601.",
-			},
 			"id": schema.StringAttribute{
 				Required:            true,
 				Description:         "Identifier of the synthetic variable, as synthetic variable query or create return it.",
@@ -42,11 +37,6 @@ func SyntheticVariableDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ID of the team that owns the variable. Only the synthetic tests of this team can use it.",
 				MarkdownDescription: "ID of the team that owns the variable. Only the synthetic tests of this team can use it.",
 			},
-			"updated_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the variable was last updated, in ISO 8601.",
-				MarkdownDescription: "When the variable was last updated, in ISO 8601.",
-			},
 			"value": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Value of the variable.",
@@ -57,11 +47,9 @@ func SyntheticVariableDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type SyntheticVariableModel struct {
-	CreatedAt types.String `tfsdk:"created_at"`
-	Id        types.String `tfsdk:"id"`
-	IsSecret  types.Bool   `tfsdk:"is_secret"`
-	Name      types.String `tfsdk:"name"`
-	Owner     types.String `tfsdk:"owner"`
-	UpdatedAt types.String `tfsdk:"updated_at"`
-	Value     types.String `tfsdk:"value"`
+	Id       types.String `tfsdk:"id"`
+	IsSecret types.Bool   `tfsdk:"is_secret"`
+	Name     types.String `tfsdk:"name"`
+	Owner    types.String `tfsdk:"owner"`
+	Value    types.String `tfsdk:"value"`
 }

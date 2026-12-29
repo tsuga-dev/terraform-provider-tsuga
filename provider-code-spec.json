@@ -47545,13 +47545,6 @@
             }
           },
           {
-            "name": "created_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the test was created, in ISO 8601."
-            }
-          },
-          {
             "name": "locations",
             "list": {
               "computed_optional_required": "computed",
@@ -47559,13 +47552,6 @@
                 "string": {}
               },
               "description": "Tsuga locations the test runs from, each on its own, as `aws:<region>`."
-            }
-          },
-          {
-            "name": "monitor_status",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation."
             }
           },
           {
@@ -48008,13 +47994,6 @@
             }
           },
           {
-            "name": "updated_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the test was last updated, in ISO 8601."
-            }
-          },
-          {
             "name": "variables",
             "list_nested": {
               "computed_optional_required": "computed",
@@ -48111,13 +48090,6 @@
             }
           },
           {
-            "name": "created_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the variable was created, in ISO 8601."
-            }
-          },
-          {
             "name": "is_secret",
             "bool": {
               "computed_optional_required": "computed",
@@ -48136,13 +48108,6 @@
             "string": {
               "computed_optional_required": "computed",
               "description": "ID of the team that owns the variable. Only the synthetic tests of this team can use it."
-            }
-          },
-          {
-            "name": "updated_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the variable was last updated, in ISO 8601."
             }
           },
           {
@@ -119814,13 +119779,6 @@
             }
           },
           {
-            "name": "created_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the variable was created, in ISO 8601."
-            }
-          },
-          {
             "name": "id",
             "string": {
               "computed_optional_required": "computed",
@@ -119837,13 +119795,6 @@
                   }
                 }
               ]
-            }
-          },
-          {
-            "name": "updated_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the variable was last updated, in ISO 8601."
             }
           },
           {
@@ -121177,13 +121128,6 @@
             }
           },
           {
-            "name": "created_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the test was created, in ISO 8601."
-            }
-          },
-          {
             "name": "id",
             "string": {
               "computed_optional_required": "computed",
@@ -121200,20 +121144,6 @@
                   }
                 }
               ]
-            }
-          },
-          {
-            "name": "monitor_status",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation."
-            }
-          },
-          {
-            "name": "updated_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the test was last updated, in ISO 8601."
             }
           },
           {
@@ -121301,13 +121231,6 @@
             }
           },
           {
-            "name": "created_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the variable was created, in ISO 8601."
-            }
-          },
-          {
             "name": "id",
             "string": {
               "computed_optional_required": "computed",
@@ -121324,13 +121247,6 @@
                   }
                 }
               ]
-            }
-          },
-          {
-            "name": "updated_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "When the variable was last updated, in ISO 8601."
             }
           }
         ],

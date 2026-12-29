@@ -102,6 +102,7 @@
  *  - synthetic_test resource: the value of a secret variable is sensitive, with a secrets_version
  *    to send it again; its union blocks are plain optional with ExactlyOneOf and its `tags` default
  *    to none.
+ *  - synthetic resources and data sources: monitor_status, created_at and updated_at are left out.
  *  - every resource: validators tfplugingen does not generate, derived from the spec: list and
  *    set item constraints (enum, length, excluded literal), bounded numbers (as float64 with
  *    Between) and the `kebab-case` string format.
@@ -697,6 +698,12 @@ for (const source of ["logs", "spans"]) {
     ],
   };
   delete maskLength.number;
+}
+
+// Not configuration: they would show as drift whenever a test starts or stops failing, or is edited elsewhere.
+for (const {name, schema} of [...spec.resources, ...spec.datasources]) {
+  if (!name.startsWith("synthetic_")) continue;
+  schema.attributes = schema.attributes.filter((attr) => !["monitor_status", "created_at", "updated_at"].includes(attr.name));
 }
 
 // synthetic_variable and synthetic_secret are the non-secret and the secret variables of one API.

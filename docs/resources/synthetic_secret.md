@@ -38,6 +38,4 @@ resource "tsuga_synthetic_secret" "api_token" {
 
 ### Read-Only
 
-- `created_at` (String) When the variable was created, in ISO 8601.
 - `id` (String) ID of the synthetic variable.
-- `updated_at` (String) When the variable was last updated, in ISO 8601.

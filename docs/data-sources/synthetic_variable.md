@@ -21,9 +21,7 @@ description: |-
 
 ### Read-Only
 
-- `created_at` (String) When the variable was created, in ISO 8601.
 - `is_secret` (Boolean) Whether the value is secret: reads never return a secret value, and a secret variable cannot become non-secret.
 - `name` (String) Name the synthetic tests of the team give the variable when they use it.
 - `owner` (String) ID of the team that owns the variable. Only the synthetic tests of this team can use it.
-- `updated_at` (String) When the variable was last updated, in ISO 8601.
 - `value` (String) Value of the variable.

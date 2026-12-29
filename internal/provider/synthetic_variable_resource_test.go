@@ -36,18 +36,16 @@ func TestSyntheticSecretLifecycle(t *testing.T) {
 	s := r.schema(ctx)
 	rawType := s.Type().TerraformType(ctx)
 	// As Terraform does, the plan and the state hold null for the write-only value.
-	raw := func(id, value, computed any) tftypes.Value {
+	raw := func(id, value any) tftypes.Value {
 		return tftypes.NewValue(rawType, map[string]tftypes.Value{
 			"id":              tftypes.NewValue(tftypes.String, id),
 			"name":            tftypes.NewValue(tftypes.String, "TOKEN"),
 			"owner":           tftypes.NewValue(tftypes.String, "team-1"),
 			"value":           tftypes.NewValue(tftypes.String, value),
 			"secrets_version": tftypes.NewValue(tftypes.String, nil),
-			"created_at":      tftypes.NewValue(tftypes.String, computed),
-			"updated_at":      tftypes.NewValue(tftypes.String, computed),
 		})
 	}
-	config := tfsdk.Config{Schema: s, Raw: raw(nil, "s3cret", nil)}
+	config := tfsdk.Config{Schema: s, Raw: raw(nil, "s3cret")}
 	expectCall := func(i int, method, path string, body map[string]any) {
 		t.Helper()
 		if c := calls[i]; c.Method != method || c.Path != path || !reflect.DeepEqual(c.Body, body) {
@@ -56,7 +54,7 @@ func TestSyntheticSecretLifecycle(t *testing.T) {
 	}
 
 	createResp := resource.CreateResponse{State: tfsdk.State{Schema: s, Raw: tftypes.NewValue(rawType, nil)}}
-	r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan{Schema: s, Raw: raw(tftypes.UnknownValue, nil, tftypes.UnknownValue)}, Config: config}, &createResp)
+	r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan{Schema: s, Raw: raw(tftypes.UnknownValue, nil)}, Config: config}, &createResp)
 	if createResp.Diagnostics.HasError() {
 		t.Fatal(createResp.Diagnostics)
 	}
@@ -67,7 +65,7 @@ func TestSyntheticSecretLifecycle(t *testing.T) {
 	}
 
 	updateResp := resource.UpdateResponse{State: createResp.State}
-	r.Update(ctx, resource.UpdateRequest{Plan: tfsdk.Plan{Schema: s, Raw: raw("variable-1", nil, tftypes.UnknownValue)}, Config: config, State: createResp.State}, &updateResp)
+	r.Update(ctx, resource.UpdateRequest{Plan: tfsdk.Plan{Schema: s, Raw: raw("variable-1", nil)}, Config: config, State: createResp.State}, &updateResp)
 	if updateResp.Diagnostics.HasError() {
 		t.Fatal(updateResp.Diagnostics)
 	}
@@ -99,12 +97,10 @@ func TestSyntheticVariableIsCreatedNonSecret(t *testing.T) {
 	rawType := s.Type().TerraformType(ctx)
 	raw := func(computed any) tftypes.Value {
 		return tftypes.NewValue(rawType, map[string]tftypes.Value{
-			"id":         tftypes.NewValue(tftypes.String, computed),
-			"name":       tftypes.NewValue(tftypes.String, "URL"),
-			"owner":      tftypes.NewValue(tftypes.String, "team-1"),
-			"value":      tftypes.NewValue(tftypes.String, "https://example.com"),
-			"created_at": tftypes.NewValue(tftypes.String, computed),
-			"updated_at": tftypes.NewValue(tftypes.String, computed),
+			"id":    tftypes.NewValue(tftypes.String, computed),
+			"name":  tftypes.NewValue(tftypes.String, "URL"),
+			"owner": tftypes.NewValue(tftypes.String, "team-1"),
+			"value": tftypes.NewValue(tftypes.String, "https://example.com"),
 		})
 	}
 	resp := resource.CreateResponse{State: tfsdk.State{Schema: s, Raw: tftypes.NewValue(rawType, nil)}}

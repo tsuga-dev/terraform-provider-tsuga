@@ -52,11 +52,6 @@ func SyntheticTestDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "When the test alerts, at which priority, and what its notifications say.",
 				MarkdownDescription: "When the test alerts, at which priority, and what its notifications say.",
 			},
-			"created_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the test was created, in ISO 8601.",
-				MarkdownDescription: "When the test was created, in ISO 8601.",
-			},
 			"id": schema.StringAttribute{
 				Required:            true,
 				Description:         "Identifier of the synthetic test, as synthetic test query or create return it.",
@@ -70,11 +65,6 @@ func SyntheticTestDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Tsuga locations the test runs from, each on its own, as `aws:<region>`.",
 				MarkdownDescription: "Tsuga locations the test runs from, each on its own, as `aws:<region>`.",
-			},
-			"monitor_status": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation.",
-				MarkdownDescription: "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation.",
 			},
 			"name": schema.StringAttribute{
 				Computed:            true,
@@ -483,11 +473,6 @@ func SyntheticTestDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Kind of synthetic test: `api` for a test that sends HTTP requests.",
 				MarkdownDescription: "Kind of synthetic test: `api` for a test that sends HTTP requests.",
 			},
-			"updated_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the test was last updated, in ISO 8601.",
-				MarkdownDescription: "When the test was last updated, in ISO 8601.",
-			},
 			"variables": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
@@ -562,20 +547,17 @@ func SyntheticTestDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type SyntheticTestModel struct {
-	Alert         AlertValue      `tfsdk:"alert"`
-	CreatedAt     types.String    `tfsdk:"created_at"`
-	Id            types.String    `tfsdk:"id"`
-	Locations     types.List      `tfsdk:"locations"`
-	MonitorStatus types.String    `tfsdk:"monitor_status"`
-	Name          types.String    `tfsdk:"name"`
-	Owner         types.String    `tfsdk:"owner"`
-	Retry         RetryValue      `tfsdk:"retry"`
-	Scheduling    SchedulingValue `tfsdk:"scheduling"`
-	Steps         types.List      `tfsdk:"steps"`
-	Tags          types.List      `tfsdk:"tags"`
-	Type          types.String    `tfsdk:"type"`
-	UpdatedAt     types.String    `tfsdk:"updated_at"`
-	Variables     types.List      `tfsdk:"variables"`
+	Alert      AlertValue      `tfsdk:"alert"`
+	Id         types.String    `tfsdk:"id"`
+	Locations  types.List      `tfsdk:"locations"`
+	Name       types.String    `tfsdk:"name"`
+	Owner      types.String    `tfsdk:"owner"`
+	Retry      RetryValue      `tfsdk:"retry"`
+	Scheduling SchedulingValue `tfsdk:"scheduling"`
+	Steps      types.List      `tfsdk:"steps"`
+	Tags       types.List      `tfsdk:"tags"`
+	Type       types.String    `tfsdk:"type"`
+	Variables  types.List      `tfsdk:"variables"`
 }
 
 var _ basetypes.ObjectTypable = AlertType{}

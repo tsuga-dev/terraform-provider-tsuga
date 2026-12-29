@@ -22,9 +22,7 @@ description: |-
 ### Read-Only
 
 - `alert` (Attributes) When the test alerts, at which priority, and what its notifications say. (see [below for nested schema](#nestedatt--alert))
-- `created_at` (String) When the test was created, in ISO 8601.
 - `locations` (List of String) Tsuga locations the test runs from, each on its own, as `aws:<region>`.
-- `monitor_status` (String) Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation.
 - `name` (String) Name of the synthetic test.
 - `owner` (String) ID of the team that owns the synthetic test.
 - `retry` (Attributes) How a failed run starts over from its first step before it counts as failed, in each location. (see [below for nested schema](#nestedatt--retry))
@@ -32,7 +30,6 @@ description: |-
 - `steps` (Attributes List) Requests the test sends, in order, at each run. (see [below for nested schema](#nestedatt--steps))
 - `tags` (Attributes List) Key/value tags applied to the resource. Use them to organize resources and to satisfy tag policies. (see [below for nested schema](#nestedatt--tags))
 - `type` (String) Kind of synthetic test: `api` for a test that sends HTTP requests.
-- `updated_at` (String) When the test was last updated, in ISO 8601.
 - `variables` (Attributes List) Variables of the test: `local` ones hold their value, `global` ones stand for a synthetic variable of the test team. (see [below for nested schema](#nestedatt--variables))
 
 <a id="nestedatt--alert"></a>

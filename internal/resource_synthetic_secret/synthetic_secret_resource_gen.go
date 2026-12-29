@@ -16,11 +16,6 @@ import (
 func SyntheticSecretResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"created_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the variable was created, in ISO 8601.",
-				MarkdownDescription: "When the variable was created, in ISO 8601.",
-			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "ID of the synthetic variable.",
@@ -53,11 +48,6 @@ func SyntheticSecretResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The value is write-only and never stored in state, so Terraform cannot detect when it changes. Set this to any new value after rotating the secret to have it sent again.",
 				MarkdownDescription: "The value is write-only and never stored in state, so Terraform cannot detect when it changes. Set this to any new value after rotating the secret to have it sent again.",
 			},
-			"updated_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the variable was last updated, in ISO 8601.",
-				MarkdownDescription: "When the variable was last updated, in ISO 8601.",
-			},
 			"value": schema.StringAttribute{
 				Required:            true,
 				Sensitive:           true,
@@ -73,11 +63,9 @@ func SyntheticSecretResourceSchema(ctx context.Context) schema.Schema {
 }
 
 type SyntheticSecretModel struct {
-	CreatedAt      types.String `tfsdk:"created_at"`
 	Id             types.String `tfsdk:"id"`
 	Name           types.String `tfsdk:"name"`
 	Owner          types.String `tfsdk:"owner"`
 	SecretsVersion types.String `tfsdk:"secrets_version"`
-	UpdatedAt      types.String `tfsdk:"updated_at"`
 	Value          types.String `tfsdk:"value"`
 }

@@ -117,10 +117,7 @@ resource "tsuga_synthetic_test" "checkout" {
 
 ### Read-Only
 
-- `created_at` (String) When the test was created, in ISO 8601.
 - `id` (String) ID of the synthetic test.
-- `monitor_status` (String) Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation.
-- `updated_at` (String) When the test was last updated, in ISO 8601.
 
 <a id="nestedatt--alert"></a>
 ### Nested Schema for `alert`

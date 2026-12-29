@@ -78,11 +78,6 @@ func SyntheticTestResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "When the test alerts, at which priority, and what its notifications say.",
 				MarkdownDescription: "When the test alerts, at which priority, and what its notifications say.",
 			},
-			"created_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the test was created, in ISO 8601.",
-				MarkdownDescription: "When the test was created, in ISO 8601.",
-			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "ID of the synthetic test.",
@@ -101,11 +96,6 @@ func SyntheticTestResourceSchema(ctx context.Context) schema.Schema {
 					listvalidator.UniqueValues(),
 					listvalidator.ValueStringsAre(stringvalidator.OneOf("aws:us-west-2", "aws:us-east-1", "aws:sa-east-1", "aws:eu-central-1", "aws:me-central-1", "aws:af-south-1", "aws:ap-northeast-1", "aws:ap-southeast-1", "aws:ap-southeast-2")),
 				},
-			},
-			"monitor_status": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation.",
-				MarkdownDescription: "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation.",
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -701,11 +691,6 @@ func SyntheticTestResourceSchema(ctx context.Context) schema.Schema {
 					),
 				},
 			},
-			"updated_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "When the test was last updated, in ISO 8601.",
-				MarkdownDescription: "When the test was last updated, in ISO 8601.",
-			},
 			"variables": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
@@ -809,10 +794,8 @@ func SyntheticTestResourceSchema(ctx context.Context) schema.Schema {
 
 type SyntheticTestModel struct {
 	Alert          AlertValue      `tfsdk:"alert"`
-	CreatedAt      types.String    `tfsdk:"created_at"`
 	Id             types.String    `tfsdk:"id"`
 	Locations      types.List      `tfsdk:"locations"`
-	MonitorStatus  types.String    `tfsdk:"monitor_status"`
 	Name           types.String    `tfsdk:"name"`
 	Owner          types.String    `tfsdk:"owner"`
 	Retry          RetryValue      `tfsdk:"retry"`
@@ -821,7 +804,6 @@ type SyntheticTestModel struct {
 	Steps          types.List      `tfsdk:"steps"`
 	Tags           types.List      `tfsdk:"tags"`
 	Type           types.String    `tfsdk:"type"`
-	UpdatedAt      types.String    `tfsdk:"updated_at"`
 	Variables      types.List      `tfsdk:"variables"`
 }
 
