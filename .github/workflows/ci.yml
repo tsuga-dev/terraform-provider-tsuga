@@ -139,6 +139,31 @@ jobs:
         run: |
           go test -v -parallel 8 ./...
 
+  opentofu:
+    name: OpenTofu Compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Build provider
+        run: go build -o terraform-provider-tsuga
+
+      # Oldest OpenTofu supported: write-only secrets need 1.11
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.11.0"
+          tofu_wrapper: false
+
+      - name: Validate examples with OpenTofu
+        run: tools/validate-examples-opentofu.sh
+
   go-test:
     name: Go Tests
     runs-on: ubuntu-latest

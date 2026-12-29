@@ -40,6 +40,7 @@ The GitHub Actions CI pipeline includes:
 - **Codegen Check**: Verifies that the codegen script has been run and all generated code is up-to-date
 - **Terraform Validation**: Builds the provider and validates the Terraform configuration
 - **Go Tests**: Runs Go tests and static analysis
+- **OpenTofu Compatibility**: Validates all examples with the oldest supported OpenTofu version
 - **Example Validation**: Validates that all examples are syntactically correct
 
 All checks must pass before merging pull requests.
