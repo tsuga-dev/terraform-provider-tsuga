@@ -3,9 +3,24 @@
 package provider
 
 import (
+	"terraform-provider-tsuga/internal/resource_synthetic_test"
+
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
 
 func generatedResources() []func() resource.Resource {
-	return []func() resource.Resource{}
+	return []func() resource.Resource{
+		NewSyntheticTestResource,
+	}
+}
+
+func NewSyntheticTestResource() resource.Resource {
+	return newCRUDResource(crudDescriptor{
+		Name:   "synthetic_test",
+		Schema: resource_synthetic_test.SyntheticTestResourceSchema,
+		Create: crudOp{Method: "POST", Path: "/v1/synthetic-tests", Fields: []string{"alert", "locations", "name", "owner", "retry", "scheduling", "steps", "tags", "type", "variables"}},
+		Read:   crudOp{Method: "GET", Path: "/v1/synthetic-tests/{id}"},
+		Update: crudOp{Method: "PUT", Path: "/v1/synthetic-tests/{id}", Fields: []string{"alert", "locations", "name", "owner", "retry", "scheduling", "steps", "tags", "type", "variables"}},
+		Delete: crudOp{Method: "DELETE", Path: "/v1/synthetic-tests/{id}"},
+	})
 }

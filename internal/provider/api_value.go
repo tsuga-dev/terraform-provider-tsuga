@@ -28,7 +28,7 @@ var apiUnions = map[string]string{
 	"processors": "type", "params": "subtype",
 	"visualization": "type", "events_overlay": "type", "organize_by": "type", "jit_config": "type",
 	"config": "type", "links": "type", "connection_params": "type", "auth": "type",
-	"setting": "type", "schedule": "type",
+	"setting": "type", "schedule": "type", "steps": "type", "variables": "type",
 }
 
 // apiNames maps the attributes whose API name is not the camelCase of their Terraform name.
@@ -133,6 +133,9 @@ func expandAPIValue(ctx context.Context, v attr.Value, union string) (value any,
 		for name, a := range attrs {
 			child, ok, d := expandAPIValue(ctx, a, apiUnions[name])
 			diags.Append(d...)
+			if name == "variables" {
+				expandSecretVariables(child)
+			}
 			if text, isText := child.(string); isText && apiNumberStrings[name] {
 				if number, err := strconv.ParseFloat(text, 64); err == nil {
 					child = number
@@ -147,6 +150,32 @@ func expandAPIValue(ctx context.Context, v attr.Value, union string) (value any,
 
 	diags.AddError("Unsupported value", fmt.Sprintf("Cannot convert %T to an API value", v))
 	return nil, false, diags
+}
+
+// A `secret` block becomes a local API variable with isSecret (see tools/expand-oneof.js).
+func expandSecretVariables(variables any) {
+	items, _ := variables.([]any)
+	for _, item := range items {
+		variable, _ := item.(map[string]any)
+		switch variable["type"] {
+		case "local":
+			variable["isSecret"] = false
+		case "secret":
+			variable["type"] = "local"
+			variable["isSecret"] = true
+		}
+	}
+}
+
+// A secret local API variable becomes a `secret` block, whose value is write-only.
+func flattenSecretVariables(variables any) {
+	items, _ := variables.([]any)
+	for _, item := range items {
+		variable, _ := item.(map[string]any)
+		if variable["type"] == "local" && variable["isSecret"] == true {
+			variable["type"] = "secret"
+		}
+	}
 }
 
 // A union has only objects, its variants, which tells it from a plain object of the same name (the
@@ -440,6 +469,9 @@ func flattenAPIValue(ctx context.Context, raw any, typ attr.Type, children map[s
 			for name, attrType := range attrTypes {
 				child := children[name]
 				raw := m[apiName(name)]
+				if name == "variables" {
+					flattenSecretVariables(raw)
+				}
 				if number, isNumber := raw.(float64); isNumber && apiNumberStrings[name] {
 					raw = strconv.FormatFloat(number, 'f', -1, 64)
 				}

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added `tsuga_synthetic_test` resource
+- Added `tsuga_synthetic_variable` and `tsuga_synthetic_secret` resources
+
 ## [4.9.1] - 2026-12-28
 
 ### Fixed

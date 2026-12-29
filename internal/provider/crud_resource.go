@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"terraform-provider-tsuga/internal/schematype"
@@ -24,11 +26,13 @@ var (
 	_ jsonResource                     = (*crudResource)(nil)
 )
 
-// crudOp is one API operation; Fields are the writable top-level request body properties (API names).
+// crudOp is one API operation; Fields are the writable top-level request body properties (API names)
+// and Constants are body properties that no attribute carries.
 type crudOp struct {
-	Method string
-	Path   string
-	Fields []string
+	Method    string
+	Path      string
+	Fields    []string
+	Constants map[string]any
 }
 
 // crudDescriptor drives a resource that needs no hand-written code, see tools/gen-resources.
@@ -98,6 +102,7 @@ func (o crudOp) project(body map[string]any) map[string]any {
 			out[f] = v
 		}
 	}
+	maps.Copy(out, o.Constants)
 	return out
 }
 
@@ -154,7 +159,24 @@ func (r *crudResource) write(ctx context.Context, op crudOp, id string, plan, co
 		return types.Object{}, diags
 	}
 	state, d := r.parse(ctx, httpResp.Body, plan)
+	diags.Append(d...)
+	if diags.HasError() {
+		return types.Object{}, diags
+	}
+	state, d = keepWrittenFields(ctx, state, plan, op.Fields)
 	return state, append(diags, d...)
+}
+
+// A write response may leave out a field it accepted (the value of a synthetic variable), and
+// Terraform refuses a state that differs from the plan.
+func keepWrittenFields(ctx context.Context, state, plan types.Object, fields []string) (types.Object, diag.Diagnostics) {
+	attrs := state.Attributes()
+	for name, planned := range plan.Attributes() {
+		if attrs[name].IsNull() && !planned.IsNull() && !planned.IsUnknown() && slices.Contains(fields, apiName(name)) {
+			attrs[name] = planned
+		}
+	}
+	return types.ObjectValue(state.AttributeTypes(ctx), attrs)
 }
 
 func fillMissing(into, from any) {

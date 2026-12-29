@@ -1,5 +1,5 @@
 // Generated from the Terraform provider resource registry.
-export type ResourceType = "tsuga_adaptive_notification_rule" | "tsuga_cloud_account" | "tsuga_custom_role" | "tsuga_custom_usage_tag" | "tsuga_dashboard" | "tsuga_dashboard_folder" | "tsuga_external_datastore_connection" | "tsuga_ingestion_api_key" | "tsuga_metric_route" | "tsuga_monitor" | "tsuga_monitor_folder" | "tsuga_notification_integration" | "tsuga_notification_rule" | "tsuga_notification_silence" | "tsuga_operation_api_key" | "tsuga_retention_policy" | "tsuga_route" | "tsuga_rum_public_token" | "tsuga_rum_route" | "tsuga_saml_config" | "tsuga_sensitive_data_scanner_rule" | "tsuga_slo" | "tsuga_span_route" | "tsuga_tag_policy" | "tsuga_team" | "tsuga_team_membership";
+export type ResourceType = "tsuga_adaptive_notification_rule" | "tsuga_cloud_account" | "tsuga_custom_role" | "tsuga_custom_usage_tag" | "tsuga_dashboard" | "tsuga_dashboard_folder" | "tsuga_external_datastore_connection" | "tsuga_ingestion_api_key" | "tsuga_metric_route" | "tsuga_monitor" | "tsuga_monitor_folder" | "tsuga_notification_integration" | "tsuga_notification_rule" | "tsuga_notification_silence" | "tsuga_operation_api_key" | "tsuga_retention_policy" | "tsuga_route" | "tsuga_rum_public_token" | "tsuga_rum_route" | "tsuga_saml_config" | "tsuga_sensitive_data_scanner_rule" | "tsuga_slo" | "tsuga_span_route" | "tsuga_synthetic_secret" | "tsuga_synthetic_test" | "tsuga_synthetic_variable" | "tsuga_tag_policy" | "tsuga_team" | "tsuga_team_membership";
 export declare const resourceTypes: readonly ResourceType[];
 
 export interface ExportOptions {
@@ -48,6 +48,9 @@ export interface TerraformExporter {
   exportSensitiveDataScannerRule(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportSlo(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportSpanRoute(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportSyntheticSecret(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportSyntheticTest(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
+  exportSyntheticVariable(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportTagPolicy(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportTeam(resource: object | string, options?: ExportOptions): Promise<ExportResult>;
   exportTeamMembership(resource: object | string, options?: ExportOptions): Promise<ExportResult>;

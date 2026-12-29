@@ -192,6 +192,14 @@ data_sources:
     read:
       path: /v1/spans/routes/{id}
       method: GET
+  synthetic_variable:
+    read:
+      path: /v1/synthetic-variables/{id}
+      method: GET
+  synthetic_test:
+    read:
+      path: /v1/synthetic-tests/{id}
+      method: GET
   tag_policies:
     read:
       path: /v1/tag-policies
@@ -543,4 +551,43 @@ resources:
       method: PUT
     delete:
       path: /v1/external-datastore-connections/{id}
+      method: DELETE
+  synthetic_test:
+    create:
+      path: /v1/synthetic-tests
+      method: POST
+    read:
+      path: /v1/synthetic-tests/{id}
+      method: GET
+    update:
+      path: /v1/synthetic-tests/{id}
+      method: PUT
+    delete:
+      path: /v1/synthetic-tests/{id}
+      method: DELETE
+  synthetic_variable:
+    create:
+      path: /v1/synthetic-variables
+      method: POST
+    read:
+      path: /v1/synthetic-variables/{id}
+      method: GET
+    update:
+      path: /v1/synthetic-variables/{id}
+      method: PATCH
+    delete:
+      path: /v1/synthetic-variables/{id}
+      method: DELETE
+  synthetic_secret:
+    create:
+      path: /v1/synthetic-variables
+      method: POST
+    read:
+      path: /v1/synthetic-variables/{id}
+      method: GET
+    update:
+      path: /v1/synthetic-variables/{id}
+      method: PATCH
+    delete:
+      path: /v1/synthetic-variables/{id}
       method: DELETE

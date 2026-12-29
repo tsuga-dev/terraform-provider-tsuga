@@ -47088,6 +47088,677 @@
       }
     },
     {
+      "name": "synthetic_test",
+      "schema": {
+        "attributes": [
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Identifier of the synthetic test, as synthetic test query or create return it.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "alert",
+            "single_nested": {
+              "computed_optional_required": "computed",
+              "attributes": [
+                {
+                  "name": "message",
+                  "string": {
+                    "computed_optional_required": "computed",
+                    "description": "Text added to the alert notifications as written: monitor template variables do not apply to it."
+                  }
+                },
+                {
+                  "name": "min_number_of_failing_locations",
+                  "number": {
+                    "computed_optional_required": "computed",
+                    "description": "The test alerts once at least this many of its locations are failing."
+                  }
+                },
+                {
+                  "name": "number_of_consecutive_failures",
+                  "number": {
+                    "computed_optional_required": "computed",
+                    "description": "Number of consecutive failed runs after which a location counts as failing."
+                  }
+                },
+                {
+                  "name": "priority",
+                  "int64": {
+                    "computed_optional_required": "computed",
+                    "description": "Priority of the test's alerts, from 1 through 5, where 1 is highest priority."
+                  }
+                }
+              ],
+              "description": "When the test alerts, at which priority, and what its notifications say."
+            }
+          },
+          {
+            "name": "created_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the test was created, in ISO 8601."
+            }
+          },
+          {
+            "name": "locations",
+            "list": {
+              "computed_optional_required": "computed",
+              "element_type": {
+                "string": {}
+              },
+              "description": "Tsuga locations the test runs from, each on its own, as `aws:<region>`."
+            }
+          },
+          {
+            "name": "monitor_status",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation."
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Name of the synthetic test."
+            }
+          },
+          {
+            "name": "owner",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "ID of the team that owns the synthetic test."
+            }
+          },
+          {
+            "name": "retry",
+            "single_nested": {
+              "computed_optional_required": "computed",
+              "attributes": [
+                {
+                  "name": "count",
+                  "number": {
+                    "computed_optional_required": "computed",
+                    "description": "Number of retries after a failed attempt. `0` turns retries off."
+                  }
+                },
+                {
+                  "name": "interval_ms",
+                  "number": {
+                    "computed_optional_required": "computed",
+                    "description": "Wait between two attempts, in milliseconds."
+                  }
+                }
+              ],
+              "description": "How a failed run starts over from its first step before it counts as failed, in each location."
+            }
+          },
+          {
+            "name": "scheduling",
+            "single_nested": {
+              "computed_optional_required": "computed",
+              "attributes": [
+                {
+                  "name": "interval",
+                  "string": {
+                    "computed_optional_required": "computed",
+                    "description": "Time between two runs of the test in each of its locations."
+                  }
+                },
+                {
+                  "name": "type",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                }
+              ],
+              "description": "When the test runs."
+            }
+          },
+          {
+            "name": "steps",
+            "list_nested": {
+              "computed_optional_required": "computed",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "http",
+                    "single_nested": {
+                      "computed_optional_required": "computed",
+                      "attributes": [
+                        {
+                          "name": "assertions",
+                          "list_nested": {
+                            "computed_optional_required": "computed",
+                            "nested_object": {
+                              "attributes": [
+                                {
+                                  "name": "id",
+                                  "string": {
+                                    "computed_optional_required": "computed",
+                                    "description": "Identifier of the assertion, unique within its step. Run results name the failed assertions by it."
+                                  }
+                                },
+                                {
+                                  "name": "operator",
+                                  "string": {
+                                    "computed_optional_required": "computed",
+                                    "description": "How the value read from the response compares with `target`."
+                                  }
+                                },
+                                {
+                                  "name": "property",
+                                  "string": {
+                                    "computed_optional_required": "computed",
+                                    "description": "For a `header` source, the header name, which is required. For a `body` source, a JSONPath such as `$.data.status` to check one field instead of the whole body."
+                                  }
+                                },
+                                {
+                                  "name": "source",
+                                  "string": {
+                                    "computed_optional_required": "computed",
+                                    "description": "Part of the response the assertion checks: its status code, a header, its body, or its response time in milliseconds."
+                                  }
+                                },
+                                {
+                                  "name": "target",
+                                  "string": {
+                                    "computed_optional_required": "computed",
+                                    "description": "Expected value, required and not empty except for `exists` and `not_exists`, which ignore it. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                  }
+                                }
+                              ]
+                            },
+                            "description": "Checks of the response."
+                          }
+                        },
+                        {
+                          "name": "definition",
+                          "single_nested": {
+                            "computed_optional_required": "computed",
+                            "attributes": [
+                              {
+                                "name": "auth",
+                                "single_nested": {
+                                  "computed_optional_required": "computed",
+                                  "attributes": [
+                                    {
+                                      "name": "api_key",
+                                      "single_nested": {
+                                        "computed_optional_required": "computed",
+                                        "attributes": [
+                                          {
+                                            "name": "key",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "Name of the header that carries the API key."
+                                            }
+                                          },
+                                          {
+                                            "name": "value",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "API key sent in the `key` header. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "basic",
+                                      "single_nested": {
+                                        "computed_optional_required": "computed",
+                                        "attributes": [
+                                          {
+                                            "name": "password",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "Password of HTTP basic authentication. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                            }
+                                          },
+                                          {
+                                            "name": "username",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "User name of HTTP basic authentication. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "bearer",
+                                      "single_nested": {
+                                        "computed_optional_required": "computed",
+                                        "attributes": [
+                                          {
+                                            "name": "token",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "Bearer token sent in the `Authorization` header. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "oauth2_client_credentials",
+                                      "single_nested": {
+                                        "computed_optional_required": "computed",
+                                        "attributes": [
+                                          {
+                                            "name": "client_id",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "OAuth 2.0 client ID. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                            }
+                                          },
+                                          {
+                                            "name": "client_secret",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "OAuth 2.0 client secret. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                            }
+                                          },
+                                          {
+                                            "name": "scope",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "OAuth 2.0 scopes to request, separated by spaces."
+                                            }
+                                          },
+                                          {
+                                            "name": "token_url",
+                                            "string": {
+                                              "computed_optional_required": "computed",
+                                              "description": "URL of the OAuth 2.0 token endpoint the step gets its access token from."
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "description": "How the step authenticates its request. Keep secrets in a secret variable and refer to it here, so that reads never return them."
+                                }
+                              },
+                              {
+                                "name": "body",
+                                "single_nested": {
+                                  "computed_optional_required": "computed",
+                                  "attributes": [
+                                    {
+                                      "name": "type",
+                                      "string": {
+                                        "computed_optional_required": "computed",
+                                        "description": "Format of the body, which also sets the `Content-Type` header."
+                                      }
+                                    },
+                                    {
+                                      "name": "value",
+                                      "string": {
+                                        "computed_optional_required": "computed",
+                                        "description": "Body to send, written in the format of `type`. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                      }
+                                    }
+                                  ],
+                                  "description": "Request body. Absent for a request without a body."
+                                }
+                              },
+                              {
+                                "name": "cookie",
+                                "map_nested": {
+                                  "computed_optional_required": "computed",
+                                  "nested_object": {
+                                    "attributes": [
+                                      {
+                                        "name": "value",
+                                        "string": {
+                                          "computed_optional_required": "computed",
+                                          "description": "Value to send. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "description": "Cookies to send with the request, by cookie name."
+                                }
+                              },
+                              {
+                                "name": "endpoint",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "URL the step sends its request to. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                }
+                              },
+                              {
+                                "name": "headers",
+                                "map_nested": {
+                                  "computed_optional_required": "computed",
+                                  "nested_object": {
+                                    "attributes": [
+                                      {
+                                        "name": "value",
+                                        "string": {
+                                          "computed_optional_required": "computed",
+                                          "description": "Value to send. It can refer to a variable or an earlier output as `{{ NAME }}`."
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "description": "Request headers, by header name."
+                                }
+                              },
+                              {
+                                "name": "method",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "HTTP method of the request."
+                                }
+                              }
+                            ],
+                            "description": "The HTTP request the step sends."
+                          }
+                        },
+                        {
+                          "name": "id",
+                          "string": {
+                            "computed_optional_required": "computed",
+                            "description": "Identifier of the step, unique within its test. Run results name the steps by it."
+                          }
+                        },
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "computed",
+                            "description": "Name of the step, shown in run results. Absent when the step has none."
+                          }
+                        },
+                        {
+                          "name": "outputs",
+                          "list_nested": {
+                            "computed_optional_required": "computed",
+                            "nested_object": {
+                              "attributes": [
+                                {
+                                  "name": "name",
+                                  "string": {
+                                    "computed_optional_required": "computed",
+                                    "description": "Name the later steps refer to the extracted value by, as `{{ NAME }}`, like a variable of the test."
+                                  }
+                                },
+                                {
+                                  "name": "parser",
+                                  "single_nested": {
+                                    "computed_optional_required": "computed",
+                                    "attributes": [
+                                      {
+                                        "name": "type",
+                                        "string": {
+                                          "computed_optional_required": "computed"
+                                        }
+                                      },
+                                      {
+                                        "name": "value",
+                                        "string": {
+                                          "computed_optional_required": "computed",
+                                          "description": "JSONPath of the field to extract, such as `$.data.token`."
+                                        }
+                                      }
+                                    ],
+                                    "description": "How to read the value: `raw` keeps it whole, and `json_path` extracts one field of a JSON value, such as `$.data.token`."
+                                  }
+                                },
+                                {
+                                  "name": "property",
+                                  "string": {
+                                    "computed_optional_required": "computed",
+                                    "description": "Name of the header to extract, such as `location`."
+                                  }
+                                },
+                                {
+                                  "name": "source",
+                                  "string": {
+                                    "computed_optional_required": "computed"
+                                  }
+                                }
+                              ]
+                            },
+                            "description": "Values the step extracts from its response for the steps after it."
+                          }
+                        },
+                        {
+                          "name": "retry",
+                          "single_nested": {
+                            "computed_optional_required": "computed",
+                            "attributes": [
+                              {
+                                "name": "count",
+                                "number": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Number of retries after a failed attempt. `0` turns retries off."
+                                }
+                              },
+                              {
+                                "name": "interval_ms",
+                                "number": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Wait between two attempts, in milliseconds."
+                                }
+                              }
+                            ],
+                            "description": "How the step retries a failed attempt. Absent when the step does not retry."
+                          }
+                        },
+                        {
+                          "name": "timeout_ms",
+                          "number": {
+                            "computed_optional_required": "computed",
+                            "description": "Time the step may take, in milliseconds, all its attempts together. A step that runs out of time fails."
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "description": "Requests the test sends, in order, at each run."
+            }
+          },
+          {
+            "name": "tags",
+            "list_nested": {
+              "computed_optional_required": "computed",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "key",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Tag key attached to the resource. Consumers can use key/value tags for filtering, ownership context, and policy checks."
+                    }
+                  },
+                  {
+                    "name": "value",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Tag value attached to the resource for this key. Tsuga returns the value exactly as stored."
+                    }
+                  }
+                ]
+              },
+              "description": "Key/value tags applied to the resource. Use them to organize resources and to satisfy tag policies."
+            }
+          },
+          {
+            "name": "type",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Kind of synthetic test: `api` for a test that sends HTTP requests."
+            }
+          },
+          {
+            "name": "updated_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the test was last updated, in ISO 8601."
+            }
+          },
+          {
+            "name": "variables",
+            "list_nested": {
+              "computed_optional_required": "computed",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "global",
+                    "single_nested": {
+                      "computed_optional_required": "computed",
+                      "attributes": [
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "computed",
+                            "description": "Name the steps refer to the variable by, as `{{ NAME }}`."
+                          }
+                        },
+                        {
+                          "name": "ref_id",
+                          "string": {
+                            "computed_optional_required": "computed",
+                            "description": "ID of the synthetic variable of the test team that this variable stands for."
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "local",
+                    "single_nested": {
+                      "computed_optional_required": "computed",
+                      "attributes": [
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "computed",
+                            "description": "Name the steps refer to the variable by, as `{{ NAME }}`."
+                          }
+                        },
+                        {
+                          "name": "value",
+                          "string": {
+                            "computed_optional_required": "computed",
+                            "description": "Value of the variable."
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "secret",
+                    "single_nested": {
+                      "computed_optional_required": "computed",
+                      "attributes": [
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "computed",
+                            "description": "Name the steps refer to the variable by, as `{{ NAME }}`."
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "description": "Variables of the test: `local` ones hold their value, `global` ones stand for a synthetic variable of the test team."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "synthetic_variable",
+      "schema": {
+        "attributes": [
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Identifier of the synthetic variable, as synthetic variable query or create return it.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the variable was created, in ISO 8601."
+            }
+          },
+          {
+            "name": "is_secret",
+            "bool": {
+              "computed_optional_required": "computed",
+              "description": "Whether the value is secret: reads never return a secret value, and a secret variable cannot become non-secret."
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Name the synthetic tests of the team give the variable when they use it."
+            }
+          },
+          {
+            "name": "owner",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "ID of the team that owns the variable. Only the synthetic tests of this team can use it."
+            }
+          },
+          {
+            "name": "updated_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the variable was last updated, in ISO 8601."
+            }
+          },
+          {
+            "name": "value",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Value of the variable."
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "tag_policies",
       "schema": {
         "attributes": [
@@ -117899,6 +118570,1604 @@
           }
         ],
         "description": "Span route allowing to standardize spans and enrich them with additional data"
+      }
+    },
+    {
+      "name": "synthetic_secret",
+      "schema": {
+        "attributes": [
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Name the synthetic tests of the team give the variable when they use it.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "ID of the team that owns the variable. Only the synthetic tests of this team can use it.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ],
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.RequiresReplace()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "value",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Value of the variable.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                  }
+                }
+              ],
+              "sensitive": true
+            }
+          },
+          {
+            "name": "created_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the variable was created, in ISO 8601."
+            }
+          },
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "ID of the synthetic variable.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "updated_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the variable was last updated, in ISO 8601."
+            }
+          },
+          {
+            "name": "secrets_version",
+            "string": {
+              "computed_optional_required": "optional",
+              "description": "The value is write-only and never stored in state, so Terraform cannot detect when it changes. Set this to any new value after rotating the secret to have it sent again."
+            }
+          }
+        ],
+        "description": "Secret variable that the synthetic tests of a team share, such as a token. Its value is write-only: Tsuga never returns it and Terraform never stores it"
+      }
+    },
+    {
+      "name": "synthetic_test",
+      "schema": {
+        "attributes": [
+          {
+            "name": "alert",
+            "single_nested": {
+              "computed_optional_required": "required",
+              "attributes": [
+                {
+                  "name": "message",
+                  "string": {
+                    "computed_optional_required": "optional",
+                    "description": "Text added to the alert notifications as written: monitor template variables do not apply to it.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                            }
+                          ],
+                          "schema_definition": "stringvalidator.LengthBetween(0, 50000)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "min_number_of_failing_locations",
+                  "int64": {
+                    "computed_optional_required": "required",
+                    "description": "The test alerts once at least this many of its locations are failing. At most the number of locations of the test.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                            }
+                          ],
+                          "schema_definition": "int64validator.AtLeast(1)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "number_of_consecutive_failures",
+                  "int64": {
+                    "computed_optional_required": "required",
+                    "description": "Number of consecutive failed runs after which a location counts as failing.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                            }
+                          ],
+                          "schema_definition": "int64validator.AtLeast(1)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "priority",
+                  "int64": {
+                    "computed_optional_required": "required",
+                    "description": "Priority of the test's alerts, from 1 through 5, where 1 is highest priority.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                            }
+                          ],
+                          "schema_definition": "int64validator.OneOf(\n1,\n2,\n3,\n4,\n5,\n)"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "description": "When the test alerts, at which priority, and what its notifications say."
+            }
+          },
+          {
+            "name": "locations",
+            "list": {
+              "computed_optional_required": "required",
+              "element_type": {
+                "string": {}
+              },
+              "description": "Tsuga locations the test runs from, each on its own, as `aws:<region>`.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtLeast(1)"
+                  }
+                },
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.UniqueValues()"
+                  }
+                },
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      },
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.ValueStringsAre(stringvalidator.OneOf(\"aws:us-west-2\", \"aws:us-east-1\", \"aws:sa-east-1\", \"aws:eu-central-1\", \"aws:me-central-1\", \"aws:af-south-1\", \"aws:ap-northeast-1\", \"aws:ap-southeast-1\", \"aws:ap-southeast-2\"))"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Name of the synthetic test.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "ID of the team that owns the synthetic test.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "retry",
+            "single_nested": {
+              "computed_optional_required": "required",
+              "attributes": [
+                {
+                  "name": "count",
+                  "int64": {
+                    "computed_optional_required": "required",
+                    "description": "Number of retries after a failed attempt. `0` turns retries off.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                            }
+                          ],
+                          "schema_definition": "int64validator.Between(0, 3)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "interval_ms",
+                  "int64": {
+                    "computed_optional_required": "required",
+                    "description": "Wait between two attempts, in milliseconds.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                            }
+                          ],
+                          "schema_definition": "int64validator.Between(0, 5000)"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "description": "How a failed run starts over from its first step before it counts as failed, in each location."
+            }
+          },
+          {
+            "name": "scheduling",
+            "single_nested": {
+              "computed_optional_required": "required",
+              "attributes": [
+                {
+                  "name": "interval",
+                  "string": {
+                    "computed_optional_required": "optional",
+                    "description": "Time between two runs of the test in each of its locations.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                            }
+                          ],
+                          "schema_definition": "stringvalidator.OneOf(\n\"1m\",\n\"5m\",\n\"10m\",\n\"15m\",\n\"30m\",\n\"1h\",\n\"12h\",\n\"1d\",\n\"1w\",\n)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "type",
+                  "string": {
+                    "computed_optional_required": "required",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                            }
+                          ],
+                          "schema_definition": "stringvalidator.OneOf(\n\"interval\",\n)"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "description": "When the test runs."
+            }
+          },
+          {
+            "name": "steps",
+            "list_nested": {
+              "computed_optional_required": "required",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "http",
+                    "single_nested": {
+                      "computed_optional_required": "optional",
+                      "attributes": [
+                        {
+                          "name": "assertions",
+                          "list_nested": {
+                            "computed_optional_required": "required",
+                            "nested_object": {
+                              "attributes": [
+                                {
+                                  "name": "id",
+                                  "string": {
+                                    "computed_optional_required": "required",
+                                    "description": "Identifier of the assertion, unique within its step. Run results name the failed assertions by it.",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "operator",
+                                  "string": {
+                                    "computed_optional_required": "required",
+                                    "description": "How the value read from the response compares with `target`.",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.OneOf(\n\"greater_than\",\n\"less_than\",\n\"equal\",\n\"not_equal\",\n\"greater_than_or_equal\",\n\"less_than_or_equal\",\n\"contains\",\n\"not_contains\",\n\"matches\",\n\"not_matches\",\n\"exists\",\n\"not_exists\",\n)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "property",
+                                  "string": {
+                                    "computed_optional_required": "optional",
+                                    "description": "For a `header` source, the header name, which is required. For a `body` source, a JSONPath such as `$.data.status` to check one field instead of the whole body.",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "source",
+                                  "string": {
+                                    "computed_optional_required": "required",
+                                    "description": "Part of the response the assertion checks: its status code, a header, its body, or its response time in milliseconds.",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.OneOf(\n\"status_code\",\n\"header\",\n\"body\",\n\"response_time\",\n)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "target",
+                                  "string": {
+                                    "computed_optional_required": "optional",
+                                    "description": "Expected value, required and not empty except for `exists` and `not_exists`, which ignore it. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.LengthBetween(0, 50000)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "description": "Checks of the response."
+                          }
+                        },
+                        {
+                          "name": "definition",
+                          "single_nested": {
+                            "computed_optional_required": "required",
+                            "attributes": [
+                              {
+                                "name": "auth",
+                                "single_nested": {
+                                  "computed_optional_required": "optional",
+                                  "attributes": [
+                                    {
+                                      "name": "api_key",
+                                      "single_nested": {
+                                        "computed_optional_required": "optional",
+                                        "attributes": [
+                                          {
+                                            "name": "key",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "Name of the header that carries the API key.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "value",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "API key sent in the `key` header. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "basic",
+                                      "single_nested": {
+                                        "computed_optional_required": "optional",
+                                        "attributes": [
+                                          {
+                                            "name": "password",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "Password of HTTP basic authentication. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "username",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "User name of HTTP basic authentication. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "bearer",
+                                      "single_nested": {
+                                        "computed_optional_required": "optional",
+                                        "attributes": [
+                                          {
+                                            "name": "token",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "Bearer token sent in the `Authorization` header. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "oauth2_client_credentials",
+                                      "single_nested": {
+                                        "computed_optional_required": "optional",
+                                        "attributes": [
+                                          {
+                                            "name": "client_id",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "OAuth 2.0 client ID. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "client_secret",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "OAuth 2.0 client secret. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "scope",
+                                            "string": {
+                                              "computed_optional_required": "optional",
+                                              "description": "OAuth 2.0 scopes to request, separated by spaces.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "name": "token_url",
+                                            "string": {
+                                              "computed_optional_required": "required",
+                                              "description": "URL of the OAuth 2.0 token endpoint the step gets its access token from.",
+                                              "validators": [
+                                                {
+                                                  "custom": {
+                                                    "imports": [
+                                                      {
+                                                        "path": "regexp"
+                                                      },
+                                                      {
+                                                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                      }
+                                                    ],
+                                                    "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^https://[^/?#@]*([/?#]|$)\"), \"\")"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "description": "How the step authenticates its request. Keep secrets in a secret variable and refer to it here, so that reads never return them.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "terraform-provider-tsuga/internal/validators"
+                                          }
+                                        ],
+                                        "schema_definition": "validators.ExactlyOneOf(\"Invalid auth\", \"auth type\")"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "body",
+                                "single_nested": {
+                                  "computed_optional_required": "optional",
+                                  "attributes": [
+                                    {
+                                      "name": "type",
+                                      "string": {
+                                        "computed_optional_required": "required",
+                                        "description": "Format of the body, which also sets the `Content-Type` header.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.OneOf(\n\"json\",\n\"form\",\n\"text\",\n)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "value",
+                                      "string": {
+                                        "computed_optional_required": "required",
+                                        "description": "Body to send, written in the format of `type`. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.LengthBetween(0, 50000)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "description": "Request body. Absent for a request without a body."
+                                }
+                              },
+                              {
+                                "name": "cookie",
+                                "map_nested": {
+                                  "computed_optional_required": "required",
+                                  "nested_object": {
+                                    "attributes": [
+                                      {
+                                        "name": "value",
+                                        "string": {
+                                          "computed_optional_required": "required",
+                                          "description": "Value to send. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                          "validators": [
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                  }
+                                                ],
+                                                "schema_definition": "stringvalidator.LengthAtMost(50000)"
+                                              }
+                                            },
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "regexp"
+                                                  },
+                                                  {
+                                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                  }
+                                                ],
+                                                "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^[\\\\t\\\\x20-\\\\x7e\\\\x80-\\\\xff]*$\"), \"\")"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "description": "Cookies to send with the request, by cookie name."
+                                }
+                              },
+                              {
+                                "name": "endpoint",
+                                "string": {
+                                  "computed_optional_required": "required",
+                                  "description": "URL the step sends its request to. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "regexp"
+                                          },
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^https?://\\\\S\"), \"\")"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "headers",
+                                "map_nested": {
+                                  "computed_optional_required": "required",
+                                  "nested_object": {
+                                    "attributes": [
+                                      {
+                                        "name": "value",
+                                        "string": {
+                                          "computed_optional_required": "required",
+                                          "description": "Value to send. It can refer to a variable or an earlier output as `{{ NAME }}`.",
+                                          "validators": [
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                  }
+                                                ],
+                                                "schema_definition": "stringvalidator.LengthAtMost(50000)"
+                                              }
+                                            },
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "regexp"
+                                                  },
+                                                  {
+                                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                  }
+                                                ],
+                                                "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^[\\\\t\\\\x20-\\\\x7e\\\\x80-\\\\xff]*$\"), \"\")"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "description": "Request headers, by header name."
+                                }
+                              },
+                              {
+                                "name": "method",
+                                "string": {
+                                  "computed_optional_required": "required",
+                                  "description": "HTTP method of the request.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.OneOf(\n\"GET\",\n\"HEAD\",\n\"POST\",\n\"PUT\",\n\"DELETE\",\n\"OPTIONS\",\n\"PATCH\",\n)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "description": "The HTTP request the step sends."
+                          }
+                        },
+                        {
+                          "name": "id",
+                          "string": {
+                            "computed_optional_required": "required",
+                            "description": "Identifier of the step, unique within its test. Run results name the steps by it.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "optional",
+                            "description": "Name of the step, shown in run results. Absent when the step has none.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(0, 250)"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "outputs",
+                          "list_nested": {
+                            "computed_optional_required": "required",
+                            "nested_object": {
+                              "attributes": [
+                                {
+                                  "name": "name",
+                                  "string": {
+                                    "computed_optional_required": "required",
+                                    "description": "Name the later steps refer to the extracted value by, as `{{ NAME }}`, like a variable of the test.",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "parser",
+                                  "single_nested": {
+                                    "computed_optional_required": "optional",
+                                    "attributes": [
+                                      {
+                                        "name": "type",
+                                        "string": {
+                                          "computed_optional_required": "required",
+                                          "validators": [
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                  }
+                                                ],
+                                                "schema_definition": "stringvalidator.OneOf(\n\"raw\",\n\"json_path\",\n)"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "value",
+                                        "string": {
+                                          "computed_optional_required": "optional",
+                                          "description": "JSONPath of the field to extract, such as `$.data.token`.",
+                                          "validators": [
+                                            {
+                                              "custom": {
+                                                "imports": [
+                                                  {
+                                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                  }
+                                                ],
+                                                "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "description": "How to read the value: `raw` keeps it whole, and `json_path` extracts one field of a JSON value, such as `$.data.token`."
+                                  }
+                                },
+                                {
+                                  "name": "property",
+                                  "string": {
+                                    "computed_optional_required": "optional",
+                                    "description": "Name of the header to extract, such as `location`.",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "source",
+                                  "string": {
+                                    "computed_optional_required": "required",
+                                    "validators": [
+                                      {
+                                        "custom": {
+                                          "imports": [
+                                            {
+                                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                            }
+                                          ],
+                                          "schema_definition": "stringvalidator.OneOf(\n\"status_code\",\n\"response_time\",\n\"header\",\n\"body\",\n)"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "description": "Values the step extracts from its response for the steps after it."
+                          }
+                        },
+                        {
+                          "name": "retry",
+                          "single_nested": {
+                            "computed_optional_required": "optional",
+                            "attributes": [
+                              {
+                                "name": "count",
+                                "int64": {
+                                  "computed_optional_required": "required",
+                                  "description": "Number of retries after a failed attempt. `0` turns retries off.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                          }
+                                        ],
+                                        "schema_definition": "int64validator.Between(0, 3)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "interval_ms",
+                                "int64": {
+                                  "computed_optional_required": "required",
+                                  "description": "Wait between two attempts, in milliseconds.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                          }
+                                        ],
+                                        "schema_definition": "int64validator.Between(0, 5000)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "description": "How the step retries a failed attempt. Absent when the step does not retry."
+                          }
+                        },
+                        {
+                          "name": "timeout_ms",
+                          "int64": {
+                            "computed_optional_required": "required",
+                            "description": "Time the step may take, in milliseconds, all its attempts together. A step that runs out of time fails.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+                                    }
+                                  ],
+                                  "schema_definition": "int64validator.Between(1, 60000)"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "validators": [
+                  {
+                    "custom": {
+                      "imports": [
+                        {
+                          "path": "terraform-provider-tsuga/internal/validators"
+                        }
+                      ],
+                      "schema_definition": "validators.ExactlyOneOf(\"Invalid steps\", \"steps type\")"
+                    }
+                  }
+                ]
+              },
+              "description": "Requests the test sends, in order, at each run.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeBetween(1, 20)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "tags",
+            "list_nested": {
+              "computed_optional_required": "computed_optional",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "key",
+                    "string": {
+                      "computed_optional_required": "required",
+                      "description": "Tag key to attach to the resource.",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.LengthAtMost(128)"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "value",
+                    "string": {
+                      "computed_optional_required": "required",
+                      "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected.",
+                      "validators": [
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.LengthAtMost(256)"
+                          }
+                        },
+                        {
+                          "custom": {
+                            "imports": [
+                              {
+                                "path": "regexp"
+                              },
+                              {
+                                "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                              }
+                            ],
+                            "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^[^\\\\s\\v\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff](.*[^\\\\s\\v\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff])?$\"), \"\")"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "custom_type": {
+                  "import": {
+                    "path": "terraform-provider-tsuga/internal/resource_team"
+                  },
+                  "type": "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
+                  "value_type": "resource_team.TagsValue"
+                }
+              },
+              "description": "Key/value tags to apply to the resource. Tag policies may require specific keys or values.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(50)"
+                  }
+                }
+              ],
+              "default": {
+                "custom": {
+                  "imports": [
+                    {
+                      "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault"
+                    },
+                    {
+                      "path": "github.com/hashicorp/terraform-plugin-framework/attr"
+                    },
+                    {
+                      "path": "terraform-provider-tsuga/internal/resource_team"
+                    }
+                  ],
+                  "schema_definition": "listdefault.StaticValue(types.ListValueMust(resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}, []attr.Value{}))"
+                }
+              }
+            }
+          },
+          {
+            "name": "type",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Kind of synthetic test: `api` for a test that sends HTTP requests.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.OneOf(\n\"api\",\n)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "variables",
+            "list_nested": {
+              "computed_optional_required": "required",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "global",
+                    "single_nested": {
+                      "computed_optional_required": "optional",
+                      "attributes": [
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "required",
+                            "description": "Name the steps refer to the variable by, as `{{ NAME }}`.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "ref_id",
+                          "string": {
+                            "computed_optional_required": "required",
+                            "description": "ID of the synthetic variable of the test team that this variable stands for.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "local",
+                    "single_nested": {
+                      "computed_optional_required": "optional",
+                      "attributes": [
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "required",
+                            "description": "Name the steps refer to the variable by, as `{{ NAME }}`.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "value",
+                          "string": {
+                            "computed_optional_required": "required",
+                            "description": "Value of the variable.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "secret",
+                    "single_nested": {
+                      "computed_optional_required": "optional",
+                      "attributes": [
+                        {
+                          "name": "name",
+                          "string": {
+                            "computed_optional_required": "required",
+                            "description": "Name the steps refer to the variable by, as `{{ NAME }}`.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "value",
+                          "string": {
+                            "computed_optional_required": "required",
+                            "description": "Value of the variable.",
+                            "validators": [
+                              {
+                                "custom": {
+                                  "imports": [
+                                    {
+                                      "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                    }
+                                  ],
+                                  "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                                }
+                              }
+                            ],
+                            "sensitive": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "validators": [
+                  {
+                    "custom": {
+                      "imports": [
+                        {
+                          "path": "terraform-provider-tsuga/internal/validators"
+                        }
+                      ],
+                      "schema_definition": "validators.ExactlyOneOf(\"Invalid variables\", \"variables type\")"
+                    }
+                  }
+                ]
+              },
+              "description": "Variables of the test: `local` ones hold their value, `global` ones stand for a synthetic variable of the test team."
+            }
+          },
+          {
+            "name": "created_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the test was created, in ISO 8601."
+            }
+          },
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "ID of the synthetic test.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "monitor_status",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Latest alert state of the test: `ok`, `alert` while enough locations fail, or `no-data` when it did not run. Absent until the test's first evaluation."
+            }
+          },
+          {
+            "name": "updated_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the test was last updated, in ISO 8601."
+            }
+          },
+          {
+            "name": "secrets_version",
+            "string": {
+              "computed_optional_required": "optional",
+              "description": "The values of secret variables are write-only and never stored in state, so Terraform cannot detect when one changes. Set this to any new value after rotating a secret to have it sent again."
+            }
+          }
+        ],
+        "description": "Synthetic test that sends HTTP requests from Tsuga locations on a schedule and alerts when they fail"
+      }
+    },
+    {
+      "name": "synthetic_variable",
+      "schema": {
+        "attributes": [
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Name the synthetic tests of the team give the variable when they use it.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "ID of the team that owns the variable. Only the synthetic tests of this team can use it.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 250)"
+                  }
+                }
+              ],
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.RequiresReplace()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "value",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Value of the variable.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthBetween(1, 50000)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the variable was created, in ISO 8601."
+            }
+          },
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "ID of the synthetic variable.",
+              "plan_modifiers": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                      }
+                    ],
+                    "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "updated_at",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "When the variable was last updated, in ISO 8601."
+            }
+          }
+        ],
+        "description": "Variable that the synthetic tests of a team share, such as a base URL. Its value is stored in the state: use `tsuga_synthetic_secret` for a secret"
       }
     },
     {

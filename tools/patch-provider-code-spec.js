@@ -97,6 +97,11 @@
  *    discriminated oneOf by expand-oneof.js): `key` is required with requires_replace (codegen reads
  *    it from the response, as there is no create endpoint); the config blocks are plain optional
  *    with ExactlyOneOf; mask_length is an int64; the read-only rule details use use_state_for_unknown.
+ *  - synthetic_variable and synthetic_secret resources: `owner` requires replace; the value of a
+ *    secret is sensitive, with a secrets_version to send it again.
+ *  - synthetic_test resource: the value of a secret variable is sensitive, with a secrets_version
+ *    to send it again; its union blocks are plain optional with ExactlyOneOf and its `tags` default
+ *    to none.
  *  - every resource: validators tfplugingen does not generate, derived from the spec: list and
  *    set item constraints (enum, length, excluded literal), bounded numbers (as float64 with
  *    Between) and the `kebab-case` string format.
@@ -247,7 +252,7 @@ for (const name of ["id", "key_last_characters"]) {
   );
 }
 
-for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo", "metric_route", "route", "span_route", "rum_route", "dashboard"]) {
+for (const tagsResourceName of ["operation_api_key", "rum_public_token", "notification_rule", "adaptive_notification_rule", "notification_integration", "notification_silence", "monitor", "slo", "metric_route", "route", "span_route", "rum_route", "dashboard", "synthetic_test"]) {
   requireAttr(requireResource(tagsResourceName), "tags").list_nested.nested_object.custom_type = {
     import: {path: "terraform-provider-tsuga/internal/resource_team"},
     type: "resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}",
@@ -428,7 +433,7 @@ const replaceOrThrow = (text, from, to) => {
 };
 
 // Keep in sync with apiUnions in internal/provider/api_value.go.
-const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config", "links", "connection_params", "auth", "setting", "schedule"];
+const UNION_ATTRIBUTES = ["visualization", "events_overlay", "organize_by", "configuration", "aggregate", "functions", "normalizer", "processors", "params", "jit_config", "config", "links", "connection_params", "auth", "setting", "schedule", "steps", "variables"];
 const isUnion = (attributes) => attributes.every((attr) => attr.single_nested);
 function patchUnionResource(resource, description, apiFilled) {
   walkAttrs(resource.schema.attributes, (attr, kind, name) => {
@@ -693,6 +698,55 @@ for (const source of ["logs", "spans"]) {
   };
   delete maskLength.number;
 }
+
+// synthetic_variable and synthetic_secret are the non-secret and the secret variables of one API.
+for (const name of ["synthetic_variable", "synthetic_secret"]) {
+  const variable = requireResource(name);
+  requireAttr(variable, "id").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.UseStateForUnknown()");
+  // The resource type already tells it.
+  variable.schema.attributes = variable.schema.attributes.filter((attr) => attr.name !== "is_secret");
+  // The API has no way to change the owner.
+  requireAttr(variable, "owner").string.plan_modifiers = planModifier(STRING_PLAN_MODIFIER, "stringplanmodifier.RequiresReplace()");
+}
+requireResource("synthetic_variable").schema.description = "Variable that the synthetic tests of a team share, such as a base URL. Its value is stored in the state: use `tsuga_synthetic_secret` for a secret";
+const syntheticSecret = requireResource("synthetic_secret");
+syntheticSecret.schema.description = "Secret variable that the synthetic tests of a team share, such as a token. Its value is write-only: Tsuga never returns it and Terraform never stores it";
+requireAttr(syntheticSecret, "value").string.sensitive = true;
+syntheticSecret.schema.attributes.push({
+  name: "secrets_version",
+  string: {
+    computed_optional_required: "optional",
+    description:
+    "The value is write-only and never stored in state, so Terraform cannot detect when it changes. Set this to any new value after rotating the secret to have it sent again.",
+  },
+});
+
+// synthetic_test. The value of a secret variable is sensitive, which makes it write-only (crudResource).
+const syntheticTest = requireResource("synthetic_test");
+patchUnionResource(syntheticTest, "Synthetic test that sends HTTP requests from Tsuga locations on a schedule and alerts when they fail", ["tags"]);
+// An update replaces the whole test and requires the tags, so leaving them out removes them.
+requireAttr(syntheticTest, "tags").list_nested.default = {
+  custom: {
+    imports: [
+      {path: "github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault"},
+      {path: "github.com/hashicorp/terraform-plugin-framework/attr"},
+      {path: "terraform-provider-tsuga/internal/resource_team"},
+    ],
+    schema_definition:
+      "listdefault.StaticValue(types.ListValueMust(resource_team.TagsType{ObjectType: types.ObjectType{AttrTypes: resource_team.TagsValue{}.AttributeTypes(ctx)}}, []attr.Value{}))",
+  },
+};
+walkAttrs(syntheticTest.schema.attributes, (attr, kind, name) => {
+  if (name === "secret") requireEntry(attr.attributes, "attribute", "value").string.sensitive = true;
+});
+syntheticTest.schema.attributes.push({
+  name: "secrets_version",
+  string: {
+    computed_optional_required: "optional",
+    description:
+    "The values of secret variables are write-only and never stored in state, so Terraform cannot detect when one changes. Set this to any new value after rotating a secret to have it sent again.",
+  },
+});
 
 // The expanded OpenAPI spec (argv[3]) the generic steps below derive validators from, read along
 // the create request body of every resource in generator_config.yml.

@@ -30,3 +30,22 @@ test("a union of same-type enums becomes one enum", () => {
   assert.match(JSON.stringify(body("/v1/dashboards")), /"base":\{"description":"Display base for byte units.","type":"number","enum":\[1000,1024\]\}/);
   assert.doesNotMatch(JSON.stringify(out.paths), /"anyOf":\[\{"type":"number","enum"/);
 });
+
+test("a synthetic test read has a block per kind of variable", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "expand-oneof-"));
+  const file = path.join(dir, "spec.json");
+  fs.writeFileSync(file, run("flatten-data.js", path.join(__dirname, "../public-open-api.json")));
+  const out = JSON.parse(run("expand-oneof.js", file));
+  const deref = (schema) => (schema.$ref ? out.components.schemas[schema.$ref.split("/").pop()] : schema);
+  const read = (p) => deref(out.paths[p].get.responses["200"].content["application/json"].schema);
+
+  const test = read("/v1/synthetic-tests/{id}");
+  const {local, secret, global} = test.properties.variables.items.properties;
+  assert.deepStrictEqual(Object.keys(local.properties), ["name", "value"]);
+  assert.deepStrictEqual(Object.keys(secret.properties), ["name"]);
+  assert.deepStrictEqual(Object.keys(global.properties), ["name", "refId"]);
+  const output = test.properties.steps.items.properties.http.properties.outputs.items;
+  assert.deepStrictEqual(output.properties.source.enum, ["status_code", "response_time", "header", "body"]);
+  assert.deepStrictEqual(output.properties.parser.properties.type.enum, ["raw", "json_path"]);
+  assert.deepStrictEqual(output.required, ["source", "name"]);
+});

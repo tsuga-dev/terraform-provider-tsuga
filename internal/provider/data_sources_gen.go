@@ -48,6 +48,8 @@ import (
 	"terraform-provider-tsuga/internal/datasource_slo"
 	"terraform-provider-tsuga/internal/datasource_span_route"
 	"terraform-provider-tsuga/internal/datasource_span_routes"
+	"terraform-provider-tsuga/internal/datasource_synthetic_test"
+	"terraform-provider-tsuga/internal/datasource_synthetic_variable"
 	"terraform-provider-tsuga/internal/datasource_tag_policies"
 	"terraform-provider-tsuga/internal/datasource_tag_policy"
 	"terraform-provider-tsuga/internal/datasource_team_memberships"
@@ -103,6 +105,8 @@ func generatedDataSources() []func() datasource.DataSource {
 		newAPIDataSource("slo", "/v1/slos/{id}", datasource_slo.SloDataSourceSchema),
 		newAPIDataSource("span_routes", "/v1/spans/routes", datasource_span_routes.SpanRoutesDataSourceSchema),
 		newAPIDataSource("span_route", "/v1/spans/routes/{id}", datasource_span_route.SpanRouteDataSourceSchema),
+		newAPIDataSource("synthetic_variable", "/v1/synthetic-variables/{id}", datasource_synthetic_variable.SyntheticVariableDataSourceSchema),
+		newAPIDataSource("synthetic_test", "/v1/synthetic-tests/{id}", datasource_synthetic_test.SyntheticTestDataSourceSchema),
 		newAPIDataSource("tag_policies", "/v1/tag-policies", datasource_tag_policies.TagPoliciesDataSourceSchema),
 		newAPIDataSource("tag_policy", "/v1/tag-policies/{id}", datasource_tag_policy.TagPolicyDataSourceSchema),
 		newAPIDataSource("teams", "/v1/teams", datasource_teams.TeamsDataSourceSchema),

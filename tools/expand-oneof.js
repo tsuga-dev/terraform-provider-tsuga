@@ -408,6 +408,75 @@ const RULES = [
       dashboard.properties = expandDeep(dashboard, [], /(DataNormalizer|Function|AxisBound|AxisScale)/).properties;
     },
   },
+
+  // tsuga_synthetic_variable and tsuga_synthetic_secret share these endpoints: the resource tells
+  // whether the value is secret, so isSecret is not theirs to set (synthetic_variable_resource.go).
+  {
+    requests: [
+      ["/v1/synthetic-variables", "post"],
+      ["/v1/synthetic-variables/{id}", "patch"],
+    ],
+    apply(variable) {
+      delete variable.properties.isSecret;
+      variable.required = (variable.required || []).filter((name) => name !== "isSecret");
+    },
+  },
+  // A read returns one of two shapes, with or without the value.
+  {
+    responses: [["/v1/synthetic-variables/{id}", "get"]],
+    apply(variable) {
+      const shapes = variable.anyOf.map(deref);
+      const properties = Object.assign({}, ...shapes.map((shape) => structuredClone(shape.properties)));
+      delete properties.isSecret.enum;
+      const required = Object.keys(properties).filter((name) => shapes.every((shape) => shape.required.includes(name)));
+      delete variable.anyOf;
+      Object.assign(variable, {type: "object", required, properties});
+    },
+  },
+  // tsuga_synthetic_test: steps, their auth and the variables get one block per type. The
+  // scheduling, each output and its parser are one object with the discriminator as an enum and the
+  // union of the variants' properties: their discriminator values hold underscores (`json_path`),
+  // which the block names of a union cannot carry (they stand for hyphens), and one output variant
+  // serves two sources.
+  {
+    requests: [
+      ["/v1/synthetic-tests", "post"],
+      ["/v1/synthetic-tests/{id}", "put"],
+    ],
+    responses: [["/v1/synthetic-tests/{id}", "get"]],
+    apply(test) {
+      test.properties.scheduling = unionOneOf(test.properties.scheduling);
+      for (const step of test.properties.steps.items.oneOf.map(deref)) {
+        const outputs = step.properties.outputs;
+        for (const output of outputs.items.oneOf.map(deref)) {
+          if (output.properties.parser) output.properties.parser = unionOneOf(output.properties.parser);
+        }
+        outputs.items = unionDeep(outputs.items, [], null);
+        outputs.items.required.push("name");
+      }
+      test.properties.steps = expandDeep(test.properties.steps);
+      // A local variable is a `local` block, or a `secret` one when isSecret: the provider never
+      // stores the value of that one (flattenSecretVariables in api_value.go). A read lists the local
+      // shapes with and without their value, undiscriminated.
+      const variable = test.properties.variables.items;
+      const shapes = (variable.oneOf || variable.anyOf).map(deref);
+      const ofType = (type) => shapes.filter((shape) => shape.properties.type.enum[0] === type);
+      const block = (type, shape) => {
+        const {isSecret, ...properties} = structuredClone(shape.properties);
+        properties.type = {type: "string", enum: [type]};
+        // The API's description tells how to keep a value on an update, which the provider never does.
+        if (properties.value) properties.value.description = "Value of the variable.";
+        return {type: "object", required: Object.keys(properties), properties};
+      };
+      const local = ofType("local").find((shape) => shape.properties.value);
+      const secret = ofType("local").find((shape) => !shape.properties.value) || local;
+      test.properties.variables.items = {
+        oneOf: [block("local", local), block("secret", secret), ...ofType("global")],
+        discriminator: {propertyName: "type"},
+      };
+      test.properties.variables = expandDeep(test.properties.variables);
+    },
+  },
 ];
 
 const seen = new Set();

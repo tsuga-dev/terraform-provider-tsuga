@@ -1502,5 +1502,51 @@
       "enabledForAggregationWidgets": true,
       "connectionParams": {"type": "sql-server", "user": "tsuga", "host": "orders.example.com", "port": 1433, "dbName": "orders"}
     }
+  },
+  {
+    "name": "synthetic-variable",
+    "resourceType": "tsuga_synthetic_variable",
+    "resource": {"id": "variable-1", "name": "BASE_URL", "owner": "team-123", "isSecret": false, "value": "https://example.com", "createdAt": "2026-12-23T10:00:00.000Z", "updatedAt": "2026-12-23T10:00:00.000Z"}
+  },
+  {
+    "name": "synthetic-secret",
+    "resourceType": "tsuga_synthetic_secret",
+    "resource": {"id": "variable-2", "name": "API_TOKEN", "owner": "team-123", "isSecret": true, "createdAt": "2026-12-23T10:00:00.000Z", "updatedAt": "2026-12-23T10:00:00.000Z"}
+  },
+  {
+    "name": "synthetic-test",
+    "resourceType": "tsuga_synthetic_test",
+    "resource": {
+      "id": "test-1", "name": "Checkout", "owner": "team-1", "type": "api",
+      "tags": [{"key": "env", "value": "prod"}],
+      "locations": ["aws:us-east-1", "aws:eu-central-1"],
+      "scheduling": {"type": "interval", "interval": "5m"},
+      "retry": {"count": 1, "intervalMs": 500},
+      "alert": {"priority": 2, "minNumberOfFailingLocations": 1, "numberOfConsecutiveFailures": 3, "message": "Checkout is down"},
+      "variables": [
+        {"type": "local", "name": "USER_NAME", "isSecret": false, "value": "synthetic"},
+        {"type": "local", "name": "PASSWORD", "isSecret": true},
+        {"type": "global", "name": "TOKEN", "refId": "variable-1"}
+      ],
+      "steps": [
+        {"type": "http", "id": "login", "name": "Log in", "timeoutMs": 5000,
+          "definition": {"method": "POST", "endpoint": "https://example.com/login",
+            "headers": {"Accept": {"value": "application/json"}}, "cookie": {},
+            "auth": {"type": "oauth2-client-credentials", "tokenUrl": "https://example.com/token", "clientId": "client", "clientSecret": "{{ TOKEN }}"},
+            "body": {"type": "json", "value": "{}"}},
+          "retry": {"count": 2, "intervalMs": 100},
+          "assertions": [{"id": "status", "source": "status_code", "operator": "equal", "target": "200"}],
+          "outputs": [
+            {"name": "SESSION", "source": "body", "parser": {"type": "json_path", "value": "$.session"}},
+            {"name": "REQUEST_ID", "source": "header", "property": "x-request-id", "parser": {"type": "raw"}},
+            {"name": "DURATION", "source": "response_time"}
+          ]},
+        {"type": "http", "id": "cart", "timeoutMs": 1000,
+          "definition": {"method": "GET", "endpoint": "https://example.com/cart", "headers": {}, "cookie": {"session": {"value": "{{ SESSION }}"}},
+            "auth": {"type": "api-key", "key": "x-api-key", "value": "{{ TOKEN }}"}},
+          "assertions": [], "outputs": []}
+      ],
+      "monitorStatus": "ok", "createdAt": "2026-12-23T10:00:00.000Z", "updatedAt": "2026-12-23T10:00:00.000Z"
+    }
   }
 ]

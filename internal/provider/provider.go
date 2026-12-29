@@ -141,6 +141,8 @@ func (p *tsugaProvider) Resources(_ context.Context) []func() resource.Resource 
 		NewRumRouteResource,
 		NewSamlConfigResource,
 		NewExternalDatastoreConnectionResource,
+		NewSyntheticVariableResource,
+		NewSyntheticSecretResource,
 		NewSensitiveDataScannerRuleResource,
 		NewMonitorResource,
 		NewSloResource,
