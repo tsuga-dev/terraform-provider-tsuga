@@ -46,7 +46,7 @@ Read-Only:
 
 - `asset_types` (List of String) Telemetry signals covered by the policy. An empty array means logs, metrics, traces, and RUM events.
 - `drop_sample` (Number) Percentage of non-compliant telemetry datapoints to drop. Omitted means no sampling drop is configured.
-- `should_insert_warning` (Boolean) When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations.
+- `should_insert_warning` (Boolean) When true, Tsuga also adds a warning under `context.tag_policy_warnings` to non-compliant telemetry.
 
 
 <a id="nestedatt--configuration--tsuga_asset"></a>

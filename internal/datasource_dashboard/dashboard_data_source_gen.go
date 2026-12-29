@@ -2152,6 +2152,366 @@ func DashboardDataSourceSchema(ctx context.Context) schema.Schema {
 									},
 									Computed: true,
 								},
+								"geomap": schema.SingleNestedAttribute{
+									Attributes: map[string]schema.Attribute{
+										"aliases": schema.SingleNestedAttribute{
+											Attributes: map[string]schema.Attribute{
+												"formula": schema.StringAttribute{
+													Computed:            true,
+													Description:         "Optional alias for formula (only used for display in the UI)",
+													MarkdownDescription: "Optional alias for formula (only used for display in the UI)",
+												},
+												"queries": schema.MapAttribute{
+													ElementType:         types.StringType,
+													Computed:            true,
+													Description:         "Display names for individual query series, keyed by the zero-based query index as a string.",
+													MarkdownDescription: "Display names for individual query series, keyed by the zero-based query index as a string.",
+												},
+											},
+											CustomType: BarAliasesType{
+												ObjectType: types.ObjectType{
+													AttrTypes: BarAliasesValue{}.AttributeTypes(ctx),
+												},
+											},
+											Computed:            true,
+											Description:         "Display names used for the formula series and the individual query series instead of auto-generated labels.",
+											MarkdownDescription: "Display names used for the formula series and the individual query series instead of auto-generated labels.",
+										},
+										"color_mode": schema.StringAttribute{
+											Computed:            true,
+											Description:         "`sequential` colors the countries along `palette`, from the lowest value to the highest. `diverging` colors them by `colorThresholds`. Defaults to `sequential`.",
+											MarkdownDescription: "`sequential` colors the countries along `palette`, from the lowest value to the highest. `diverging` colors them by `colorThresholds`. Defaults to `sequential`.",
+										},
+										"color_thresholds": schema.ListNestedAttribute{
+											NestedObject: schema.NestedAttributeObject{
+												Attributes: map[string]schema.Attribute{
+													"color": schema.StringAttribute{
+														Computed:            true,
+														Description:         "Color of the countries whose value falls in the band",
+														MarkdownDescription: "Color of the countries whose value falls in the band",
+													},
+													"from": schema.NumberAttribute{
+														Computed:            true,
+														Description:         "Lower bound of the color band, on the raw query value before the unit is applied. The band runs up to the next one.",
+														MarkdownDescription: "Lower bound of the color band, on the raw query value before the unit is applied. The band runs up to the next one.",
+													},
+												},
+												CustomType: GaugeColorThresholdsType{
+													ObjectType: types.ObjectType{
+														AttrTypes: GaugeColorThresholdsValue{}.AttributeTypes(ctx),
+													},
+												},
+											},
+											Computed:            true,
+											Description:         "Color bands of the diverging color scale, in any order",
+											MarkdownDescription: "Color bands of the diverging color scale, in any order",
+										},
+										"formula": schema.StringAttribute{
+											Computed:            true,
+											Description:         "Formula referencing submitted query outputs, such as `q1 + q2`. References must be within `q1` through `qN` for the submitted queries.",
+											MarkdownDescription: "Formula referencing submitted query outputs, such as `q1 + q2`. References must be within `q1` through `qN` for the submitted queries.",
+										},
+										"group_by": schema.ListNestedAttribute{
+											NestedObject: schema.NestedAttributeObject{
+												Attributes: map[string]schema.Attribute{
+													"fields": schema.ListAttribute{
+														ElementType:         types.StringType,
+														Computed:            true,
+														Description:         "Telemetry attribute names used to group aggregation results.",
+														MarkdownDescription: "Telemetry attribute names used to group aggregation results.",
+													},
+													"limit": schema.NumberAttribute{
+														Computed:            true,
+														Description:         "Maximum number of distinct values of `fields` returned for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated, not merged into an \"other\" group.",
+														MarkdownDescription: "Maximum number of distinct values of `fields` returned for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated, not merged into an \"other\" group.",
+													},
+													"replace_null_with": schema.StringAttribute{
+														Computed:            true,
+														Description:         "Value used to group documents that have no value for a grouped field.",
+														MarkdownDescription: "Value used to group documents that have no value for a grouped field.",
+													},
+													"sort_order": schema.StringAttribute{
+														Computed:            true,
+														Description:         "Sort direction: ascending or descending.",
+														MarkdownDescription: "Sort direction: ascending or descending.",
+													},
+												},
+												CustomType: BarGroupByType{
+													ObjectType: types.ObjectType{
+														AttrTypes: BarGroupByValue{}.AttributeTypes(ctx),
+													},
+												},
+											},
+											Computed:            true,
+											Description:         "Nested grouping levels applied to the results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values.",
+											MarkdownDescription: "Nested grouping levels applied to the results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values.",
+										},
+										"has_infinite_scroll": schema.BoolAttribute{
+											Computed:            true,
+											Description:         "Repeats the flat map horizontally, so it scrolls without end. Ignored on the globe. Defaults to false.",
+											MarkdownDescription: "Repeats the flat map horizontally, so it scrolls without end. Ignored on the globe. Defaults to false.",
+										},
+										"initial_view": schema.StringAttribute{
+											Computed:            true,
+											Description:         "Area the map opens on: the whole world, the area of the data, or a continent. Defaults to `world`.",
+											MarkdownDescription: "Area the map opens on: the whole world, the area of the data, or a continent. Defaults to `world`.",
+										},
+										"location": schema.StringAttribute{
+											Computed:            true,
+											Description:         "`country` colors each country, from `geo.country.iso_code`. `coordinates` places each location, from `geo.location.lat` and `geo.location.lon`. Defaults to `country`.",
+											MarkdownDescription: "`country` colors each country, from `geo.country.iso_code`. `coordinates` places each location, from `geo.location.lat` and `geo.location.lon`. Defaults to `country`.",
+										},
+										"palette": schema.StringAttribute{
+											Computed:            true,
+											Description:         "Color palette of the sequential color scale",
+											MarkdownDescription: "Color palette of the sequential color scale",
+										},
+										"projection": schema.StringAttribute{
+											Computed:            true,
+											Description:         "Draws the countries on a flat map or on a globe. Defaults to `flat`.",
+											MarkdownDescription: "Draws the countries on a flat map or on a globe. Defaults to `flat`.",
+										},
+										"queries": schema.ListNestedAttribute{
+											NestedObject: schema.NestedAttributeObject{
+												Attributes: map[string]schema.Attribute{
+													"aggregate": schema.SingleNestedAttribute{
+														Attributes: map[string]schema.Attribute{
+															"average": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"field": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "Attribute containing the values to aggregate",
+																		MarkdownDescription: "Attribute containing the values to aggregate",
+																	},
+																},
+																CustomType: BarQueriesAggregateAverageType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed: true,
+															},
+															"count": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"field": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "Attribute containing the values to aggregate",
+																		MarkdownDescription: "Attribute containing the values to aggregate",
+																	},
+																},
+																CustomType: BarQueriesAggregateAverageType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed: true,
+															},
+															"max": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"field": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "Attribute containing the values to aggregate",
+																		MarkdownDescription: "Attribute containing the values to aggregate",
+																	},
+																},
+																CustomType: BarQueriesAggregateAverageType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed: true,
+															},
+															"min": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"field": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "Attribute containing the values to aggregate",
+																		MarkdownDescription: "Attribute containing the values to aggregate",
+																	},
+																},
+																CustomType: BarQueriesAggregateAverageType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed: true,
+															},
+															"percentile": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"field": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "Attribute containing the values to aggregate",
+																		MarkdownDescription: "Attribute containing the values to aggregate",
+																	},
+																	"percentile": schema.NumberAttribute{
+																		Computed:            true,
+																		Description:         "Percentile to compute for the selected field.",
+																		MarkdownDescription: "Percentile to compute for the selected field.",
+																	},
+																},
+																CustomType: BarQueriesAggregatePercentileType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesAggregatePercentileValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed: true,
+															},
+															"sum": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"field": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "Attribute containing the values to aggregate",
+																		MarkdownDescription: "Attribute containing the values to aggregate",
+																	},
+																},
+																CustomType: BarQueriesAggregateAverageType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed: true,
+															},
+															"unique_count": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"field": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "Attribute containing the values to aggregate",
+																		MarkdownDescription: "Attribute containing the values to aggregate",
+																	},
+																},
+																CustomType: BarQueriesAggregateAverageType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesAggregateAverageValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed: true,
+															},
+														},
+														CustomType: BarQueriesAggregateType{
+															ObjectType: types.ObjectType{
+																AttrTypes: BarQueriesAggregateValue{}.AttributeTypes(ctx),
+															},
+														},
+														Computed:            true,
+														Description:         "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+														MarkdownDescription: "Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`.",
+													},
+													"fill": schema.SingleNestedAttribute{
+														Attributes: map[string]schema.Attribute{
+															"mode": schema.SingleNestedAttribute{
+																Attributes: map[string]schema.Attribute{
+																	"type": schema.StringAttribute{
+																		Computed:            true,
+																		Description:         "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																		MarkdownDescription: "`zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.",
+																	},
+																},
+																CustomType: BarQueriesFillModeType{
+																	ObjectType: types.ObjectType{
+																		AttrTypes: BarQueriesFillModeValue{}.AttributeTypes(ctx),
+																	},
+																},
+																Computed:            true,
+																Description:         "How missing aggregation points should be filled.",
+																MarkdownDescription: "How missing aggregation points should be filled.",
+															},
+														},
+														CustomType: BarQueriesFillType{
+															ObjectType: types.ObjectType{
+																AttrTypes: BarQueriesFillValue{}.AttributeTypes(ctx),
+															},
+														},
+														Computed:            true,
+														Description:         "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+														MarkdownDescription: "Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null.",
+													},
+													"filter": schema.StringAttribute{
+														Computed:            true,
+														Description:         "Filter to apply to the aggregation",
+														MarkdownDescription: "Filter to apply to the aggregation",
+													},
+													"functions": schema.ListNestedAttribute{
+														NestedObject: schema.NestedAttributeObject{
+															Attributes: map[string]schema.Attribute{
+																"base": schema.Int64Attribute{
+																	Computed:            true,
+																	Description:         "The base of the logarithm",
+																	MarkdownDescription: "The base of the logarithm",
+																},
+																"exponent": schema.Int64Attribute{
+																	Computed:            true,
+																	Description:         "The exponent to raise values to",
+																	MarkdownDescription: "The exponent to raise values to",
+																},
+																"seconds": schema.Int64Attribute{
+																	Computed:            true,
+																	Description:         "Number of seconds to offset",
+																	MarkdownDescription: "Number of seconds to offset",
+																},
+																"type": schema.StringAttribute{
+																	Computed: true,
+																},
+															},
+															CustomType: BarQueriesFunctionsType{
+																ObjectType: types.ObjectType{
+																	AttrTypes: BarQueriesFunctionsValue{}.AttributeTypes(ctx),
+																},
+															},
+														},
+														Computed:            true,
+														Description:         "Post-processing functions applied to aggregation results",
+														MarkdownDescription: "Post-processing functions applied to aggregation results",
+													},
+													"metric_kind": schema.StringAttribute{
+														Computed:            true,
+														Description:         "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+														MarkdownDescription: "Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.",
+													},
+													"time_aggregate": schema.StringAttribute{
+														Computed:            true,
+														Description:         "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+														MarkdownDescription: "Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.",
+													},
+												},
+												CustomType: BarQueriesType{
+													ObjectType: types.ObjectType{
+														AttrTypes: BarQueriesValue{}.AttributeTypes(ctx),
+													},
+												},
+											},
+											Computed:            true,
+											Description:         "Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order.",
+											MarkdownDescription: "Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order.",
+										},
+										"should_show_country_names": schema.BoolAttribute{
+											Computed:            true,
+											Description:         "Shows the country names on the map. Defaults to true.",
+											MarkdownDescription: "Shows the country names on the map. Defaults to true.",
+										},
+										"should_show_grid": schema.BoolAttribute{
+											Computed:            true,
+											Description:         "Shows the graticule and the poles. Defaults to false.",
+											MarkdownDescription: "Shows the graticule and the poles. Defaults to false.",
+										},
+										"source": schema.StringAttribute{
+											Computed:            true,
+											Description:         "Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.",
+											MarkdownDescription: "Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.",
+										},
+										"visible_series": schema.ListAttribute{
+											ElementType:         types.BoolType,
+											Computed:            true,
+											Description:         "Flags indicating whether each query or formula series is visible",
+											MarkdownDescription: "Flags indicating whether each query or formula series is visible",
+										},
+									},
+									CustomType: GeomapType{
+										ObjectType: types.ObjectType{
+											AttrTypes: GeomapValue{}.AttributeTypes(ctx),
+										},
+									},
+									Computed: true,
+								},
 								"group": schema.SingleNestedAttribute{
 									Attributes: map[string]schema.Attribute{
 										"group_color": schema.StringAttribute{
@@ -9075,6 +9435,24 @@ func (t VisualizationType) ValueFromObject(ctx context.Context, in basetypes.Obj
 			fmt.Sprintf(`gauge_promql expected to be basetypes.ObjectValue, was: %T`, gaugePromqlAttribute))
 	}
 
+	geomapAttribute, ok := attributes["geomap"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`geomap is missing from object`)
+
+		return nil, diags
+	}
+
+	geomapVal, ok := geomapAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`geomap expected to be basetypes.ObjectValue, was: %T`, geomapAttribute))
+	}
+
 	groupAttribute, ok := attributes["group"]
 
 	if !ok {
@@ -9519,6 +9897,7 @@ func (t VisualizationType) ValueFromObject(ctx context.Context, in basetypes.Obj
 		DistributionPromql:   distributionPromqlVal,
 		Gauge:                gaugeVal,
 		GaugePromql:          gaugePromqlVal,
+		Geomap:               geomapVal,
 		Group:                groupVal,
 		Heatmap:              heatmapVal,
 		HeatmapPromql:        heatmapPromqlVal,
@@ -9736,6 +10115,24 @@ func NewVisualizationValue(attributeTypes map[string]attr.Type, attributes map[s
 			fmt.Sprintf(`gauge_promql expected to be basetypes.ObjectValue, was: %T`, gaugePromqlAttribute))
 	}
 
+	geomapAttribute, ok := attributes["geomap"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`geomap is missing from object`)
+
+		return NewVisualizationValueUnknown(), diags
+	}
+
+	geomapVal, ok := geomapAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`geomap expected to be basetypes.ObjectValue, was: %T`, geomapAttribute))
+	}
+
 	groupAttribute, ok := attributes["group"]
 
 	if !ok {
@@ -10180,6 +10577,7 @@ func NewVisualizationValue(attributeTypes map[string]attr.Type, attributes map[s
 		DistributionPromql:   distributionPromqlVal,
 		Gauge:                gaugeVal,
 		GaugePromql:          gaugePromqlVal,
+		Geomap:               geomapVal,
 		Group:                groupVal,
 		Heatmap:              heatmapVal,
 		HeatmapPromql:        heatmapPromqlVal,
@@ -10283,6 +10681,7 @@ type VisualizationValue struct {
 	DistributionPromql   basetypes.ObjectValue `tfsdk:"distribution_promql"`
 	Gauge                basetypes.ObjectValue `tfsdk:"gauge"`
 	GaugePromql          basetypes.ObjectValue `tfsdk:"gauge_promql"`
+	Geomap               basetypes.ObjectValue `tfsdk:"geomap"`
 	Group                basetypes.ObjectValue `tfsdk:"group"`
 	Heatmap              basetypes.ObjectValue `tfsdk:"heatmap"`
 	HeatmapPromql        basetypes.ObjectValue `tfsdk:"heatmap_promql"`
@@ -10311,7 +10710,7 @@ type VisualizationValue struct {
 }
 
 func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 31)
+	attrTypes := make(map[string]tftypes.Type, 32)
 
 	var val tftypes.Value
 	var err error
@@ -10336,6 +10735,9 @@ func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 	}.TerraformType(ctx)
 	attrTypes["gauge_promql"] = basetypes.ObjectType{
 		AttrTypes: GaugePromqlValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["geomap"] = basetypes.ObjectType{
+		AttrTypes: GeomapValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["group"] = basetypes.ObjectType{
 		AttrTypes: GroupValue{}.AttributeTypes(ctx),
@@ -10414,7 +10816,7 @@ func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 31)
+		vals := make(map[string]tftypes.Value, 32)
 
 		val, err = v.Bar.ToTerraformValue(ctx)
 
@@ -10471,6 +10873,14 @@ func (v VisualizationValue) ToTerraformValue(ctx context.Context) (tftypes.Value
 		}
 
 		vals["gauge_promql"] = val
+
+		val, err = v.Geomap.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["geomap"] = val
 
 		val, err = v.Group.ToTerraformValue(ctx)
 
@@ -10837,6 +11247,27 @@ func (v VisualizationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 		gaugePromql = types.ObjectValueMust(
 			GaugePromqlValue{}.AttributeTypes(ctx),
 			v.GaugePromql.Attributes(),
+		)
+	}
+
+	var geomap basetypes.ObjectValue
+
+	if v.Geomap.IsNull() {
+		geomap = types.ObjectNull(
+			GeomapValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Geomap.IsUnknown() {
+		geomap = types.ObjectUnknown(
+			GeomapValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Geomap.IsNull() && !v.Geomap.IsUnknown() {
+		geomap = types.ObjectValueMust(
+			GeomapValue{}.AttributeTypes(ctx),
+			v.Geomap.Attributes(),
 		)
 	}
 
@@ -11366,6 +11797,9 @@ func (v VisualizationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 		"gauge_promql": basetypes.ObjectType{
 			AttrTypes: GaugePromqlValue{}.AttributeTypes(ctx),
 		},
+		"geomap": basetypes.ObjectType{
+			AttrTypes: GeomapValue{}.AttributeTypes(ctx),
+		},
 		"group": basetypes.ObjectType{
 			AttrTypes: GroupValue{}.AttributeTypes(ctx),
 		},
@@ -11458,6 +11892,7 @@ func (v VisualizationValue) ToObjectValue(ctx context.Context) (basetypes.Object
 			"distribution_promql":    distributionPromql,
 			"gauge":                  gauge,
 			"gauge_promql":           gaugePromql,
+			"geomap":                 geomap,
 			"group":                  group,
 			"heatmap":                heatmap,
 			"heatmap_promql":         heatmapPromql,
@@ -11527,6 +11962,10 @@ func (v VisualizationValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.GaugePromql.Equal(other.GaugePromql) {
+		return false
+	}
+
+	if !v.Geomap.Equal(other.Geomap) {
 		return false
 	}
 
@@ -11659,6 +12098,9 @@ func (v VisualizationValue) AttributeTypes(ctx context.Context) map[string]attr.
 		},
 		"gauge_promql": basetypes.ObjectType{
 			AttrTypes: GaugePromqlValue{}.AttributeTypes(ctx),
+		},
+		"geomap": basetypes.ObjectType{
+			AttrTypes: GeomapValue{}.AttributeTypes(ctx),
 		},
 		"group": basetypes.ObjectType{
 			AttrTypes: GroupValue{}.AttributeTypes(ctx),
@@ -28106,6 +28548,1280 @@ func (v GaugePromqlValue) AttributeTypes(ctx context.Context) map[string]attr.Ty
 		"precision": basetypes.StringType{},
 		"queries": basetypes.ListType{
 			ElemType: types.StringType,
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = GeomapType{}
+
+type GeomapType struct {
+	basetypes.ObjectType
+}
+
+func (t GeomapType) Equal(o attr.Type) bool {
+	other, ok := o.(GeomapType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t GeomapType) String() string {
+	return "GeomapType"
+}
+
+func (t GeomapType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	aliasesAttribute, ok := attributes["aliases"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`aliases is missing from object`)
+
+		return nil, diags
+	}
+
+	aliasesVal, ok := aliasesAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`aliases expected to be basetypes.ObjectValue, was: %T`, aliasesAttribute))
+	}
+
+	colorModeAttribute, ok := attributes["color_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`color_mode is missing from object`)
+
+		return nil, diags
+	}
+
+	colorModeVal, ok := colorModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`color_mode expected to be basetypes.StringValue, was: %T`, colorModeAttribute))
+	}
+
+	colorThresholdsAttribute, ok := attributes["color_thresholds"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`color_thresholds is missing from object`)
+
+		return nil, diags
+	}
+
+	colorThresholdsVal, ok := colorThresholdsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`color_thresholds expected to be basetypes.ListValue, was: %T`, colorThresholdsAttribute))
+	}
+
+	formulaAttribute, ok := attributes["formula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`formula is missing from object`)
+
+		return nil, diags
+	}
+
+	formulaVal, ok := formulaAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`formula expected to be basetypes.StringValue, was: %T`, formulaAttribute))
+	}
+
+	groupByAttribute, ok := attributes["group_by"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`group_by is missing from object`)
+
+		return nil, diags
+	}
+
+	groupByVal, ok := groupByAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`group_by expected to be basetypes.ListValue, was: %T`, groupByAttribute))
+	}
+
+	hasInfiniteScrollAttribute, ok := attributes["has_infinite_scroll"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`has_infinite_scroll is missing from object`)
+
+		return nil, diags
+	}
+
+	hasInfiniteScrollVal, ok := hasInfiniteScrollAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`has_infinite_scroll expected to be basetypes.BoolValue, was: %T`, hasInfiniteScrollAttribute))
+	}
+
+	initialViewAttribute, ok := attributes["initial_view"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`initial_view is missing from object`)
+
+		return nil, diags
+	}
+
+	initialViewVal, ok := initialViewAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`initial_view expected to be basetypes.StringValue, was: %T`, initialViewAttribute))
+	}
+
+	locationAttribute, ok := attributes["location"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`location is missing from object`)
+
+		return nil, diags
+	}
+
+	locationVal, ok := locationAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`location expected to be basetypes.StringValue, was: %T`, locationAttribute))
+	}
+
+	paletteAttribute, ok := attributes["palette"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`palette is missing from object`)
+
+		return nil, diags
+	}
+
+	paletteVal, ok := paletteAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`palette expected to be basetypes.StringValue, was: %T`, paletteAttribute))
+	}
+
+	projectionAttribute, ok := attributes["projection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`projection is missing from object`)
+
+		return nil, diags
+	}
+
+	projectionVal, ok := projectionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`projection expected to be basetypes.StringValue, was: %T`, projectionAttribute))
+	}
+
+	queriesAttribute, ok := attributes["queries"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`queries is missing from object`)
+
+		return nil, diags
+	}
+
+	queriesVal, ok := queriesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`queries expected to be basetypes.ListValue, was: %T`, queriesAttribute))
+	}
+
+	shouldShowCountryNamesAttribute, ok := attributes["should_show_country_names"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`should_show_country_names is missing from object`)
+
+		return nil, diags
+	}
+
+	shouldShowCountryNamesVal, ok := shouldShowCountryNamesAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`should_show_country_names expected to be basetypes.BoolValue, was: %T`, shouldShowCountryNamesAttribute))
+	}
+
+	shouldShowGridAttribute, ok := attributes["should_show_grid"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`should_show_grid is missing from object`)
+
+		return nil, diags
+	}
+
+	shouldShowGridVal, ok := shouldShowGridAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`should_show_grid expected to be basetypes.BoolValue, was: %T`, shouldShowGridAttribute))
+	}
+
+	sourceAttribute, ok := attributes["source"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`source is missing from object`)
+
+		return nil, diags
+	}
+
+	sourceVal, ok := sourceAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`source expected to be basetypes.StringValue, was: %T`, sourceAttribute))
+	}
+
+	visibleSeriesAttribute, ok := attributes["visible_series"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`visible_series is missing from object`)
+
+		return nil, diags
+	}
+
+	visibleSeriesVal, ok := visibleSeriesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`visible_series expected to be basetypes.ListValue, was: %T`, visibleSeriesAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return GeomapValue{
+		Aliases:                aliasesVal,
+		ColorMode:              colorModeVal,
+		ColorThresholds:        colorThresholdsVal,
+		Formula:                formulaVal,
+		GroupBy:                groupByVal,
+		HasInfiniteScroll:      hasInfiniteScrollVal,
+		InitialView:            initialViewVal,
+		Location:               locationVal,
+		Palette:                paletteVal,
+		Projection:             projectionVal,
+		Queries:                queriesVal,
+		ShouldShowCountryNames: shouldShowCountryNamesVal,
+		ShouldShowGrid:         shouldShowGridVal,
+		Source:                 sourceVal,
+		VisibleSeries:          visibleSeriesVal,
+		state:                  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewGeomapValueNull() GeomapValue {
+	return GeomapValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewGeomapValueUnknown() GeomapValue {
+	return GeomapValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewGeomapValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (GeomapValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing GeomapValue Attribute Value",
+				"While creating a GeomapValue value, a missing attribute value was detected. "+
+					"A GeomapValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("GeomapValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid GeomapValue Attribute Type",
+				"While creating a GeomapValue value, an invalid attribute value was detected. "+
+					"A GeomapValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("GeomapValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("GeomapValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra GeomapValue Attribute Value",
+				"While creating a GeomapValue value, an extra attribute value was detected. "+
+					"A GeomapValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra GeomapValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewGeomapValueUnknown(), diags
+	}
+
+	aliasesAttribute, ok := attributes["aliases"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`aliases is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	aliasesVal, ok := aliasesAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`aliases expected to be basetypes.ObjectValue, was: %T`, aliasesAttribute))
+	}
+
+	colorModeAttribute, ok := attributes["color_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`color_mode is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	colorModeVal, ok := colorModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`color_mode expected to be basetypes.StringValue, was: %T`, colorModeAttribute))
+	}
+
+	colorThresholdsAttribute, ok := attributes["color_thresholds"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`color_thresholds is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	colorThresholdsVal, ok := colorThresholdsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`color_thresholds expected to be basetypes.ListValue, was: %T`, colorThresholdsAttribute))
+	}
+
+	formulaAttribute, ok := attributes["formula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`formula is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	formulaVal, ok := formulaAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`formula expected to be basetypes.StringValue, was: %T`, formulaAttribute))
+	}
+
+	groupByAttribute, ok := attributes["group_by"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`group_by is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	groupByVal, ok := groupByAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`group_by expected to be basetypes.ListValue, was: %T`, groupByAttribute))
+	}
+
+	hasInfiniteScrollAttribute, ok := attributes["has_infinite_scroll"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`has_infinite_scroll is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	hasInfiniteScrollVal, ok := hasInfiniteScrollAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`has_infinite_scroll expected to be basetypes.BoolValue, was: %T`, hasInfiniteScrollAttribute))
+	}
+
+	initialViewAttribute, ok := attributes["initial_view"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`initial_view is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	initialViewVal, ok := initialViewAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`initial_view expected to be basetypes.StringValue, was: %T`, initialViewAttribute))
+	}
+
+	locationAttribute, ok := attributes["location"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`location is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	locationVal, ok := locationAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`location expected to be basetypes.StringValue, was: %T`, locationAttribute))
+	}
+
+	paletteAttribute, ok := attributes["palette"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`palette is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	paletteVal, ok := paletteAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`palette expected to be basetypes.StringValue, was: %T`, paletteAttribute))
+	}
+
+	projectionAttribute, ok := attributes["projection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`projection is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	projectionVal, ok := projectionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`projection expected to be basetypes.StringValue, was: %T`, projectionAttribute))
+	}
+
+	queriesAttribute, ok := attributes["queries"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`queries is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	queriesVal, ok := queriesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`queries expected to be basetypes.ListValue, was: %T`, queriesAttribute))
+	}
+
+	shouldShowCountryNamesAttribute, ok := attributes["should_show_country_names"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`should_show_country_names is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	shouldShowCountryNamesVal, ok := shouldShowCountryNamesAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`should_show_country_names expected to be basetypes.BoolValue, was: %T`, shouldShowCountryNamesAttribute))
+	}
+
+	shouldShowGridAttribute, ok := attributes["should_show_grid"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`should_show_grid is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	shouldShowGridVal, ok := shouldShowGridAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`should_show_grid expected to be basetypes.BoolValue, was: %T`, shouldShowGridAttribute))
+	}
+
+	sourceAttribute, ok := attributes["source"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`source is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	sourceVal, ok := sourceAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`source expected to be basetypes.StringValue, was: %T`, sourceAttribute))
+	}
+
+	visibleSeriesAttribute, ok := attributes["visible_series"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`visible_series is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	visibleSeriesVal, ok := visibleSeriesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`visible_series expected to be basetypes.ListValue, was: %T`, visibleSeriesAttribute))
+	}
+
+	if diags.HasError() {
+		return NewGeomapValueUnknown(), diags
+	}
+
+	return GeomapValue{
+		Aliases:                aliasesVal,
+		ColorMode:              colorModeVal,
+		ColorThresholds:        colorThresholdsVal,
+		Formula:                formulaVal,
+		GroupBy:                groupByVal,
+		HasInfiniteScroll:      hasInfiniteScrollVal,
+		InitialView:            initialViewVal,
+		Location:               locationVal,
+		Palette:                paletteVal,
+		Projection:             projectionVal,
+		Queries:                queriesVal,
+		ShouldShowCountryNames: shouldShowCountryNamesVal,
+		ShouldShowGrid:         shouldShowGridVal,
+		Source:                 sourceVal,
+		VisibleSeries:          visibleSeriesVal,
+		state:                  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewGeomapValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) GeomapValue {
+	object, diags := NewGeomapValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewGeomapValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t GeomapType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewGeomapValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewGeomapValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewGeomapValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewGeomapValueMust(GeomapValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t GeomapType) ValueType(ctx context.Context) attr.Value {
+	return GeomapValue{}
+}
+
+var _ basetypes.ObjectValuable = GeomapValue{}
+
+type GeomapValue struct {
+	Aliases                basetypes.ObjectValue `tfsdk:"aliases"`
+	ColorMode              basetypes.StringValue `tfsdk:"color_mode"`
+	ColorThresholds        basetypes.ListValue   `tfsdk:"color_thresholds"`
+	Formula                basetypes.StringValue `tfsdk:"formula"`
+	GroupBy                basetypes.ListValue   `tfsdk:"group_by"`
+	HasInfiniteScroll      basetypes.BoolValue   `tfsdk:"has_infinite_scroll"`
+	InitialView            basetypes.StringValue `tfsdk:"initial_view"`
+	Location               basetypes.StringValue `tfsdk:"location"`
+	Palette                basetypes.StringValue `tfsdk:"palette"`
+	Projection             basetypes.StringValue `tfsdk:"projection"`
+	Queries                basetypes.ListValue   `tfsdk:"queries"`
+	ShouldShowCountryNames basetypes.BoolValue   `tfsdk:"should_show_country_names"`
+	ShouldShowGrid         basetypes.BoolValue   `tfsdk:"should_show_grid"`
+	Source                 basetypes.StringValue `tfsdk:"source"`
+	VisibleSeries          basetypes.ListValue   `tfsdk:"visible_series"`
+	state                  attr.ValueState
+}
+
+func (v GeomapValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 15)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["aliases"] = basetypes.ObjectType{
+		AttrTypes: BarAliasesValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["color_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["color_thresholds"] = basetypes.ListType{
+		ElemType: GaugeColorThresholdsValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["formula"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["group_by"] = basetypes.ListType{
+		ElemType: BarGroupByValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["has_infinite_scroll"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["initial_view"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["location"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["palette"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["projection"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["queries"] = basetypes.ListType{
+		ElemType: BarQueriesValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["should_show_country_names"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["should_show_grid"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["source"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["visible_series"] = basetypes.ListType{
+		ElemType: types.BoolType,
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 15)
+
+		val, err = v.Aliases.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["aliases"] = val
+
+		val, err = v.ColorMode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["color_mode"] = val
+
+		val, err = v.ColorThresholds.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["color_thresholds"] = val
+
+		val, err = v.Formula.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["formula"] = val
+
+		val, err = v.GroupBy.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["group_by"] = val
+
+		val, err = v.HasInfiniteScroll.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["has_infinite_scroll"] = val
+
+		val, err = v.InitialView.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["initial_view"] = val
+
+		val, err = v.Location.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["location"] = val
+
+		val, err = v.Palette.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["palette"] = val
+
+		val, err = v.Projection.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["projection"] = val
+
+		val, err = v.Queries.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["queries"] = val
+
+		val, err = v.ShouldShowCountryNames.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["should_show_country_names"] = val
+
+		val, err = v.ShouldShowGrid.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["should_show_grid"] = val
+
+		val, err = v.Source.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["source"] = val
+
+		val, err = v.VisibleSeries.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["visible_series"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v GeomapValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v GeomapValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v GeomapValue) String() string {
+	return "GeomapValue"
+}
+
+func (v GeomapValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var aliases basetypes.ObjectValue
+
+	if v.Aliases.IsNull() {
+		aliases = types.ObjectNull(
+			BarAliasesValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Aliases.IsUnknown() {
+		aliases = types.ObjectUnknown(
+			BarAliasesValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Aliases.IsNull() && !v.Aliases.IsUnknown() {
+		aliases = types.ObjectValueMust(
+			BarAliasesValue{}.AttributeTypes(ctx),
+			v.Aliases.Attributes(),
+		)
+	}
+
+	colorThresholds := types.ListValueMust(
+		GaugeColorThresholdsType{
+			basetypes.ObjectType{
+				AttrTypes: GaugeColorThresholdsValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.ColorThresholds.Elements(),
+	)
+
+	if v.ColorThresholds.IsNull() {
+		colorThresholds = types.ListNull(
+			GaugeColorThresholdsType{
+				basetypes.ObjectType{
+					AttrTypes: GaugeColorThresholdsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.ColorThresholds.IsUnknown() {
+		colorThresholds = types.ListUnknown(
+			GaugeColorThresholdsType{
+				basetypes.ObjectType{
+					AttrTypes: GaugeColorThresholdsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	groupBy := types.ListValueMust(
+		BarGroupByType{
+			basetypes.ObjectType{
+				AttrTypes: BarGroupByValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.GroupBy.Elements(),
+	)
+
+	if v.GroupBy.IsNull() {
+		groupBy = types.ListNull(
+			BarGroupByType{
+				basetypes.ObjectType{
+					AttrTypes: BarGroupByValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.GroupBy.IsUnknown() {
+		groupBy = types.ListUnknown(
+			BarGroupByType{
+				basetypes.ObjectType{
+					AttrTypes: BarGroupByValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	queries := types.ListValueMust(
+		BarQueriesType{
+			basetypes.ObjectType{
+				AttrTypes: BarQueriesValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.Queries.Elements(),
+	)
+
+	if v.Queries.IsNull() {
+		queries = types.ListNull(
+			BarQueriesType{
+				basetypes.ObjectType{
+					AttrTypes: BarQueriesValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.Queries.IsUnknown() {
+		queries = types.ListUnknown(
+			BarQueriesType{
+				basetypes.ObjectType{
+					AttrTypes: BarQueriesValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	var visibleSeriesVal basetypes.ListValue
+	switch {
+	case v.VisibleSeries.IsUnknown():
+		visibleSeriesVal = types.ListUnknown(types.BoolType)
+	case v.VisibleSeries.IsNull():
+		visibleSeriesVal = types.ListNull(types.BoolType)
+	default:
+		var d diag.Diagnostics
+		visibleSeriesVal, d = types.ListValue(types.BoolType, v.VisibleSeries.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"aliases": basetypes.ObjectType{
+				AttrTypes: BarAliasesValue{}.AttributeTypes(ctx),
+			},
+			"color_mode": basetypes.StringType{},
+			"color_thresholds": basetypes.ListType{
+				ElemType: GaugeColorThresholdsValue{}.Type(ctx),
+			},
+			"formula": basetypes.StringType{},
+			"group_by": basetypes.ListType{
+				ElemType: BarGroupByValue{}.Type(ctx),
+			},
+			"has_infinite_scroll": basetypes.BoolType{},
+			"initial_view":        basetypes.StringType{},
+			"location":            basetypes.StringType{},
+			"palette":             basetypes.StringType{},
+			"projection":          basetypes.StringType{},
+			"queries": basetypes.ListType{
+				ElemType: BarQueriesValue{}.Type(ctx),
+			},
+			"should_show_country_names": basetypes.BoolType{},
+			"should_show_grid":          basetypes.BoolType{},
+			"source":                    basetypes.StringType{},
+			"visible_series": basetypes.ListType{
+				ElemType: types.BoolType,
+			},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"aliases": basetypes.ObjectType{
+			AttrTypes: BarAliasesValue{}.AttributeTypes(ctx),
+		},
+		"color_mode": basetypes.StringType{},
+		"color_thresholds": basetypes.ListType{
+			ElemType: GaugeColorThresholdsValue{}.Type(ctx),
+		},
+		"formula": basetypes.StringType{},
+		"group_by": basetypes.ListType{
+			ElemType: BarGroupByValue{}.Type(ctx),
+		},
+		"has_infinite_scroll": basetypes.BoolType{},
+		"initial_view":        basetypes.StringType{},
+		"location":            basetypes.StringType{},
+		"palette":             basetypes.StringType{},
+		"projection":          basetypes.StringType{},
+		"queries": basetypes.ListType{
+			ElemType: BarQueriesValue{}.Type(ctx),
+		},
+		"should_show_country_names": basetypes.BoolType{},
+		"should_show_grid":          basetypes.BoolType{},
+		"source":                    basetypes.StringType{},
+		"visible_series": basetypes.ListType{
+			ElemType: types.BoolType,
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"aliases":                   aliases,
+			"color_mode":                v.ColorMode,
+			"color_thresholds":          colorThresholds,
+			"formula":                   v.Formula,
+			"group_by":                  groupBy,
+			"has_infinite_scroll":       v.HasInfiniteScroll,
+			"initial_view":              v.InitialView,
+			"location":                  v.Location,
+			"palette":                   v.Palette,
+			"projection":                v.Projection,
+			"queries":                   queries,
+			"should_show_country_names": v.ShouldShowCountryNames,
+			"should_show_grid":          v.ShouldShowGrid,
+			"source":                    v.Source,
+			"visible_series":            visibleSeriesVal,
+		})
+
+	return objVal, diags
+}
+
+func (v GeomapValue) Equal(o attr.Value) bool {
+	other, ok := o.(GeomapValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Aliases.Equal(other.Aliases) {
+		return false
+	}
+
+	if !v.ColorMode.Equal(other.ColorMode) {
+		return false
+	}
+
+	if !v.ColorThresholds.Equal(other.ColorThresholds) {
+		return false
+	}
+
+	if !v.Formula.Equal(other.Formula) {
+		return false
+	}
+
+	if !v.GroupBy.Equal(other.GroupBy) {
+		return false
+	}
+
+	if !v.HasInfiniteScroll.Equal(other.HasInfiniteScroll) {
+		return false
+	}
+
+	if !v.InitialView.Equal(other.InitialView) {
+		return false
+	}
+
+	if !v.Location.Equal(other.Location) {
+		return false
+	}
+
+	if !v.Palette.Equal(other.Palette) {
+		return false
+	}
+
+	if !v.Projection.Equal(other.Projection) {
+		return false
+	}
+
+	if !v.Queries.Equal(other.Queries) {
+		return false
+	}
+
+	if !v.ShouldShowCountryNames.Equal(other.ShouldShowCountryNames) {
+		return false
+	}
+
+	if !v.ShouldShowGrid.Equal(other.ShouldShowGrid) {
+		return false
+	}
+
+	if !v.Source.Equal(other.Source) {
+		return false
+	}
+
+	if !v.VisibleSeries.Equal(other.VisibleSeries) {
+		return false
+	}
+
+	return true
+}
+
+func (v GeomapValue) Type(ctx context.Context) attr.Type {
+	return GeomapType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v GeomapValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"aliases": basetypes.ObjectType{
+			AttrTypes: BarAliasesValue{}.AttributeTypes(ctx),
+		},
+		"color_mode": basetypes.StringType{},
+		"color_thresholds": basetypes.ListType{
+			ElemType: GaugeColorThresholdsValue{}.Type(ctx),
+		},
+		"formula": basetypes.StringType{},
+		"group_by": basetypes.ListType{
+			ElemType: BarGroupByValue{}.Type(ctx),
+		},
+		"has_infinite_scroll": basetypes.BoolType{},
+		"initial_view":        basetypes.StringType{},
+		"location":            basetypes.StringType{},
+		"palette":             basetypes.StringType{},
+		"projection":          basetypes.StringType{},
+		"queries": basetypes.ListType{
+			ElemType: BarQueriesValue{}.Type(ctx),
+		},
+		"should_show_country_names": basetypes.BoolType{},
+		"should_show_grid":          basetypes.BoolType{},
+		"source":                    basetypes.StringType{},
+		"visible_series": basetypes.ListType{
+			ElemType: types.BoolType,
 		},
 	}
 }

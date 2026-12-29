@@ -58,8 +58,8 @@ func TagPolicyResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"should_insert_warning": schema.BoolAttribute{
 								Required:            true,
-								Description:         "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations.",
-								MarkdownDescription: "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations.",
+								Description:         "When true, Tsuga also adds a warning under `context.tag_policy_warnings` to non-compliant telemetry.",
+								MarkdownDescription: "When true, Tsuga also adds a warning under `context.tag_policy_warnings` to non-compliant telemetry.",
 							},
 						},
 						CustomType: TelemetryType{
@@ -77,7 +77,7 @@ func TagPolicyResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types.",
 								MarkdownDescription: "Tsuga-managed asset types covered by the policy. An empty array means all supported asset types.",
 								Validators: []validator.List{
-									listvalidator.ValueStringsAre(stringvalidator.OneOf("ingestion-api-key", "operation-api-key", "rum-public-token", "dashboard", "log-route", "metric-route", "monitor", "notification-rule", "notification-silence", "rum-route", "slo", "span-route")),
+									listvalidator.ValueStringsAre(stringvalidator.OneOf("ingestion-api-key", "operation-api-key", "rum-public-token", "dashboard", "log-route", "metric-route", "monitor", "notification-rule", "notification-silence", "rum-route", "slo", "span-route", "synthetic-test")),
 								},
 							},
 						},

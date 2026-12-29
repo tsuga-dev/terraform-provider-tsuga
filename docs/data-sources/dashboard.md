@@ -79,6 +79,7 @@ Read-Only:
 - `distribution_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--distribution_promql))
 - `gauge` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--gauge))
 - `gauge_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--gauge_promql))
+- `geomap` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap))
 - `group` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--group))
 - `heatmap` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap))
 - `heatmap_promql` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--heatmap_promql))
@@ -1026,6 +1027,168 @@ Read-Only:
 - `base` (Number) Display base for byte units. 1000 (default) shows B, KB, MB, ... and 1024 converts the value to bytes and shows it in B, KiB, MiB, ... Bit units ignore it: they always display in base 2.
 - `type` (String)
 - `unit` (String) Text label describing the custom unit
+
+
+
+<a id="nestedatt--graphs--visualization--geomap"></a>
+### Nested Schema for `graphs.visualization.geomap`
+
+Read-Only:
+
+- `aliases` (Attributes) Display names used for the formula series and the individual query series instead of auto-generated labels. (see [below for nested schema](#nestedatt--graphs--visualization--geomap--aliases))
+- `color_mode` (String) `sequential` colors the countries along `palette`, from the lowest value to the highest. `diverging` colors them by `colorThresholds`. Defaults to `sequential`.
+- `color_thresholds` (Attributes List) Color bands of the diverging color scale, in any order (see [below for nested schema](#nestedatt--graphs--visualization--geomap--color_thresholds))
+- `formula` (String) Formula referencing submitted query outputs, such as `q1 + q2`. References must be within `q1` through `qN` for the submitted queries.
+- `group_by` (Attributes List) Nested grouping levels applied to the results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values. (see [below for nested schema](#nestedatt--graphs--visualization--geomap--group_by))
+- `has_infinite_scroll` (Boolean) Repeats the flat map horizontally, so it scrolls without end. Ignored on the globe. Defaults to false.
+- `initial_view` (String) Area the map opens on: the whole world, the area of the data, or a continent. Defaults to `world`.
+- `location` (String) `country` colors each country, from `geo.country.iso_code`. `coordinates` places each location, from `geo.location.lat` and `geo.location.lon`. Defaults to `country`.
+- `palette` (String) Color palette of the sequential color scale
+- `projection` (String) Draws the countries on a flat map or on a globe. Defaults to `flat`.
+- `queries` (Attributes List) Aggregations that may be combined together in the same query. Each item is referenced from `formula` as q1, q2, and so on, in submission order. (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries))
+- `should_show_country_names` (Boolean) Shows the country names on the map. Defaults to true.
+- `should_show_grid` (Boolean) Shows the graticule and the poles. Defaults to false.
+- `source` (String) Telemetry source queried by this aggregation: `logs`, `metrics`, `traces`, or `rum`.
+- `visible_series` (List of Boolean) Flags indicating whether each query or formula series is visible
+
+<a id="nestedatt--graphs--visualization--geomap--aliases"></a>
+### Nested Schema for `graphs.visualization.geomap.aliases`
+
+Read-Only:
+
+- `formula` (String) Optional alias for formula (only used for display in the UI)
+- `queries` (Map of String) Display names for individual query series, keyed by the zero-based query index as a string.
+
+
+<a id="nestedatt--graphs--visualization--geomap--color_thresholds"></a>
+### Nested Schema for `graphs.visualization.geomap.color_thresholds`
+
+Read-Only:
+
+- `color` (String) Color of the countries whose value falls in the band
+- `from` (Number) Lower bound of the color band, on the raw query value before the unit is applied. The band runs up to the next one.
+
+
+<a id="nestedatt--graphs--visualization--geomap--group_by"></a>
+### Nested Schema for `graphs.visualization.geomap.group_by`
+
+Read-Only:
+
+- `fields` (List of String) Telemetry attribute names used to group aggregation results.
+- `limit` (Number) Maximum number of distinct values of `fields` returned for this grouping level, ranked by aggregate value. Groups beyond the limit are truncated, not merged into an "other" group.
+- `replace_null_with` (String) Value used to group documents that have no value for a grouped field.
+- `sort_order` (String) Sort direction: ascending or descending.
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries"></a>
+### Nested Schema for `graphs.visualization.geomap.queries`
+
+Read-Only:
+
+- `aggregate` (Attributes) Aggregation operation for this query. Required for every query; `field` is required by all aggregate types except `count`, which needs it only when `dataSource` is `metrics`. (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate))
+- `fill` (Attributes) Missing-point fill behavior for aggregation results. Optional; omit to keep missing points null. (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--fill))
+- `filter` (String) Filter to apply to the aggregation
+- `functions` (Attributes List) Post-processing functions applied to aggregation results (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--functions))
+- `metric_kind` (String) Variant of the metric in `aggregate.field` to query, for metric names reported under several kinds (for instance both cumulative and delta). When omitted, Tsuga picks one variant by type and temporality precedence.
+- `time_aggregate` (String) Per-series rollup applied within each time bucket before the cross-series aggregate. Use it on metric queries when `aggregate.type` is `sum` and no `rate`, `increase`, or `last` function is present. When omitted, Tsuga derives the rollup from the metric type.
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate`
+
+Read-Only:
+
+- `average` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate--average))
+- `count` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate--count))
+- `max` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate--max))
+- `min` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate--min))
+- `percentile` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate--percentile))
+- `sum` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate--sum))
+- `unique_count` (Attributes) (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--aggregate--unique_count))
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate--average"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate.average`
+
+Read-Only:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate--count"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate.count`
+
+Read-Only:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate--max"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate.max`
+
+Read-Only:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate--min"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate.min`
+
+Read-Only:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate--percentile"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate.percentile`
+
+Read-Only:
+
+- `field` (String) Attribute containing the values to aggregate
+- `percentile` (Number) Percentile to compute for the selected field.
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate--sum"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate.sum`
+
+Read-Only:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--aggregate--unique_count"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.aggregate.unique_count`
+
+Read-Only:
+
+- `field` (String) Attribute containing the values to aggregate
+
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--fill"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.fill`
+
+Read-Only:
+
+- `mode` (Attributes) How missing aggregation points should be filled. (see [below for nested schema](#nestedatt--graphs--visualization--geomap--queries--fill--mode))
+
+<a id="nestedatt--graphs--visualization--geomap--queries--fill--mode"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.fill.mode`
+
+Read-Only:
+
+- `type` (String) `zero` fills missing points with zero. `null` keeps missing points null. The query engine applies the fill to `count` and `sum` aggregates only. In a `timeseries` or `heatmap` result on a data source other than `metrics`, a `count` or `sum` without a `rate`, `per-second`, `per-minute` or `per-hour` function fills with zero in either mode.
+
+
+
+<a id="nestedatt--graphs--visualization--geomap--queries--functions"></a>
+### Nested Schema for `graphs.visualization.geomap.queries.functions`
+
+Read-Only:
+
+- `base` (Number) The base of the logarithm
+- `exponent` (Number) The exponent to raise values to
+- `seconds` (Number) Number of seconds to offset
+- `type` (String)
+
 
 
 

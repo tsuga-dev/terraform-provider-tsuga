@@ -193,7 +193,7 @@ func SpanRouteResourceSchema(ctx context.Context) schema.Schema {
 													Description:         "Mathematical formula evaluated to populate the target attribute",
 													MarkdownDescription: "Mathematical formula evaluated to populate the target attribute",
 													Validators: []validator.String{
-														stringvalidator.LengthBetween(1, 50000),
+														stringvalidator.LengthBetween(1, 250),
 													},
 												},
 												"override_target": schema.BoolAttribute{
@@ -808,7 +808,7 @@ func SpanRouteResourceSchema(ctx context.Context) schema.Schema {
 																							Description:         "Mathematical formula evaluated to populate the target attribute",
 																							MarkdownDescription: "Mathematical formula evaluated to populate the target attribute",
 																							Validators: []validator.String{
-																								stringvalidator.LengthBetween(1, 50000),
+																								stringvalidator.LengthBetween(1, 250),
 																							},
 																						},
 																						"override_target": schema.BoolAttribute{
@@ -1423,7 +1423,7 @@ func SpanRouteResourceSchema(ctx context.Context) schema.Schema {
 																																	Description:         "Mathematical formula evaluated to populate the target attribute",
 																																	MarkdownDescription: "Mathematical formula evaluated to populate the target attribute",
 																																	Validators: []validator.String{
-																																		stringvalidator.LengthBetween(1, 50000),
+																																		stringvalidator.LengthBetween(1, 250),
 																																	},
 																																},
 																																"override_target": schema.BoolAttribute{
@@ -2038,7 +2038,7 @@ func SpanRouteResourceSchema(ctx context.Context) schema.Schema {
 																																											Description:         "Mathematical formula evaluated to populate the target attribute",
 																																											MarkdownDescription: "Mathematical formula evaluated to populate the target attribute",
 																																											Validators: []validator.String{
-																																												stringvalidator.LengthBetween(1, 50000),
+																																												stringvalidator.LengthBetween(1, 250),
 																																											},
 																																										},
 																																										"override_target": schema.BoolAttribute{
@@ -2653,7 +2653,7 @@ func SpanRouteResourceSchema(ctx context.Context) schema.Schema {
 																																																					Description:         "Mathematical formula evaluated to populate the target attribute",
 																																																					MarkdownDescription: "Mathematical formula evaluated to populate the target attribute",
 																																																					Validators: []validator.String{
-																																																						stringvalidator.LengthBetween(1, 50000),
+																																																						stringvalidator.LengthBetween(1, 250),
 																																																					},
 																																																				},
 																																																				"override_target": schema.BoolAttribute{

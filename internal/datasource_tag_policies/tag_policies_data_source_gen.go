@@ -44,8 +44,8 @@ func TagPoliciesDataSourceSchema(ctx context.Context) schema.Schema {
 										},
 										"should_insert_warning": schema.BoolAttribute{
 											Computed:            true,
-											Description:         "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations.",
-											MarkdownDescription: "When true, Tsuga annotates non-compliant telemetry with tag policy warnings instead of only measuring violations.",
+											Description:         "When true, Tsuga also adds a warning under `context.tag_policy_warnings` to non-compliant telemetry.",
+											MarkdownDescription: "When true, Tsuga also adds a warning under `context.tag_policy_warnings` to non-compliant telemetry.",
 										},
 									},
 									CustomType: TelemetryType{
