@@ -37,7 +37,7 @@ description: |-
 
 Read-Only:
 
-- `message` (String) Text added to the alert notifications as written: monitor template variables do not apply to it.
+- `message` (String) Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`.
 - `min_number_of_failing_locations` (Number) The test alerts once at least this many of its locations are failing.
 - `number_of_consecutive_failures` (Number) Number of consecutive failed runs after which a location counts as failing.
 - `priority` (Number) Priority of the test's alerts, from 1 through 5, where 1 is highest priority.

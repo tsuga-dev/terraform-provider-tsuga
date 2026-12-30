@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261229.47.0+9a3aa6f",
+    "version": "20261230.39.0+b71afdd",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -5040,7 +5040,8 @@
           "id",
           "name",
           "owner",
-          "monitorCount"
+          "monitorCount",
+          "folderCount"
         ],
         "properties": {
           "id": {
@@ -5085,9 +5086,13 @@
           "monitorCount": {
             "type": "number",
             "description": "Number of monitors in this folder and its readable subfolders that the caller can read. Returned only by folder list responses; callers without monitor read access see 0."
+          },
+          "folderCount": {
+            "type": "number",
+            "description": "Number of folders nested directly under this folder that the caller can read."
           }
         },
-        "description": "Folder used to organize monitors into a two-level hierarchy, including the number of readable monitors in it and its readable subfolders.",
+        "description": "Monitor folder with separate counts for readable monitors and readable direct subfolders. The monitor count includes monitors in readable subfolders.",
         "examples": [
           {
             "id": "123-456-abc",
@@ -5099,7 +5104,8 @@
                 "value": "platform"
               }
             ],
-            "monitorCount": 10
+            "monitorCount": 10,
+            "folderCount": 2
           }
         ]
       },
@@ -20599,7 +20605,7 @@
               },
               "message": {
                 "type": "string",
-                "description": "Text added to the alert notifications as written: monitor template variables do not apply to it."
+                "description": "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`."
               }
             },
             "description": "When the test alerts, at which priority, and what its notifications say."
@@ -21428,7 +21434,7 @@
               },
               "message": {
                 "type": "string",
-                "description": "Text added to the alert notifications as written: monitor template variables do not apply to it."
+                "description": "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`."
               }
             },
             "description": "When the test alerts, at which priority, and what its notifications say."
@@ -57942,7 +57948,7 @@
                   },
                   "message": {
                     "type": "string",
-                    "description": "Text added to the alert notifications as written: monitor template variables do not apply to it."
+                    "description": "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`."
                   }
                 },
                 "description": "When the test alerts, at which priority, and what its notifications say."
@@ -70061,7 +70067,7 @@
         "tags": [
           "monitor-folders"
         ],
-        "description": "Lists or searches monitor folders by owning team, name or ID substring, tags or parent folder, with the number of readable monitors in each folder and its readable subfolders. Returns every folder unless `parentFolderId` is set: a folder ID selects its children, null only top-level folders. Most recently updated first unless `sort` is set.",
+        "description": "Lists or searches monitor folders by owning team, name or ID substring, tags or parent folder, with counts of readable monitors and direct subfolders. Returns every folder unless `parentFolderId` is set: a folder ID selects its children, null only top-level folders. Most recently updated first unless `sort` is set.",
         "requestBody": {
           "required": true,
           "content": {
@@ -72292,6 +72298,29 @@
                           }
                         },
                         "description": "Restrict results to resources of any of these normalized resource types"
+                      },
+                      "statuses": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 250
+                            },
+                            "maxItems": 100,
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Restrict results to resources in any of these statuses, as their cloud reports them, such as `running` for an EC2 instance. `unknown` matches resources whose cloud reports no status."
                       },
                       "tags": {
                         "type": "object",
@@ -90115,7 +90144,7 @@
                         "type": "string",
                         "minLength": 0,
                         "maxLength": 50000,
-                        "description": "Text added to the alert notifications as written: monitor template variables do not apply to it."
+                        "description": "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`."
                       }
                     },
                     "description": "When the test alerts, at which priority, and what its notifications say."
@@ -91226,7 +91255,7 @@
                         "type": "string",
                         "minLength": 0,
                         "maxLength": 50000,
-                        "description": "Text added to the alert notifications as written: monitor template variables do not apply to it."
+                        "description": "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`."
                       }
                     },
                     "description": "When the test alerts, at which priority, and what its notifications say."

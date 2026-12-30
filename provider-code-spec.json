@@ -47516,7 +47516,7 @@
                   "name": "message",
                   "string": {
                     "computed_optional_required": "computed",
-                    "description": "Text added to the alert notifications as written: monitor template variables do not apply to it."
+                    "description": "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`."
                   }
                 },
                 {
@@ -119821,7 +119821,7 @@
                   "name": "message",
                   "string": {
                     "computed_optional_required": "optional",
-                    "description": "Text added to the alert notifications as written: monitor template variables do not apply to it.",
+                    "description": "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`.",
                     "validators": [
                       {
                         "custom": {

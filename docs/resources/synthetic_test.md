@@ -130,7 +130,7 @@ Required:
 
 Optional:
 
-- `message` (String) Text added to the alert notifications as written: monitor template variables do not apply to it.
+- `message` (String) Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`.
 
 
 <a id="nestedatt--retry"></a>

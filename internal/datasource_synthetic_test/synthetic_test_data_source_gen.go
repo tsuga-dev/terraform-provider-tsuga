@@ -24,8 +24,8 @@ func SyntheticTestDataSourceSchema(ctx context.Context) schema.Schema {
 				Attributes: map[string]schema.Attribute{
 					"message": schema.StringAttribute{
 						Computed:            true,
-						Description:         "Text added to the alert notifications as written: monitor template variables do not apply to it.",
-						MarkdownDescription: "Text added to the alert notifications as written: monitor template variables do not apply to it.",
+						Description:         "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`.",
+						MarkdownDescription: "Text added to the alert notifications. It can use the template variables of the monitor messages, such as `{{ alert_title }}`.",
 					},
 					"min_number_of_failing_locations": schema.NumberAttribute{
 						Computed:            true,
