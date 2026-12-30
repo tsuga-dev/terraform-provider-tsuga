@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261229.44.0+061b7df",
+    "version": "20261229.47.0+9a3aa6f",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -1698,6 +1698,14 @@
                 "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
                 "type": "string"
               },
+              "ai-task": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "AI tasks of the key's teams. Write is required to run a task.",
+                "type": "string"
+              },
               "sandbox-configuration": {
                 "type": "string",
                 "description": "Sandbox agent configurations of the key's teams, and the sandbox agent runs launched with them.",
@@ -2203,6 +2211,14 @@
                       "write"
                     ],
                     "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
+                    "type": "string"
+                  },
+                  "ai-task": {
+                    "enum": [
+                      "read",
+                      "write"
+                    ],
+                    "description": "AI tasks of the key's teams. Write is required to run a task.",
                     "type": "string"
                   },
                   "sandbox-configuration": {
@@ -3519,7 +3535,7 @@
         "examples": [
           {
             "id": "123-456-abc",
-            "name": "Platform on-call",
+            "name": "platform-on-call",
             "description": "Edits monitors and dashboards of the platform teams.",
             "teamScope": {
               "type": "specific",
@@ -14289,14 +14305,14 @@
               "weeklySchedule": {
                 "saturday": [
                   {
-                    "startTime": "02:00",
-                    "endTime": "06:00"
+                    "startTime": "02:00:00",
+                    "endTime": "06:00:00"
                   }
                 ],
                 "sunday": [
                   {
-                    "startTime": "02:00",
-                    "endTime": "06:00"
+                    "startTime": "02:00:00",
+                    "endTime": "06:00:00"
                   }
                 ]
               },
@@ -57252,6 +57268,14 @@
                 "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
                 "type": "string"
               },
+              "ai-task": {
+                "enum": [
+                  "read",
+                  "write"
+                ],
+                "description": "AI tasks of the key's teams. Write is required to run a task.",
+                "type": "string"
+              },
               "sandbox-configuration": {
                 "type": "string",
                 "description": "Sandbox agent configurations of the key's teams, and the sandbox agent runs launched with them.",
@@ -62514,6 +62538,14 @@
                         "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
                         "type": "string"
                       },
+                      "ai-task": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "AI tasks of the key's teams. Write is required to run a task.",
+                        "type": "string"
+                      },
                       "sandbox-configuration": {
                         "type": "string",
                         "description": "Sandbox agent configurations of the key's teams, and the sandbox agent runs launched with them.",
@@ -63116,6 +63148,14 @@
                           "write"
                         ],
                         "description": "Cluster sandboxes created by the key's creator: opencode agents in the sandbox cluster.",
+                        "type": "string"
+                      },
+                      "ai-task": {
+                        "enum": [
+                          "read",
+                          "write"
+                        ],
+                        "description": "AI tasks of the key's teams. Write is required to run a task.",
                         "type": "string"
                       },
                       "sandbox-configuration": {
@@ -65930,7 +65970,7 @@
                 "description": "Custom role create or update request. Provide the role name, optional description, team scope, resource type grants, readable telemetry signals, and optional telemetry restriction."
               },
               "example": {
-                "name": "Platform on-call",
+                "name": "platform-on-call",
                 "description": "Edits monitors and dashboards of the platform teams.",
                 "teamScope": {
                   "type": "specific",
@@ -66584,7 +66624,7 @@
                 "description": "Custom role create or update request. Provide the role name, optional description, team scope, resource type grants, readable telemetry signals, and optional telemetry restriction."
               },
               "example": {
-                "name": "Platform on-call",
+                "name": "platform-on-call",
                 "description": "Edits monitors and dashboards of the platform teams.",
                 "teamScope": {
                   "type": "specific",
@@ -81527,14 +81567,14 @@
                       "weeklySchedule": {
                         "saturday": [
                           {
-                            "startTime": "02:00",
-                            "endTime": "06:00"
+                            "startTime": "02:00:00",
+                            "endTime": "06:00:00"
                           }
                         ],
                         "sunday": [
                           {
-                            "startTime": "02:00",
-                            "endTime": "06:00"
+                            "startTime": "02:00:00",
+                            "endTime": "06:00:00"
                           }
                         ]
                       },
@@ -81935,14 +81975,14 @@
                       "weeklySchedule": {
                         "saturday": [
                           {
-                            "startTime": "02:00",
-                            "endTime": "06:00"
+                            "startTime": "02:00:00",
+                            "endTime": "06:00:00"
                           }
                         ],
                         "sunday": [
                           {
-                            "startTime": "02:00",
-                            "endTime": "06:00"
+                            "startTime": "02:00:00",
+                            "endTime": "06:00:00"
                           }
                         ]
                       },
