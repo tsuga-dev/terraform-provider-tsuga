@@ -158,7 +158,7 @@ jobs:
       - name: Set up OpenTofu
         uses: opentofu/setup-opentofu@v2.0.2
         with:
-          tofu_version: "1.11.0"
+          tofu_version: "v1.13.13"
           tofu_wrapper: false
 
       - name: Validate examples with OpenTofu
