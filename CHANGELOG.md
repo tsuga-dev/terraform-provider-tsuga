@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded `github.com/oapi-codegen/runtime` from `v1.10.0` to `v1.10.1`.
+
 ## [4.10.1] - 2026-12-29
 
 ### Changed
