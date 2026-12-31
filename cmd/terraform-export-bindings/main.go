@@ -20,8 +20,12 @@ var shippedResources = []string{
 	"tsuga_notification_rule",
 	"tsuga_notification_silence",
 	"tsuga_route",
+	"tsuga_rum_route",
 	"tsuga_slo",
 	"tsuga_span_route",
+	"tsuga_synthetic_secret",
+	"tsuga_synthetic_test",
+	"tsuga_synthetic_variable",
 }
 
 func main() {
