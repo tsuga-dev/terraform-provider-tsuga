@@ -19,16 +19,11 @@ for (const name of ['resources.js', 'index.d.ts']) await copyFile(path.join(gene
 // A per-type overlay of factory.go exports through a single factory, so the linker only keeps that one resource.
 const factories = Object.entries(JSON.parse(await readFile(manifest, 'utf8')));
 const wasmDirectory = path.join(root, 'cmd', 'terraform-export-wasm');
-const jobs = [[null, null], ...factories];
 const env = {...process.env, GOOS: 'js', GOARCH: 'wasm', CGO_ENABLED: '0'};
 let next = 0;
 async function worker() {
-  while (next < jobs.length) {
-    const [type, constructor] = jobs[next++];
-    if (type === null) {
-      await run('go', ['build', '-trimpath', '-ldflags=-s -w', '-o', path.join(dist, 'terraform-export.wasm'), './cmd/terraform-export-wasm'], {cwd: root, env});
-      continue;
-    }
+  while (next < factories.length) {
+    const [type, constructor] = factories[next++];
     const source = path.join(scratch, `${type}.go`);
     const overlay = path.join(scratch, `${type}.json`);
     await writeFile(source, `//go:build js && wasm\n\npackage main\n\nimport (\n\t"context"\n\t"terraform-provider-tsuga/internal/provider"\n)\n\nfunc exportTerraform(ctx context.Context, req provider.TerraformExportRequest) (provider.TerraformExportResult, error) {\n\treturn provider.ExportTerraformResource(ctx, provider.${constructor}, req)\n}\n`);
@@ -39,7 +34,7 @@ async function worker() {
     });
   }
 }
-await Promise.all(Array.from({length: Math.min(os.availableParallelism(), jobs.length)}, worker));
+await Promise.all(Array.from({length: Math.min(os.availableParallelism(), factories.length)}, worker));
 await rm(scratch, {recursive: true, force: true});
 const goRoot = execFileSync('go', ['env', 'GOROOT'], {encoding: 'utf8'}).trim();
 const runtime = await readFile(path.join(goRoot, 'lib', 'wasm', 'wasm_exec.js'), 'utf8');

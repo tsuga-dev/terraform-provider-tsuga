@@ -36,17 +36,15 @@ async function instantiateResource(source) {
 }
 
 export function instantiateExporter(source) {
-  const perType = typeof source === 'function';
   const runtimes = new Map();
   let closed = false;
   let shutdown;
   function runtimeFor(resourceType) {
-    const key = perType ? resourceType : '';
-    let runtime = runtimes.get(key);
+    let runtime = runtimes.get(resourceType);
     if (!runtime) {
-      runtime = Promise.resolve(perType ? source(resourceType) : source).then(instantiateResource);
-      runtime.catch(() => runtimes.delete(key));
-      runtimes.set(key, runtime);
+      runtime = Promise.resolve(source(resourceType)).then(instantiateResource);
+      runtime.catch(() => runtimes.delete(resourceType));
+      runtimes.set(resourceType, runtime);
     }
     return runtime;
   }

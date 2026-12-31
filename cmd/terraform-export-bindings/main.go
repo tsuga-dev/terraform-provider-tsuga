@@ -11,6 +11,19 @@ import (
 	"terraform-provider-tsuga/internal/provider"
 )
 
+// shippedResources lists what the web app exports. Each entry adds 18 to 24 MB to every install of the package.
+var shippedResources = []string{
+	"tsuga_dashboard",
+	"tsuga_metric_route",
+	"tsuga_monitor",
+	"tsuga_notification_integration",
+	"tsuga_notification_rule",
+	"tsuga_notification_silence",
+	"tsuga_route",
+	"tsuga_slo",
+	"tsuga_span_route",
+}
+
 func main() {
 	if err := generate(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -23,22 +36,26 @@ func generate() error {
 		return fmt.Errorf("usage: terraform-export-bindings OUTPUT_DIRECTORY FACTORIES_JSON")
 	}
 	directory := os.Args[1]
-	resources, err := provider.TerraformResourceTypes(context.Background())
-	if err != nil {
-		return err
-	}
 	factories, err := provider.TerraformResourceFactories(context.Background())
 	if err != nil {
 		return err
 	}
-	manifest, err := json.Marshal(factories)
+	shipped := make(map[string]string, len(shippedResources))
+	for _, name := range shippedResources {
+		factory, ok := factories[name]
+		if !ok {
+			return fmt.Errorf("shipped resource %q is not in the provider registry", name)
+		}
+		shipped[name] = factory
+	}
+	manifest, err := json.Marshal(shipped)
 	if err != nil {
 		return err
 	}
 	if err := os.WriteFile(os.Args[2], manifest, 0644); err != nil {
 		return err
 	}
-	encoded, err := json.Marshal(resources)
+	encoded, err := json.Marshal(shippedResources)
 	if err != nil {
 		return err
 	}
@@ -48,7 +65,7 @@ func generate() error {
 	js.WriteString("export function bindResources(exportResource) {\n  return {\n")
 	ts.WriteString("// Generated from the Terraform provider resource registry.\n")
 	ts.WriteString("export type ResourceType = ")
-	for i, name := range resources {
+	for i, name := range shippedResources {
 		if i > 0 {
 			ts.WriteString(" | ")
 		}
@@ -80,7 +97,7 @@ export interface TerraformExporter {
   /** Release every loaded Go runtime. Calling this more than once is safe. */
   close(): Promise<void>;
 `)
-	for _, name := range resources {
+	for _, name := range shippedResources {
 		parts := strings.Split(strings.TrimPrefix(name, "tsuga_"), "_")
 		method := "export"
 		for _, part := range parts {
@@ -90,7 +107,7 @@ export interface TerraformExporter {
 		fmt.Fprintf(&ts, "  %s(resource: object | string, options?: ExportOptions): Promise<ExportResult>;\n", method)
 	}
 	js.WriteString("  };\n}\n")
-	ts.WriteString("}\n/** Each resource type loads its own WASM lazily. Pass a loader to override the dist/wasm/<type>.wasm fetch, or one WasmSource (e.g. dist/terraform-export.wasm) to serve every type from a single instance. */\nexport declare function createTerraformExporter(source?: ((resourceType: ResourceType) => WasmSource | Promise<WasmSource>) | WasmSource): Promise<TerraformExporter>;\n")
+	ts.WriteString("}\n/** Each resource type loads its own WASM lazily. Pass a loader to override the dist/wasm/<type>.wasm fetch. */\nexport declare function createTerraformExporter(source?: (resourceType: ResourceType) => WasmSource | Promise<WasmSource>): Promise<TerraformExporter>;\n")
 	if err := os.MkdirAll(directory, 0755); err != nil {
 		return err
 	}

@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-test('all resource bindings run in a real browser', {timeout:60000}, async () => {
+test('all shipped resource bindings run in a real browser', {timeout:60000}, async () => {
   const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
   const profile = await mkdtemp(path.join(tmpdir(), 'terraform-export-browser-'));
   const browserPath = process.env.CHROME_BIN ?? (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome');
@@ -23,11 +23,11 @@ test('all resource bindings run in a real browser', {timeout:60000}, async () =>
       } else if (pathname === '/') {
         response.setHeader('Content-Type', 'text/html');
         response.end(`<script type="module">
-import {createTerraformExporter} from '/wasm/dist/browser.js';
+import {createTerraformExporter, resourceTypes} from '/wasm/dist/browser.js';
 import {verifyExporter} from '/wasm/test/contract.mjs';
 try {
   const prefix='/internal/provider/testdata/terraform-export/';
-  const fixtures=await (await fetch(prefix+'fixtures.json')).json();
+  const fixtures=(await (await fetch(prefix+'fixtures.json')).json()).filter(({resourceType})=>resourceTypes.includes(resourceType));
   const count=await verifyExporter(createTerraformExporter,fixtures,async name=>(await fetch(prefix+name+'.tf')).text());
   await fetch('/result',{method:'POST',body:JSON.stringify({ok:true,count})});
 } catch(error) {

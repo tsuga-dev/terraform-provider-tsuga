@@ -2,9 +2,11 @@
 
 `@tsuga/terraform-export` converts Tsuga API resource objects to Terraform HCL
 in a browser. The package ships one Go exporter WebAssembly module per resource
-type (`dist/wasm/<resource_type>.wasm`), loaded lazily on first use, plus the full
-`dist/terraform-export.wasm` containing every resource, and has no
+type (`dist/wasm/<resource_type>.wasm`), loaded lazily on first use, and has no
 runtime JavaScript dependencies.
+
+It only ships the resource types the web app exports. To add one, extend
+`shippedResources` in `cmd/terraform-export-bindings/main.go` and rebuild.
 
 ## Build
 
@@ -14,9 +16,8 @@ From the provider repository, with Go and Node.js installed:
 node wasm/build.mjs
 ```
 
-This regenerates `wasm/generated/` from the provider resource registry and writes
-the browser package to `wasm/dist/`. The generated files must stay in sync with
-the provider registry.
+This regenerates `wasm/generated/` from `shippedResources` and writes the browser
+package to `wasm/dist/`. The generated files must stay in sync with that list.
 
 The provider repository is the source of truth. The infrastructure-as-code
 repository builds this package after provider changes merge and synchronizes
@@ -39,9 +40,6 @@ await exporter.close()
 
 // Optionally serve the modules yourself: bytes, a WebAssembly.Module or a Response
 await createTerraformExporter(type => fetch(`/assets/${type}.wasm`))
-
-// Or use the single module with every resource (about 100 MB), one instance for all types
-await createTerraformExporter(await fetch('/assets/terraform-export.wasm'))
 ```
 
 
