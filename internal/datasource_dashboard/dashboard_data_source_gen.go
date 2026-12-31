@@ -2256,6 +2256,11 @@ func DashboardDataSourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Area the map opens on: the whole world, the area of the data, or a continent. Defaults to `world`.",
 											MarkdownDescription: "Area the map opens on: the whole world, the area of the data, or a continent. Defaults to `world`.",
 										},
+										"legend_mode": schema.StringAttribute{
+											Computed:            true,
+											Description:         "What the widget shows beside the map: `table` shows the color legend and a table ranking the places by value, `legend-only` shows the color legend only, and `no-legend` shows neither.",
+											MarkdownDescription: "What the widget shows beside the map: `table` shows the color legend and a table ranking the places by value, `legend-only` shows the color legend only, and `no-legend` shows neither.",
+										},
 										"location": schema.StringAttribute{
 											Computed:            true,
 											Description:         "`country` colors each country, from `geo.country.iso_code`. `coordinates` places each location, from `geo.location.lat` and `geo.location.lon`. Defaults to `country`.",
@@ -28703,6 +28708,24 @@ func (t GeomapType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`initial_view expected to be basetypes.StringValue, was: %T`, initialViewAttribute))
 	}
 
+	legendModeAttribute, ok := attributes["legend_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`legend_mode is missing from object`)
+
+		return nil, diags
+	}
+
+	legendModeVal, ok := legendModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`legend_mode expected to be basetypes.StringValue, was: %T`, legendModeAttribute))
+	}
+
 	locationAttribute, ok := attributes["location"]
 
 	if !ok {
@@ -28859,6 +28882,7 @@ func (t GeomapType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 		GroupBy:                groupByVal,
 		HasInfiniteScroll:      hasInfiniteScrollVal,
 		InitialView:            initialViewVal,
+		LegendMode:             legendModeVal,
 		Location:               locationVal,
 		Palette:                paletteVal,
 		Projection:             projectionVal,
@@ -29060,6 +29084,24 @@ func NewGeomapValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`initial_view expected to be basetypes.StringValue, was: %T`, initialViewAttribute))
 	}
 
+	legendModeAttribute, ok := attributes["legend_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`legend_mode is missing from object`)
+
+		return NewGeomapValueUnknown(), diags
+	}
+
+	legendModeVal, ok := legendModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`legend_mode expected to be basetypes.StringValue, was: %T`, legendModeAttribute))
+	}
+
 	locationAttribute, ok := attributes["location"]
 
 	if !ok {
@@ -29216,6 +29258,7 @@ func NewGeomapValue(attributeTypes map[string]attr.Type, attributes map[string]a
 		GroupBy:                groupByVal,
 		HasInfiniteScroll:      hasInfiniteScrollVal,
 		InitialView:            initialViewVal,
+		LegendMode:             legendModeVal,
 		Location:               locationVal,
 		Palette:                paletteVal,
 		Projection:             projectionVal,
@@ -29303,6 +29346,7 @@ type GeomapValue struct {
 	GroupBy                basetypes.ListValue   `tfsdk:"group_by"`
 	HasInfiniteScroll      basetypes.BoolValue   `tfsdk:"has_infinite_scroll"`
 	InitialView            basetypes.StringValue `tfsdk:"initial_view"`
+	LegendMode             basetypes.StringValue `tfsdk:"legend_mode"`
 	Location               basetypes.StringValue `tfsdk:"location"`
 	Palette                basetypes.StringValue `tfsdk:"palette"`
 	Projection             basetypes.StringValue `tfsdk:"projection"`
@@ -29315,7 +29359,7 @@ type GeomapValue struct {
 }
 
 func (v GeomapValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 15)
+	attrTypes := make(map[string]tftypes.Type, 16)
 
 	var val tftypes.Value
 	var err error
@@ -29333,6 +29377,7 @@ func (v GeomapValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 	}.TerraformType(ctx)
 	attrTypes["has_infinite_scroll"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["initial_view"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["legend_mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["location"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["palette"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["projection"] = basetypes.StringType{}.TerraformType(ctx)
@@ -29350,7 +29395,7 @@ func (v GeomapValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 15)
+		vals := make(map[string]tftypes.Value, 16)
 
 		val, err = v.Aliases.ToTerraformValue(ctx)
 
@@ -29407,6 +29452,14 @@ func (v GeomapValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 		}
 
 		vals["initial_view"] = val
+
+		val, err = v.LegendMode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["legend_mode"] = val
 
 		val, err = v.Location.ToTerraformValue(ctx)
 
@@ -29636,6 +29689,7 @@ func (v GeomapValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 			},
 			"has_infinite_scroll": basetypes.BoolType{},
 			"initial_view":        basetypes.StringType{},
+			"legend_mode":         basetypes.StringType{},
 			"location":            basetypes.StringType{},
 			"palette":             basetypes.StringType{},
 			"projection":          basetypes.StringType{},
@@ -29665,6 +29719,7 @@ func (v GeomapValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		},
 		"has_infinite_scroll": basetypes.BoolType{},
 		"initial_view":        basetypes.StringType{},
+		"legend_mode":         basetypes.StringType{},
 		"location":            basetypes.StringType{},
 		"palette":             basetypes.StringType{},
 		"projection":          basetypes.StringType{},
@@ -29697,6 +29752,7 @@ func (v GeomapValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 			"group_by":                  groupBy,
 			"has_infinite_scroll":       v.HasInfiniteScroll,
 			"initial_view":              v.InitialView,
+			"legend_mode":               v.LegendMode,
 			"location":                  v.Location,
 			"palette":                   v.Palette,
 			"projection":                v.Projection,
@@ -29750,6 +29806,10 @@ func (v GeomapValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.InitialView.Equal(other.InitialView) {
+		return false
+	}
+
+	if !v.LegendMode.Equal(other.LegendMode) {
 		return false
 	}
 
@@ -29811,6 +29871,7 @@ func (v GeomapValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		},
 		"has_infinite_scroll": basetypes.BoolType{},
 		"initial_view":        basetypes.StringType{},
+		"legend_mode":         basetypes.StringType{},
 		"location":            basetypes.StringType{},
 		"palette":             basetypes.StringType{},
 		"projection":          basetypes.StringType{},

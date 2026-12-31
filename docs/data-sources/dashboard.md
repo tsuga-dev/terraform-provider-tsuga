@@ -1042,6 +1042,7 @@ Read-Only:
 - `group_by` (Attributes List) Nested grouping levels applied to the results, outermost first (e.g. group by service, then by level within each service). Each level splits results further, so the response contains one result per unique combination of group values. (see [below for nested schema](#nestedatt--graphs--visualization--geomap--group_by))
 - `has_infinite_scroll` (Boolean) Repeats the flat map horizontally, so it scrolls without end. Ignored on the globe. Defaults to false.
 - `initial_view` (String) Area the map opens on: the whole world, the area of the data, or a continent. Defaults to `world`.
+- `legend_mode` (String) What the widget shows beside the map: `table` shows the color legend and a table ranking the places by value, `legend-only` shows the color legend only, and `no-legend` shows neither.
 - `location` (String) `country` colors each country, from `geo.country.iso_code`. `coordinates` places each location, from `geo.location.lat` and `geo.location.lon`. Defaults to `country`.
 - `palette` (String) Color palette of the sequential color scale
 - `projection` (String) Draws the countries on a flat map or on a globe. Defaults to `flat`.

@@ -3,7 +3,7 @@
   "info": {
     "title": "Tsuga Public API",
     "description": "Public HTTP API for Tsuga customers and customer-operated tools. Use these endpoints to query observability data, manage customer-owned Tsuga resources, and retrieve documentation or API-reference content. Public API requests authenticate with Bearer tokens such as operation keys. See [API reference](/documentation/api).",
-    "version": "20261230.39.0+b71afdd",
+    "version": "20261231.13.0+2576401",
     "contact": {
       "name": "Tsuga",
       "url": "https://tsuga.com"
@@ -4822,7 +4822,8 @@
           "id",
           "name",
           "owner",
-          "dashboardCount"
+          "dashboardCount",
+          "folderCount"
         ],
         "properties": {
           "id": {
@@ -4867,9 +4868,13 @@
           "dashboardCount": {
             "type": "number",
             "description": "Number of dashboards in this folder and its readable subfolders that the caller can read. Returned only by folder list responses; callers without dashboard read access see 0."
+          },
+          "folderCount": {
+            "type": "number",
+            "description": "Number of folders nested directly under this folder that the caller can read."
           }
         },
-        "description": "Folder used to organize dashboards into a two-level hierarchy, including the number of readable dashboards in it and its readable subfolders.",
+        "description": "Dashboard folder with separate counts for readable dashboards and readable direct subfolders. The dashboard count includes dashboards in readable subfolders.",
         "examples": [
           {
             "id": "123-456-abc",
@@ -4881,7 +4886,8 @@
                 "value": "platform"
               }
             ],
-            "dashboardCount": 10
+            "dashboardCount": 10,
+            "folderCount": 2
           }
         ]
       },
@@ -5031,6 +5037,43 @@
           },
           "data": {
             "$ref": "#/components/schemas/DeleteResponse"
+          }
+        }
+      },
+      "BulkDeleteDashboardFoldersResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "deletedIds",
+              "nonEmptyIds"
+            ],
+            "properties": {
+              "deletedIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "IDs of the folders deleted."
+              },
+              "nonEmptyIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "IDs of the selected folders that still contain assets or child folders."
+              }
+            },
+            "description": "The result of checking and deleting selected folders."
           }
         }
       },
@@ -5255,6 +5298,43 @@
           },
           "data": {
             "$ref": "#/components/schemas/DeleteResponse"
+          }
+        }
+      },
+      "BulkDeleteMonitorFoldersResponse": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "data"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Identifier used to trace the lifecycle of this API request"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "deletedIds",
+              "nonEmptyIds"
+            ],
+            "properties": {
+              "deletedIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "IDs of the folders deleted."
+              },
+              "nonEmptyIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "IDs of the selected folders that still contain assets or child folders."
+              }
+            },
+            "description": "The result of checking and deleting selected folders."
           }
         }
       },
@@ -39456,6 +39536,15 @@
             "description": "Color palette of the sequential color scale",
             "type": "string"
           },
+          "legendMode": {
+            "enum": [
+              "table",
+              "legend-only",
+              "no-legend"
+            ],
+            "description": "What the widget shows beside the map: `table` shows the color legend and a table ranking the places by value, `legend-only` shows the color legend only, and `no-legend` shows neither.",
+            "type": "string"
+          },
           "location": {
             "enum": [
               "country",
@@ -47974,6 +48063,15 @@
             "description": "Color palette of the sequential color scale",
             "type": "string"
           },
+          "legendMode": {
+            "enum": [
+              "table",
+              "legend-only",
+              "no-legend"
+            ],
+            "description": "What the widget shows beside the map: `table` shows the color legend and a table ranking the places by value, `legend-only` shows the color legend only, and `no-legend` shows neither.",
+            "type": "string"
+          },
           "location": {
             "enum": [
               "country",
@@ -50754,6 +50852,122 @@
         },
         "title": "Slo"
       },
+      "TeamsFilterSpecificTeams": {
+        "type": "object",
+        "required": [
+          "type",
+          "teams"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
+            "enum": [
+              "specific-teams"
+            ]
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Team IDs selected by this filter."
+          }
+        },
+        "title": "SpecificTeams"
+      },
+      "TeamsFilterAllTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
+            "enum": [
+              "all-teams"
+            ]
+          }
+        },
+        "title": "AllTeams"
+      },
+      "TeamsFilterAllPublicTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
+            "enum": [
+              "all-public-teams"
+            ]
+          }
+        },
+        "title": "AllPublicTeams"
+      },
+      "InputTeamsFilterSpecificTeams": {
+        "type": "object",
+        "required": [
+          "type",
+          "teams"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
+            "enum": [
+              "specific-teams"
+            ]
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 250
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Team IDs selected by this filter."
+          }
+        },
+        "title": "SpecificTeams"
+      },
+      "InputTeamsFilterAllTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
+            "enum": [
+              "all-teams"
+            ]
+          }
+        },
+        "title": "AllTeams"
+      },
+      "InputTeamsFilterAllPublicTeams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
+            "enum": [
+              "all-public-teams"
+            ]
+          }
+        },
+        "title": "AllPublicTeams"
+      },
       "BurnRateAlert": {
         "type": "object",
         "required": [
@@ -52554,122 +52768,6 @@
             }
           }
         }
-      },
-      "TeamsFilterSpecificTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "teams"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
-            "enum": [
-              "specific-teams"
-            ]
-          },
-          "teams": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Team IDs selected by this filter."
-          }
-        },
-        "title": "SpecificTeams"
-      },
-      "TeamsFilterAllTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
-            "enum": [
-              "all-teams"
-            ]
-          }
-        },
-        "title": "AllTeams"
-      },
-      "TeamsFilterAllPublicTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
-            "enum": [
-              "all-public-teams"
-            ]
-          }
-        },
-        "title": "AllPublicTeams"
-      },
-      "InputTeamsFilterSpecificTeams": {
-        "type": "object",
-        "required": [
-          "type",
-          "teams"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions associated with the listed teams. The caller must be allowed to access every listed team.",
-            "enum": [
-              "specific-teams"
-            ]
-          },
-          "teams": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 250
-            },
-            "minItems": 1,
-            "maxItems": 100,
-            "description": "Team IDs selected by this filter."
-          }
-        },
-        "title": "SpecificTeams"
-      },
-      "InputTeamsFilterAllTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for every team in the organization. Public API callers need an API key with `all` scope to create or update this filter.",
-            "enum": [
-              "all-teams"
-            ]
-          }
-        },
-        "title": "AllTeams"
-      },
-      "InputTeamsFilterAllPublicTeams": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Match alert transitions for all public teams. Public API callers need an API key with `all` or `owning-team-and-public` scope to create or update this filter.",
-            "enum": [
-              "all-public-teams"
-            ]
-          }
-        },
-        "title": "AllPublicTeams"
       },
       "RuleTargetConfigSlack": {
         "type": "object",
@@ -60389,6 +60487,45 @@
                           }
                         },
                         "description": "Restrict results to alerts raised by any of these kinds of asset"
+                      },
+                      "tags": {
+                        "type": "object",
+                        "required": [
+                          "values"
+                        ],
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "key",
+                                "value"
+                              ],
+                              "properties": {
+                                "key": {
+                                  "type": "string",
+                                  "maxLength": 128,
+                                  "description": "Tag key to attach to the resource."
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "maxLength": 256,
+                                  "pattern": "^[^\\s\u000b   -     　﻿](.*[^\\s\u000b   -     　﻿])?$",
+                                  "description": "Tag value to attach to the resource. Leading or trailing whitespace is rejected."
+                                }
+                              },
+                              "title": "Tag"
+                            },
+                            "maxItems": 50,
+                            "description": "Values compared by this filter. When `exclude` is omitted or false, rows matching any value are kept; when `exclude` is true, matching rows are removed."
+                          },
+                          "exclude": {
+                            "type": "boolean",
+                            "description": "If true, exclude rows matching these values instead of including them"
+                          }
+                        },
+                        "description": "Restrict results to alerts whose monitor, SLO or synthetic test has at least one of the listed key/value tags"
                       }
                     }
                   },
@@ -69365,7 +69502,7 @@
         "tags": [
           "dashboard-folders"
         ],
-        "description": "Lists or searches dashboard folders by owning team, name or ID substring, tags or parent folder, with the number of readable dashboards in each folder and its readable subfolders. Returns every folder unless `parentFolderId` is set: a folder ID selects its children, null only top-level folders. Most recently updated first unless `sort` is set.",
+        "description": "Lists or searches dashboard folders by owning team, name or ID substring, tags or parent folder, with counts of readable dashboards and direct subfolders. Returns every folder unless `parentFolderId` is set: a folder ID selects its children, null only top-level folders. Most recently updated first unless `sort` is set.",
         "requestBody": {
           "required": true,
           "content": {
@@ -70018,6 +70155,160 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateDashboardFolderResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard-folders/bulk": {
+      "delete": {
+        "operationId": "bulkDeleteDashboardFolders",
+        "tags": [
+          "dashboard-folders"
+        ],
+        "description": "Deletes empty dashboard folders in bulk by ID or exact name. Selected child folders are checked first so a selected parent can also be deleted if it becomes empty. Folders that still contain dashboards or child folders are skipped. If too many folders match by name, select smaller batches by ID. See [Dashboard folders](/documentation/visualize/dashboards/dashboard-list#manage-folders-outside-the-app).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "selection"
+                ],
+                "properties": {
+                  "selection": {
+                    "description": "Select folders by ID or exact name.",
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "type"
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "ids"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "ids"
+                            ]
+                          },
+                          "ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 250
+                            },
+                            "minItems": 1,
+                            "maxItems": 1000,
+                            "uniqueItems": true,
+                            "description": "IDs of the folders to check for deletion."
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "name"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "name"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 250,
+                            "description": "Select all folders the caller can delete with this exact, case-sensitive name."
+                          }
+                        }
+                      }
+                    ],
+                    "errorMessage": {
+                      "discriminator": "value of tag \"type\" must be one of: ids, name"
+                    }
+                  }
+                },
+                "description": "Selection of folders to delete when empty."
+              },
+              "example": {
+                "selection": {
+                  "type": "ids",
+                  "ids": [
+                    "123-456-abc",
+                    "234-567-def"
+                  ]
+                }
+              }
+            }
+          },
+          "description": "Selection of folders to delete when empty."
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteDashboardFoldersResponse"
                 }
               }
             }
@@ -70720,6 +71011,160 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateMonitorFolderResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientErrorEnvelope"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/monitor-folders/bulk": {
+      "delete": {
+        "operationId": "bulkDeleteMonitorFolders",
+        "tags": [
+          "monitor-folders"
+        ],
+        "description": "Deletes empty monitor folders in bulk by ID or exact name. Selected child folders are checked first so a selected parent can also be deleted if it becomes empty. Folders that still contain monitors or child folders are skipped. If too many folders match by name, select smaller batches by ID. See [Monitor folders](/documentation/alert/monitors/index#monitor-folders).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "selection"
+                ],
+                "properties": {
+                  "selection": {
+                    "description": "Select folders by ID or exact name.",
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "type"
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "ids"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "ids"
+                            ]
+                          },
+                          "ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 250
+                            },
+                            "minItems": 1,
+                            "maxItems": 1000,
+                            "uniqueItems": true,
+                            "description": "IDs of the folders to check for deletion."
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "name"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "name"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 250,
+                            "description": "Select all folders the caller can delete with this exact, case-sensitive name."
+                          }
+                        }
+                      }
+                    ],
+                    "errorMessage": {
+                      "discriminator": "value of tag \"type\" must be one of: ids, name"
+                    }
+                  }
+                },
+                "description": "Selection of folders to delete when empty."
+              },
+              "example": {
+                "selection": {
+                  "type": "ids",
+                  "ids": [
+                    "123-456-abc",
+                    "234-567-def"
+                  ]
+                }
+              }
+            }
+          },
+          "description": "Selection of folders to delete when empty."
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "x-request-id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Unique identifier for this API request, useful for debugging and support"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteMonitorFoldersResponse"
                 }
               }
             }
@@ -89103,7 +89548,7 @@
                             "description": "If true, exclude rows matching these values instead of including them"
                           }
                         },
-                        "description": "Restrict results by the latest alert state of the test. A test not evaluated yet counts as `no-data`."
+                        "description": "Restrict results by the latest alert state of the test. A snoozed test matches no status, not even `no-data`. Any other test not evaluated yet counts as `no-data`."
                       }
                     }
                   },
@@ -94620,6 +95065,10 @@
       "description": "Operations for aggregating logs, metrics, and traces. Use these endpoints to compute scalar and timeseries results for analytics workflows. See [Analytics queries](/documentation/visualize/analytics/queries)."
     },
     {
+      "name": "alerts",
+      "description": "Operations for alert records and active alert state. Use these endpoints to inspect alert activity, not to configure monitor definitions or notification delivery."
+    },
+    {
       "name": "billing",
       "description": "Operations for the ingested data volume billed to the organization."
     },
@@ -94704,6 +95153,10 @@
       "description": "Operations for saved monitor definitions. Use these endpoints to create, inspect, update, and delete alert evaluation rules, not notification delivery. See [Monitors](/documentation/alert/monitors/index)."
     },
     {
+      "name": "slos",
+      "description": "Operations for SLOs (service level objectives) and their alerts. Use these endpoints to create, inspect, update, and delete SLOs. See [SLOs](/documentation/alert/slos)."
+    },
+    {
       "name": "notification-integrations",
       "description": "Operations for saved notification destinations. Use these endpoints to manage external delivery integrations used by notification rules. See [Notifications](/documentation/alert/notifications/index)."
     },
@@ -94756,6 +95209,10 @@
       "description": "Operations for log routes and route processors. Use these endpoints to manage ingest-time log processing definitions. See [Routes](/documentation/process/routes/index)."
     },
     {
+      "name": "grok",
+      "description": "Operations for testing Grok parsing rules on sample log lines before using them in log routes. See [Routes](/documentation/process/routes/index)."
+    },
+    {
       "name": "rum",
       "description": "Operations for searching Real User Monitoring (RUM) events recorded by the browser and mobile SDKs. See [RUM views](/documentation/categorize/rum-views/index)."
     },
@@ -94766,6 +95223,14 @@
     {
       "name": "services",
       "description": "Operations for services inferred from telemetry. Use these endpoints to inspect service metadata, activity, and dependency graphs. See [Services](/documentation/categorize/services/index)."
+    },
+    {
+      "name": "queues",
+      "description": "Operations for message queues and topics inferred from messaging spans. Use these endpoints to list queues and inspect their rates."
+    },
+    {
+      "name": "sensitive-data-scanner",
+      "description": "Operations for sensitive data scanner rules. Use these endpoints to inspect and configure redaction rules for protected telemetry fields. See [Sensitive data scanner](/documentation/process/sensitive-data-scanner)."
     },
     {
       "name": "short-urls",

@@ -4955,6 +4955,13 @@
                                 }
                               },
                               {
+                                "name": "legend_mode",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "What the widget shows beside the map: `table` shows the color legend and a table ranking the places by value, `legend-only` shows the color legend only, and `no-legend` shows neither."
+                                }
+                              },
+                              {
                                 "name": "location",
                                 "string": {
                                   "computed_optional_required": "computed",
@@ -56550,6 +56557,25 @@
                                           }
                                         ],
                                         "schema_definition": "stringvalidator.OneOf(\n\"world\",\n\"fit-to-data\",\n\"africa\",\n\"asia\",\n\"europe\",\n\"north-america\",\n\"oceania\",\n\"south-america\",\n)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "legend_mode",
+                                "string": {
+                                  "computed_optional_required": "optional",
+                                  "description": "What the widget shows beside the map: `table` shows the color legend and a table ranking the places by value, `legend-only` shows the color legend only, and `no-legend` shows neither.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.OneOf(\n\"table\",\n\"legend-only\",\n\"no-legend\",\n)"
                                       }
                                     }
                                   ]
