@@ -38,7 +38,7 @@ jobs:
         uses: actions/create-github-app-token@v3.5.0
         id: codegen-token
         with:
-          app-id: ${{ secrets.RELEASE_APP_ID }}
+          client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: tsuga-dev
           repositories: terraform-plugin-codegen-framework
